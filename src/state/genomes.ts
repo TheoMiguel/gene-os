@@ -89,13 +89,24 @@ function track<T>(slot: Signal<RunningJob | null>, job: GenomeJob<T>): void {
 
 /**
  * Opens a large FASTA file as a genome tab and builds its index in a worker. The tab shows the pass and can stop
- * it; stopping closes the tab. `onFailed` hears why a pass failed; the tab then closes.
+ * it; stopping closes the tab. `onFailed` hears why a pass failed; the tab then closes. A file that is already
+ * indexed in a tab only activates that tab, and connects the file when the tab came back from a session.
  */
 export function openGenomeFile(
   file: File,
   handle: FileSystemFileHandle | null,
   onFailed: (error: GenomeErrorCode) => void,
 ): string {
+  // The same file again (by name and size) goes to its open tab, and connects it if the session restored it.
+  const open = workspace.documents
+    .peek()
+    .find((doc): doc is GenomeDocument => doc.kind === 'genome' && doc.index !== null && sameFile(file, doc.file));
+  if (open) {
+    const runtime = runtimeOf(open.id);
+    if (!runtime.file.peek()) runtime.file.value = file;
+    workspace.activate(open.id);
+    return open.id;
+  }
   const id = workspace.openGenome(identityOf(file), handle);
   const runtime = runtimeOf(id);
   runtime.file.value = file;

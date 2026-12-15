@@ -145,8 +145,10 @@ describe('genome session restore', () => {
     expect(runtimeOf(doc.id).file.value).toBeNull();
 
     expect(connectFile(doc, new File(['>x\nA\n'], 'horse.fa'))).toBe('mismatch');
-    expect(connectFile(doc, largeFile(text, 'horse.fa'))).toBe('connected');
+    // Dropping the same file again connects the restored tab instead of indexing it a second time.
+    drop([largeFile(text, 'horse.fa')]);
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'File not connected' })).toBeNull());
     expect(screen.getByRole('button', { name: 'Open region' })).toHaveProperty('disabled', false);
+    expect(headerTabs()).toHaveLength(1);
   });
 });
