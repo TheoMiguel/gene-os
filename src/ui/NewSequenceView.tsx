@@ -1,5 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
+import { formatBytes } from '../genome/format';
+import { LARGE_FILE_BYTES } from '../genome/types';
 import { fetchSequence, guessService, looksLikeIdentifier, NetError, SERVICE_NAMES } from '../net';
 import { workspace } from '../state/documents';
 import { loadInputs, notice, openFilesFromPicker, sfx } from './actions';
@@ -115,6 +117,7 @@ export function NewSequenceView() {
                 <span>{t('newSeq.formats')}</span>
               </span>
             </div>
+            <p class="lib-status">{t('newSeq.largeNote', { limit: formatBytes(LARGE_FILE_BYTES) })}</p>
             <div role="status" aria-live="polite">
               {lookup && 'id' in lookup && <p class="lib-status">{t('lib.paste.fetching', lookup)}</p>}
               {lookup && 'error' in lookup && (

@@ -14,7 +14,7 @@ const PASTE: SourceChoice = { kind: 'paste', text: '', topology: 'linear' };
 
 /** The cloning view: choose a method, the insert and the vector, let the app design the primers, read the simulated construct. */
 export function Panel({ doc }: { readonly doc: SeqDocument }) {
-  const sources = sourcesOf(workspace.documents.value);
+  const sources = sourcesOf(workspace.sequences.value);
   const { setup, run } = cloningPanelOf(doc, sources);
   const current = setup.value;
   const method = METHODS.find((m) => m.id === current.method);

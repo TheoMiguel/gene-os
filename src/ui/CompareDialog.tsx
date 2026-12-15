@@ -19,7 +19,7 @@ const MODES: readonly AlignMode[] = ['global', 'local', 'overlap'];
  * on this computer. The work runs in a worker, shows its stage and can be cancelled.
  */
 export function CompareDialog({ onClose }: { onClose: () => void }) {
-  const docs = workspace.documents.value;
+  const docs = workspace.sequences.value;
   const [aId, setAId] = useState(docs[0]?.id ?? '');
   const [bId, setBId] = useState(docs[1]?.id ?? '');
   const [mode, setMode] = useState<AlignMode>('global');

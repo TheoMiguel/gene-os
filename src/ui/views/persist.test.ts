@@ -33,7 +33,7 @@ const PAIR: PrimerPair = {
 };
 
 const closeAll = () => {
-  for (const doc of workspace.documents.value) workspace.close(doc.id);
+  for (const doc of workspace.sequences.value) workspace.close(doc.id);
 };
 
 /** Saves the workspace as a project file, closes everything and opens the file again. */
@@ -41,7 +41,7 @@ function saveAndReopen() {
   const text = serializeProject(captureProject());
   closeAll();
   expect(openProjectText(text)).toMatchObject({ ok: true });
-  return workspace.documents.value.map((doc) => doc.id);
+  return workspace.sequences.value.map((doc) => doc.id);
 }
 
 beforeEach(closeAll);
@@ -105,8 +105,8 @@ describe('primers survive a save and a reopen', () => {
     };
     closeAll();
     expect(() => applyProject(JSON.parse(JSON.stringify(damaged)))).not.toThrow();
-    const back = primersStateOf(workspace.documents.value[0]?.id as string);
-    expect(id).not.toBe(workspace.documents.value[0]?.id);
+    const back = primersStateOf(workspace.sequences.value[0]?.id as string);
+    expect(id).not.toBe(workspace.sequences.value[0]?.id);
     expect(back.forward.value).toBe('ACGTACGTACGTACGTACGT');
     expect(back.reverse.value).toBe('');
     expect(back.mismatches.value).toBe(2);
@@ -121,9 +121,9 @@ describe('cloning strategies survive a save and a reopen', () => {
   it('brings back the form and points its sources at the reopened documents', () => {
     const vector = workspace.open(PUC19_RECORD);
     const insert = workspace.open({ ...PUC19_RECORD, name: 'insert', topology: 'linear' });
-    const doc = workspace.documents.value.find((d) => d.id === insert);
+    const doc = workspace.sequences.value.find((d) => d.id === insert);
     if (!doc) throw new Error('document missing');
-    const panel = cloningPanelOf(doc, sourcesOf(workspace.documents.value));
+    const panel = cloningPanelOf(doc, sourcesOf(workspace.sequences.value));
     panel.setup.value = {
       ...panel.setup.value,
       method: 'gibson',
@@ -133,9 +133,9 @@ describe('cloning strategies survive a save and a reopen', () => {
     };
 
     const [reopenedVector, reopenedInsert] = saveAndReopen();
-    const reopened = workspace.documents.value.find((d) => d.id === reopenedInsert);
+    const reopened = workspace.sequences.value.find((d) => d.id === reopenedInsert);
     if (!reopened) throw new Error('document missing');
-    const back = cloningPanelOf(reopened, sourcesOf(workspace.documents.value)).setup.value;
+    const back = cloningPanelOf(reopened, sourcesOf(workspace.sequences.value)).setup.value;
     expect(back.method).toBe('gibson');
     expect(back.overlap).toBe('25');
     expect(back.inserts).toEqual([{ kind: 'paste', text: 'ACGTACGTAC', topology: 'linear' }]);

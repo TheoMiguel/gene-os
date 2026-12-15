@@ -1,5 +1,5 @@
 import { SessionPersistence } from '../project/SessionPersistence';
-import { workspace } from '../state/documents';
+import { documentName, workspace } from '../state/documents';
 import { sfx, showNewSequence } from './actions';
 import { ExportMenu } from './ExportMenu';
 import { t } from './i18n';
@@ -51,7 +51,7 @@ function SequenceTabs() {
     <div class="seq-tabs" role="tablist" aria-label={t('header.tabsLabel')} onKeyDown={onKeyDown}>
       {docs.map((doc, index) => {
         const selected = doc.id === activeId;
-        const name = doc.record.name;
+        const name = documentName(doc);
         return (
           <div key={doc.id} class={selected ? 'seq-tab active' : 'seq-tab'}>
             <button

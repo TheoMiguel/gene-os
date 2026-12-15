@@ -45,7 +45,7 @@ const PLASMID = record('pTest', 'ACGT'.repeat(50), 'circular', [
 ]);
 
 beforeEach(() => {
-  for (const doc of workspace.documents.value) workspace.close(doc.id);
+  for (const doc of workspace.sequences.value) workspace.close(doc.id);
   projectName.value = '';
 });
 
@@ -63,11 +63,11 @@ describe('project file', () => {
     projectName.value = 'My cloning project';
 
     const text = serializeProject(captureProject());
-    for (const doc of workspace.documents.value) workspace.close(doc.id);
+    for (const doc of workspace.sequences.value) workspace.close(doc.id);
     expect(openProjectText(text)).toEqual({ ok: true, documents: 2, skipped: 0 });
 
-    const [first, second] = workspace.documents.value;
-    expect(workspace.documents.value).toHaveLength(2);
+    const [first, second] = workspace.sequences.value;
+    expect(workspace.sequences.value).toHaveLength(2);
     expect(first?.activeTab).toBe('features');
     expect(first?.record.seq).toBe(PLASMID.seq);
     expect(first?.record.topology).toBe('circular');
@@ -95,14 +95,14 @@ describe('project file', () => {
     workspace.open(record('already', 'ACGTACGT', 'linear'));
     const text = serializeProject(captureProject());
     openProjectText(text);
-    expect(workspace.documents.value.map((d) => d.record.name)).toEqual(['already', 'already']);
+    expect(workspace.sequences.value.map((d) => d.record.name)).toEqual(['already', 'already']);
   });
 
   it('names the file after the project, the first document, or a default', () => {
     workspace.open(PLASMID);
     expect(projectFileName(captureProject(workspace, 'My: project'))).toBe('My_ project.geneos');
     expect(projectFileName(captureProject(workspace, ''))).toBe('pTest.geneos');
-    for (const doc of workspace.documents.value) workspace.close(doc.id);
+    for (const doc of workspace.sequences.value) workspace.close(doc.id);
     expect(projectFileName(captureProject(workspace, ''))).toBe('gene-os.geneos');
   });
 
@@ -110,9 +110,9 @@ describe('project file', () => {
     const big = 'ACGTTGCA'.repeat(625_000);
     workspace.open(record('big', big, 'linear'));
     const text = serializeProject(captureProject());
-    for (const doc of workspace.documents.value) workspace.close(doc.id);
+    for (const doc of workspace.sequences.value) workspace.close(doc.id);
     expect(openProjectText(text).ok).toBe(true);
-    expect(workspace.documents.value[0]?.record.seq.length).toBe(5_000_000);
+    expect(workspace.sequences.value[0]?.record.seq.length).toBe(5_000_000);
   });
 });
 
@@ -127,7 +127,7 @@ describe('reading a project safely', () => {
   it('refuses a newer version with its number, and changes nothing', () => {
     const result = openProjectText(JSON.stringify(project({ version: PROJECT_VERSION + 1 })));
     expect(result).toEqual({ ok: false, reason: 'newerVersion', version: PROJECT_VERSION + 1 });
-    expect(workspace.documents.value).toHaveLength(0);
+    expect(workspace.sequences.value).toHaveLength(0);
   });
 
   it('refuses text that is not a project', () => {

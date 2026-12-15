@@ -32,7 +32,7 @@ const VARIANT = `${REFERENCE.slice(0, 20)}T${REFERENCE.slice(21, 40)}${REFERENCE
 
 function openPanel(...records: SeqRecord[]) {
   const ids = records.map((r) => workspace.open(r));
-  const doc = workspace.documents.value.find((d) => d.id === ids[0]);
+  const doc = workspace.sequences.value.find((d) => d.id === ids[0]);
   if (!doc) throw new Error('document missing');
   render(<Panel doc={doc} />);
   return ids;

@@ -104,7 +104,7 @@ describe('alignment view on a 5 Mb sequence', { timeout: 60_000 }, () => {
     updateSettings({ language: 'en', mode: 'default' });
     const id = workspace.open(record('genome A', seq));
     workspace.open(record('genome B', randomDna(size, 9)));
-    const doc = workspace.documents.value.find((d) => d.id === id);
+    const doc = workspace.sequences.value.find((d) => d.id === id);
     if (!doc) throw new Error('document missing');
     render(<Panel doc={doc} />);
     fireEvent.click(screen.getByLabelText(/^genome B/));

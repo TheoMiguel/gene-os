@@ -38,7 +38,11 @@ describe('loadText', () => {
   it('opens every record of a multi-record file', () => {
     const fasta = ['>a', 'ACGT', '>b', 'TTGG', '>c', 'CCAA', ''].join('\n');
     const result = loadText(fasta);
-    expect(result.ok && result.records.map((record) => record.name)).toEqual(['a', 'b', 'c']);
+    expect(result.ok && 'records' in result && result.records.map((record) => record.name)).toEqual([
+      'a',
+      'b',
+      'c',
+    ]);
   });
 
   it('caps a very large multi-record file and reports the rest', () => {
@@ -46,7 +50,7 @@ describe('loadText', () => {
     const fasta = Array.from({ length: count }, (_, i) => `>c${i}\nACGTACGT`).join('\n');
     const result = loadText(fasta);
     expect(result).toMatchObject({ ok: true, notOpened: 7 });
-    expect(result.ok && result.records).toHaveLength(MAX_RECORDS_PER_INPUT);
+    expect(result.ok && 'records' in result && result.records).toHaveLength(MAX_RECORDS_PER_INPUT);
   });
 
   it('reports empty input, unreadable text and bare accessions', () => {

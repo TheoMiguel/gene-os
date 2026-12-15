@@ -15,7 +15,12 @@ export interface PcrOptions extends BindingOptions {
   readonly maxProductLength?: number;
 }
 
-const DEFAULTS = { maxMismatches: 2, exactThreePrime: 5, minAnnealed: 15, maxProductLength: 20_000 };
+export const PCR_DEFAULTS = {
+  maxMismatches: 2,
+  exactThreePrime: 5,
+  minAnnealed: 15,
+  maxProductLength: 20_000,
+} as const;
 
 /** Anneals one primer at chosen positions of a template; `findBindingSites` tries every position. */
 export interface BindingScanner {
@@ -47,9 +52,9 @@ export function bindingScanner(
   const length = primer.seq.length;
   if (length === 0 || n === 0) return { siteAt: () => null };
   const circular = topology === 'circular';
-  const maxMismatches = options.maxMismatches ?? DEFAULTS.maxMismatches;
-  const exact = Math.min(options.exactThreePrime ?? DEFAULTS.exactThreePrime, length);
-  const minAnnealed = Math.min(options.minAnnealed ?? DEFAULTS.minAnnealed, length);
+  const maxMismatches = options.maxMismatches ?? PCR_DEFAULTS.maxMismatches;
+  const exact = Math.min(options.exactThreePrime ?? PCR_DEFAULTS.exactThreePrime, length);
+  const minAnnealed = Math.min(options.minAnnealed ?? PCR_DEFAULTS.minAnnealed, length);
   const reach = circular ? Math.min(length, n) : length;
   // Template base masks with `length` bases of padding on each side: the wrapped sequence on a circular
   // template, no base (mask 0, never matches) on a linear one.
@@ -130,7 +135,7 @@ export function simulatePcr(
 ): Amplicon[] {
   const n = template.length;
   const circular = topology === 'circular';
-  const maxLength = options.maxProductLength ?? DEFAULTS.maxProductLength;
+  const maxLength = options.maxProductLength ?? PCR_DEFAULTS.maxProductLength;
   const seqOf = new Map(primers.map((p) => [p.id, p.seq.toUpperCase()]));
   const sites = primers.flatMap((p) => findBindingSites(p, template, topology, options));
   const forwards = sites.filter((s) => s.strand === 1);

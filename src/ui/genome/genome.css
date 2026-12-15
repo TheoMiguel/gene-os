@@ -1,0 +1,213 @@
+/* Genome tab: large-file mode. */
+
+.genome-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.genome-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+.genome-card-title {
+  font: 500 0.72rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--fg-muted);
+}
+
+.genome-totals {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1100px) {
+  .genome-totals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .genome-totals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.genome-kpi {
+  padding: 12px 14px;
+  min-width: 0;
+}
+.genome-kpi-title {
+  font: 400 0.67rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--fg-muted);
+}
+.genome-kpi-value {
+  font: 500 1.25rem var(--mono);
+  margin: 4px 0 2px;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.genome-kpi-sub {
+  min-height: 1rem;
+  font: 400 0.69rem var(--mono);
+  color: var(--accent);
+}
+
+.genome-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+@media (max-width: 960px) {
+  .genome-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.genome-note {
+  font: 400 0.72rem / 1.45 var(--mono);
+  color: var(--fg-muted);
+}
+
+.genome-summary {
+  font: 400 0.78rem / 1.45 var(--mono);
+  color: var(--fg);
+}
+.genome-summary strong {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.genome-view .form-error {
+  font: 500 0.74rem var(--mono);
+  color: var(--danger);
+}
+
+.genome-view [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.genome-view :is(input, select, button):focus-visible,
+.genome-view .seg-btn:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.genome-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 0 1 140px;
+}
+.genome-field.wide,
+.genome-field.region-name {
+  flex: 1 1 220px;
+}
+.genome-field.narrow {
+  flex: 0 1 170px;
+}
+
+.region-form,
+.genome-search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.region-fields,
+.genome-primer-fields,
+.genome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+}
+
+.genome-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font: 400 0.76rem var(--mono);
+  color: var(--fg);
+}
+.genome-progress progress {
+  flex: 1 1 200px;
+  height: 8px;
+  appearance: none;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-solid-header);
+}
+.genome-progress progress::-webkit-progress-bar {
+  background: var(--bg-solid-header);
+}
+.genome-progress progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.genome-progress progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.genome-table {
+  height: 320px;
+  min-height: 220px;
+}
+
+.gc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.gc-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.gc-row:hover {
+  background: var(--bg-hover);
+}
+.gc-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.gc-row.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.gc-name {
+  font: 400 0.7rem var(--mono);
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gc-track {
+  display: block;
+  height: 12px;
+}
+.gc-strip {
+  display: block;
+  height: 12px;
+  background: rgba(var(--accent-rgb), 0.04);
+  outline: 1px solid var(--border);
+}

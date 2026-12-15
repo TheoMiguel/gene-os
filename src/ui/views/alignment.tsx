@@ -65,7 +65,7 @@ function Running({
 /** The alignment view: choose sequences and a method, run off the main thread, read the aligned rows. */
 export function Panel({ doc }: { readonly doc: SeqDocument }) {
   const { setup, run } = alignPanelOf(doc.id);
-  const documents = workspace.documents.value;
+  const documents = workspace.sequences.value;
   const sources: AlignSource[] = documents.map((d) => ({
     id: d.id,
     name: d.record.name,

@@ -60,7 +60,7 @@ export function clearAnalysisCache(): void {
 }
 
 effect(() => {
-  const docs = workspace.documents.value;
+  const docs = workspace.sequences.value;
   for (const [docId, cache] of caches) {
     const doc = docs.find((candidate) => candidate.id === docId);
     if (!doc || doc.record.seq !== cache.seq || doc.record.topology !== cache.topology)

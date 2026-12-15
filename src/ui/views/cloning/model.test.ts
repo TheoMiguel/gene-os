@@ -12,6 +12,7 @@ import {
 
 const insertRecord = templateWith('egfpT', EGFP, 'EGFP', 11);
 const doc = (id: string, record: SeqDocument['record']): SeqDocument => ({
+  kind: 'sequence',
   id,
   record,
   activeTab: 'cloning',

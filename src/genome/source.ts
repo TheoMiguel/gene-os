@@ -76,3 +76,25 @@ export async function headOf(file: Blob, compression: Compression, limit = SNIFF
   }
   return out;
 }
+
+/** The whole text of a file when it inflates to at most `limit` bytes, else null. */
+export async function readTextUpTo(
+  file: Blob,
+  compression: Compression,
+  limit: number,
+): Promise<Uint8Array | null> {
+  const parts: Uint8Array[] = [];
+  let length = 0;
+  for await (const chunk of textChunks(file, compression)) {
+    length += chunk.length;
+    if (length > limit) return null;
+    parts.push(compression === 'gzip' ? chunk : chunk.slice());
+  }
+  const out = new Uint8Array(length);
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}

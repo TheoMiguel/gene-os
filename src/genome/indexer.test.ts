@@ -1,5 +1,13 @@
 import { indexChunks } from './indexer';
-import { RegionReader, regionByteRange, regionName, regionRecord, residueOffset } from './region';
+import {
+  checkRegion,
+  parsePosition,
+  RegionReader,
+  regionByteRange,
+  regionName,
+  regionRecord,
+  residueOffset,
+} from './region';
 import {
   bytesOf,
   cutEvery,
@@ -172,5 +180,28 @@ describe('region reads', () => {
     expect(regionName(entry, region)).toBe('chr1:1,000,001-2,000,000');
     const record = regionRecord(entry, { sequence: 0, start: 0, end: 4 }, bytesOf('ACGT'));
     expect(record).toMatchObject({ name: 'chr1:1-4', seq: 'ACGT', alphabet: 'dna', topology: 'linear' });
+  });
+});
+
+describe('typed regions', () => {
+  const index = indexChunks([bytesOf('>chr1\nACGTACGTAC\n>chr2\nAC\n')]) as GenomeIndex;
+  const names = new Map(index.sequences.map((s, i) => [s.name, i]));
+  const check = (name: string, start: string, end: string, max = 100) =>
+    checkRegion(index.sequences, names, name, start, end, max);
+
+  it('turns 1-based inclusive positions into a half-open region', () => {
+    expect(check('chr1', '1', '10')).toEqual({ ok: true, region: { sequence: 0, start: 0, end: 10 } });
+    expect(check(' chr2 ', '2', '2')).toEqual({ ok: true, region: { sequence: 1, start: 1, end: 2 } });
+    expect(parsePosition('1,000,001')).toBe(1_000_001);
+    expect(parsePosition('1 000')).toBe(1000);
+    expect(parsePosition('1.5')).toBeNull();
+  });
+
+  it('says why a region cannot open', () => {
+    expect(check('chrX', '1', '2')).toEqual({ ok: false, error: 'unknown' });
+    expect(check('chr1', '0', '2')).toEqual({ ok: false, error: 'invalid' });
+    expect(check('chr1', '5', '11')).toEqual({ ok: false, error: 'invalid' });
+    expect(check('chr1', '6', '5')).toEqual({ ok: false, error: 'invalid' });
+    expect(check('chr1', '1', '10', 9)).toEqual({ ok: false, error: 'tooLong' });
   });
 });

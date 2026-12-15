@@ -22,7 +22,7 @@ function mark(docId: string, on: boolean): void {
  * Undo restores the earlier topology and gives the decision back to inference.
  */
 export function chooseTopology(docId: string, topology: Topology): void {
-  const find = () => workspace.documents.peek().find((doc) => doc.id === docId);
+  const find = () => workspace.sequences.peek().find((doc) => doc.id === docId);
   if (!find()) return;
   let before: Topology = topology;
   let wasChosen = false;

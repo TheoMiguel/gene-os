@@ -1,12 +1,20 @@
 import type { SeqRecord } from '../engine/types';
 import { readSequenceFile, readSequenceText } from '../formats';
 import type { ReadResult } from '../formats/types';
+import { compressionOf, contentKind, headOf, readTextUpTo } from '../genome/source';
+import { GenomeError, type GenomeErrorCode, LARGE_FILE_BYTES } from '../genome/types';
 import { workspace } from './documents';
+import { openGenomeFile } from './genomes';
 
 /** What the user handed the new-sequence view: pasted text or a file. */
 export type SequenceInput =
   | { readonly kind: 'text'; readonly text: string }
-  | { readonly kind: 'file'; readonly file: File };
+  | {
+      readonly kind: 'file';
+      readonly file: File;
+      /** Where the browser gave one: lets a genome tab reopen the file in a later session. */
+      readonly handle?: FileSystemFileHandle | null;
+    };
 
 /** Why an input could not become a sequence. The UI translates each code. */
 export type LoadErrorCode =
@@ -15,7 +23,12 @@ export type LoadErrorCode =
   | 'accessionNeedsNetwork'
   | 'unknownFormat'
   | 'malformed'
-  | 'readFailed';
+  | 'readFailed'
+  /** FASTQ: raw sequencer reads, which GENE_OS does not handle. */
+  | 'rawReads'
+  /** Above the large-file size and not FASTA: only FASTA opens in large-file mode. */
+  | 'tooLargeNotFasta'
+  | 'badGzip';
 
 export type LoadResult =
   | {
@@ -24,6 +37,8 @@ export type LoadResult =
       /** Records the file holds beyond the ones opened, or 0. */
       readonly notOpened: number;
     }
+  /** A large FASTA file opened as a genome tab; its index builds in the background. */
+  | { readonly ok: true; readonly genome: string }
   | { readonly ok: false; readonly error: LoadErrorCode };
 
 /** A file with more records than this opens its first ones only, so one drop cannot flood the tab bar. */
@@ -56,20 +71,50 @@ export function loadText(text: string): LoadResult {
   return toLoadResult(readSequenceText(text));
 }
 
-/** Turns an input into records. */
-async function loadInput(input: SequenceInput): Promise<LoadResult> {
-  if (input.kind === 'text') return loadText(input.text);
-  try {
-    const bytes = new Uint8Array(await input.file.arrayBuffer());
-    return toLoadResult(readSequenceFile(bytes, input.file.name));
-  } catch {
-    return { ok: false, error: 'readFailed' };
-  }
+const FASTQ_NAME = /\.(fastq|fq)(\.b?gz)?$/i;
+const GZIP_SUFFIX = /\.b?gz$/i;
+
+/**
+ * Decides how a file opens, before reading it whole. FASTQ never opens. A file up to `LARGE_FILE_BYTES` (after
+ * inflating, for gzip) is read whole and parsed as before. A larger one opens in large-file mode when it is FASTA,
+ * else the user is told to convert it.
+ */
+async function loadFile(
+  file: File,
+  handle: FileSystemFileHandle | null,
+  onGenomeFailed: (error: GenomeErrorCode) => void,
+): Promise<LoadResult> {
+  if (FASTQ_NAME.test(file.name)) return { ok: false, error: 'rawReads' };
+  const compression = await compressionOf(file);
+  const kind = contentKind(await headOf(file, compression));
+  if (kind === 'fastq') return { ok: false, error: 'rawReads' };
+  const whole = file.size > LARGE_FILE_BYTES ? null : await readTextUpTo(file, compression, LARGE_FILE_BYTES);
+  if (whole) return toLoadResult(readSequenceFile(whole, file.name.replace(GZIP_SUFFIX, '')));
+  if (kind !== 'fasta') return { ok: false, error: 'tooLargeNotFasta' };
+  return { ok: true, genome: openGenomeFile(file, handle, onGenomeFailed) };
 }
 
-/** Loads an input and opens every record it yielded, the last one active. */
-export async function openSequence(input: SequenceInput): Promise<LoadResult> {
-  const result = await loadInput(input);
-  if (result.ok) for (const record of result.records) workspace.open(record);
-  return result;
+/**
+ * Loads an input and opens every record it yielded, the last one active. A large FASTA file opens as a genome tab;
+ * `onGenomeFailed` hears if its index pass fails later.
+ */
+export async function openSequence(
+  input: SequenceInput,
+  onGenomeFailed: (error: GenomeErrorCode) => void = () => {},
+): Promise<LoadResult> {
+  if (input.kind === 'text') {
+    const result = loadText(input.text);
+    if (result.ok && 'records' in result) for (const record of result.records) workspace.open(record);
+    return result;
+  }
+  try {
+    const result = await loadFile(input.file, input.handle ?? null, onGenomeFailed);
+    if (result.ok && 'records' in result) for (const record of result.records) workspace.open(record);
+    return result;
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof GenomeError && error.code === 'badGzip' ? 'badGzip' : 'readFailed',
+    };
+  }
 }

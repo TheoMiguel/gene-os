@@ -27,7 +27,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  for (const doc of workspace.documents.value) workspace.close(doc.id);
+  for (const doc of workspace.sequences.value) workspace.close(doc.id);
 });
 
 describe('example sequences', () => {
@@ -36,8 +36,8 @@ describe('example sequences', () => {
     vi.stubGlobal('fetch', fetchSpy);
     render(<ExamplePresets variant="chips" />);
     fireEvent.click(screen.getByRole('button', { name: 'Open pUC19' }));
-    await waitFor(() => expect(workspace.documents.value).toHaveLength(1));
-    const doc = workspace.documents.value[0];
+    await waitFor(() => expect(workspace.sequences.value).toHaveLength(1));
+    const doc = workspace.sequences.value[0];
     expect(doc?.record.name).toBe('pUC19');
     expect(doc?.record.seq).toHaveLength(2686);
     expect(doc?.record.topology).toBe('circular');
@@ -48,8 +48,8 @@ describe('example sequences', () => {
   it('opens the Sanger read with its chromatogram', async () => {
     render(<ExamplePresets variant="cards" />);
     fireEvent.click(screen.getByRole('button', { name: 'Open Sanger read (16S rRNA)' }));
-    await waitFor(() => expect(workspace.documents.value).toHaveLength(1), { timeout: 5000 });
-    expect(workspace.documents.value[0]?.record.trace?.peakPositions.length).toBe(795);
+    await waitFor(() => expect(workspace.sequences.value).toHaveLength(1), { timeout: 5000 });
+    expect(workspace.sequences.value[0]?.record.trace?.peakPositions.length).toBe(795);
   });
 
   it('shows the record each example came from', () => {
@@ -74,7 +74,7 @@ describe('database panel', () => {
     render(<DatabaseSearch />);
     fetchRecord();
     expect(await screen.findByText('Opened TEST12345 from NCBI.')).toBeTruthy();
-    expect(workspace.documents.value[0]?.record.seq).toBe('ACGTACGTACGT');
+    expect(workspace.sequences.value[0]?.record.seq).toBe('ACGTACGTACGT');
   });
 
   it('searches by keyword, lists rows in a table and opens the selected one', async () => {
@@ -106,7 +106,7 @@ describe('database panel', () => {
     expect(within(grid).getByText('Cloning vector pUC19, complete sequence')).toBeTruthy();
     fireEvent.click(within(grid).getByText('M77789.2'));
     fireEvent.click(screen.getByRole('button', { name: 'Open selected (1)' }));
-    await waitFor(() => expect(workspace.documents.value).toHaveLength(1));
+    await waitFor(() => expect(workspace.sequences.value).toHaveLength(1));
     expect(fetchStub).toHaveBeenLastCalledWith(
       expect.objectContaining({ href: expect.stringContaining('efetch.fcgi') }),
       expect.anything(),
@@ -139,7 +139,7 @@ describe('database panel', () => {
     render(<DatabaseSearch />);
     fetchRecord();
     expect((await screen.findByRole('alert')).textContent).toMatch(message);
-    expect(workspace.documents.value).toHaveLength(0);
+    expect(workspace.sequences.value).toHaveLength(0);
   });
 
   it('says so when the browser is offline and sends nothing', async () => {
@@ -163,12 +163,12 @@ describe('database panel', () => {
       target: { value: 'P42212' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Fetch and open' }));
-    await waitFor(() => expect(workspace.documents.value).toHaveLength(1));
+    await waitFor(() => expect(workspace.sequences.value).toHaveLength(1));
     const [url, init] = fetchStub.mock.calls[0] as unknown as [URL, RequestInit];
     expect(url.href).toBe('https://rest.uniprot.org/uniprotkb/P42212.fasta');
     expect(init.headers).toBeUndefined();
     expect(init.body).toBeUndefined();
-    expect(workspace.documents.value[0]?.record.alphabet).toBe('protein');
+    expect(workspace.sequences.value[0]?.record.alphabet).toBe('protein');
   });
 });
 
@@ -183,7 +183,7 @@ describe('new-sequence view', () => {
       target: { value: 'L09137.2' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Load sequence' }));
-    await waitFor(() => expect(workspace.documents.value).toHaveLength(1));
+    await waitFor(() => expect(workspace.sequences.value).toHaveLength(1));
   });
 
   it('tells the user which service failed when a pasted accession cannot be fetched', async () => {
@@ -207,7 +207,7 @@ describe('new-sequence view', () => {
       target: { value: '>x\nACGTACGTACGT' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Load sequence' }));
-    await waitFor(() => expect(workspace.documents.value).toHaveLength(1));
+    await waitFor(() => expect(workspace.sequences.value).toHaveLength(1));
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

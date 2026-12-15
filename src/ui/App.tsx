@@ -13,6 +13,7 @@ import {
 import { unlockAudio } from './audio/sounds';
 import { Background } from './backgrounds/Background';
 import { DocumentView } from './DocumentView';
+import { GenomeView } from './genome/GenomeView';
 import { Header } from './Header';
 import { t } from './i18n';
 import { NewSequenceView } from './NewSequenceView';
@@ -20,6 +21,20 @@ import { SettingsPanel } from './SettingsPanel';
 import { shortcuts } from './shortcuts';
 
 const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
+
+interface HandleItem {
+  getAsFileSystemHandle?(): Promise<FileSystemHandle | null>;
+}
+
+/** The file handle of a dropped item, in browsers with the File System Access API. */
+async function handleOf(item: DataTransferItem): Promise<FileSystemFileHandle | null> {
+  try {
+    const handle = await (item as HandleItem).getAsFileSystemHandle?.();
+    return handle?.kind === 'file' ? (handle as FileSystemFileHandle) : null;
+  } catch {
+    return null;
+  }
+}
 
 /** True while files are dragged over the window; dropping them opens each one (spec 3.5). */
 function useWindowFileDrop(): boolean {
@@ -38,7 +53,13 @@ function useWindowFileDrop(): boolean {
       event.preventDefault();
       setDragging(false);
       const files = [...(event.dataTransfer?.files ?? [])];
-      void loadInputs(files.map((file) => ({ kind: 'file', file })));
+      // Handles must be asked for during the drop event; they let a genome tab reopen its file next session.
+      const handles = [...(event.dataTransfer?.items ?? [])]
+        .filter((item) => item.kind === 'file')
+        .map((item) => handleOf(item));
+      void Promise.all(handles).then((found) =>
+        loadInputs(files.map((file, i) => ({ kind: 'file', file, handle: found[i] ?? null }))),
+      );
     };
     window.addEventListener('dragenter', over);
     window.addEventListener('dragover', over);
@@ -96,7 +117,7 @@ function StatusLine() {
     <div class={current ? `status-line ${current.tone}` : 'status-line'} role="status" aria-live="polite">
       {current && (
         <>
-          <span>{t(current.key)}</span>
+          <span>{t(current.key, current.params)}</span>
           <button
             type="button"
             class="status-dismiss"
@@ -132,7 +153,9 @@ export function App() {
       <div class="app-shell">
         <Header settingsOpen={settingsOpen} onToggleSettings={() => toggleSettings(!settingsOpen)} />
         <main class="workspace">
-          {activeDoc ? <DocumentView key={activeDoc.id} doc={activeDoc} /> : <NewSequenceView />}
+          {activeDoc?.kind === 'sequence' && <DocumentView key={activeDoc.id} doc={activeDoc} />}
+          {activeDoc?.kind === 'genome' && <GenomeView key={activeDoc.id} doc={activeDoc} />}
+          {!activeDoc && <NewSequenceView />}
         </main>
         <StatusLine />
       </div>

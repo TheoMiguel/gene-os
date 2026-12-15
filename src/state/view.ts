@@ -248,7 +248,7 @@ interface DocumentState {
 
 const documentStates = new Map<string, DocumentState>();
 const lengthOf = (docId: string) => () =>
-  workspace.documents.value.find((doc) => doc.id === docId)?.record.seq.length ?? 0;
+  workspace.sequences.value.find((doc) => doc.id === docId)?.record.seq.length ?? 0;
 
 function stateOf(docId: string): DocumentState {
   let state = documentStates.get(docId);
@@ -298,7 +298,7 @@ export function editFeatures(
   label: string,
   edit: (features: readonly Feature[]) => readonly Feature[],
 ): void {
-  const find = () => workspace.documents.peek().find((doc) => doc.id === docId);
+  const find = () => workspace.sequences.peek().find((doc) => doc.id === docId);
   if (!find()) return;
   let before: readonly Feature[] = [];
   const write = (features: readonly Feature[]) => {

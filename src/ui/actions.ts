@@ -1,4 +1,6 @@
 import { signal } from '@preact/signals';
+import { formatBytes } from '../genome/format';
+import { type GenomeErrorCode, LARGE_FILE_BYTES } from '../genome/types';
 import { workspace } from '../state/documents';
 import { type LoadErrorCode, openSequence, type SequenceInput } from '../state/openSequence';
 import { settings } from '../state/settings';
@@ -16,6 +18,7 @@ export function sfx(id: SoundId): void {
 export interface Notice {
   readonly key: MessageKey;
   readonly tone: 'error' | 'info';
+  readonly params?: Readonly<Record<string, string | number>>;
 }
 
 export const notice = signal<Notice | null>(null);
@@ -27,24 +30,43 @@ const ERROR_KEYS: Readonly<Record<LoadErrorCode, MessageKey>> = {
   unknownFormat: 'error.unknownFormat',
   malformed: 'error.malformed',
   readFailed: 'error.readFailed',
+  rawReads: 'error.rawReads',
+  tooLargeNotFasta: 'error.tooLargeNotFasta',
+  badGzip: 'error.badGzip',
+};
+
+const GENOME_ERROR_KEYS: Readonly<Record<GenomeErrorCode, MessageKey>> = {
+  notFasta: 'genome.error.notFasta',
+  badGzip: 'genome.error.badGzip',
+  readFailed: 'genome.error.readFailed',
+  badQuery: 'genome.error.badQuery',
+};
+
+export const genomeErrorKey = (error: GenomeErrorCode) => GENOME_ERROR_KEYS[error];
+
+const LIMIT = { limit: formatBytes(LARGE_FILE_BYTES) };
+
+const reportGenomeFailure = (error: GenomeErrorCode) => {
+  notice.value = { key: GENOME_ERROR_KEYS[error], tone: 'error' };
+  sfx('error');
 };
 
 /** Opens each input as a document. Returns true when every input loaded. */
 export async function loadInputs(inputs: readonly SequenceInput[]): Promise<boolean> {
   let failure: LoadErrorCode | null = null;
   for (const input of inputs) {
-    const result = await openSequence(input);
+    const result = await openSequence(input, reportGenomeFailure);
     if (!result.ok) failure = result.error;
   }
-  notice.value = failure ? { key: ERROR_KEYS[failure], tone: 'error' } : null;
+  notice.value = failure ? { key: ERROR_KEYS[failure], tone: 'error', params: LIMIT } : null;
   sfx(failure ? 'error' : 'loaded');
   return failure === null;
 }
 
 /** Shows the system file dialog and opens the chosen files. */
 export async function openFilesFromPicker(): Promise<void> {
-  const files = await pickSequenceFiles(t('newSeq.fileTypes'));
-  if (files.length > 0) await loadInputs(files.map((file) => ({ kind: 'file', file })));
+  const picked = await pickSequenceFiles(t('newSeq.fileTypes'));
+  if (picked.length > 0) await loadInputs(picked.map(({ file, handle }) => ({ kind: 'file', file, handle })));
 }
 
 export function showNewSequence(): void {

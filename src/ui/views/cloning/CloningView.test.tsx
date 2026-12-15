@@ -13,7 +13,7 @@ function openPanel() {
   const vectorId = workspace.open(PUC19_RECORD);
   const insertId = workspace.open(insertRecord);
   viewOf(insertId).select(120, 120 + EGFP.length);
-  const doc = workspace.documents.value.find((d) => d.id === vectorId);
+  const doc = workspace.sequences.value.find((d) => d.id === vectorId);
   if (!doc) throw new Error('document missing');
   render(<Panel doc={doc} />);
   return { vectorId, insertId };
@@ -87,10 +87,10 @@ describe('cloning view', () => {
   it('opens the simulated construct as a new document', async () => {
     openPanel();
     await design();
-    const before = workspace.documents.value.length;
+    const before = workspace.sequences.value.length;
     fireEvent.click(screen.getByRole('button', { name: 'Open construct as a new document' }));
-    expect(workspace.documents.value).toHaveLength(before + 1);
-    expect(workspace.documents.value.at(-1)?.record.topology).toBe('circular');
+    expect(workspace.sequences.value).toHaveLength(before + 1);
+    expect(workspace.sequences.value.at(-1)?.record.topology).toBe('circular');
   });
 
   it('designs a Gibson assembly once the vector is opened with an enzyme', async () => {
@@ -139,7 +139,7 @@ describe('cloning view', () => {
     const vectorId = workspace.open(PUC19_RECORD);
     const insertId = workspace.open(insertRecord);
     viewOf(insertId).select(120, 400);
-    const doc = workspace.documents.value.find((d) => d.id === vectorId);
+    const doc = workspace.sequences.value.find((d) => d.id === vectorId);
     if (!doc) throw new Error('document missing');
     render(<Panel doc={doc} />);
     viewOf(insertId).clearSelection();

@@ -106,3 +106,36 @@ export function regionAround(
   const to = Math.min(entry.length, end + flank, from + maxLength);
   return { sequence, start: from, end: to };
 }
+
+export type RegionCheck =
+  | { readonly ok: true; readonly region: GenomeRegion }
+  | { readonly ok: false; readonly error: 'unknown' | 'invalid' | 'tooLong' };
+
+/** A typed position: digits, with group separators (`1,000,001`, `1 000 001`) allowed. */
+export function parsePosition(text: string): number | null {
+  const digits = text.replace(/[\s,_']/g, '');
+  return /^\d+$/.test(digits) ? Number(digits) : null;
+}
+
+/**
+ * Checks a region the user typed: a sequence name and 1-based inclusive positions. Returns the 0-based half-open
+ * region, or why it cannot open.
+ */
+export function checkRegion(
+  sequences: readonly GenomeSequence[],
+  indexOfName: ReadonlyMap<string, number>,
+  name: string,
+  startText: string,
+  endText: string,
+  maxLength: number,
+): RegionCheck {
+  const sequence = indexOfName.get(name.trim());
+  const entry = sequence === undefined ? undefined : sequences[sequence];
+  if (sequence === undefined || !entry) return { ok: false, error: 'unknown' };
+  const start = parsePosition(startText);
+  const end = parsePosition(endText);
+  if (start === null || end === null || start < 1 || end > entry.length || start > end)
+    return { ok: false, error: 'invalid' };
+  if (end - start + 1 > maxLength) return { ok: false, error: 'tooLong' };
+  return { ok: true, region: { sequence, start: start - 1, end } };
+}
