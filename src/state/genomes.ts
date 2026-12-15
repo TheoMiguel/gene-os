@@ -100,7 +100,9 @@ export function openGenomeFile(
   // The same file again (by name and size) goes to its open tab, and connects it if the session restored it.
   const open = workspace.documents
     .peek()
-    .find((doc): doc is GenomeDocument => doc.kind === 'genome' && doc.index !== null && sameFile(file, doc.file));
+    .find(
+      (doc): doc is GenomeDocument => doc.kind === 'genome' && doc.index !== null && sameFile(file, doc.file),
+    );
   if (open) {
     const runtime = runtimeOf(open.id);
     if (!runtime.file.peek()) runtime.file.value = file;
