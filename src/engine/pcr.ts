@@ -22,6 +22,15 @@ export const PCR_DEFAULTS = {
   maxProductLength: 20_000,
 } as const;
 
+/** Writes the template's base masks into `out` from index `at`. */
+function writeTemplateMasks(out: Uint8Array, template: string | Uint8Array, at: number): void {
+  const n = template.length;
+  const table = TEMPLATE_MASK;
+  if (typeof template === 'string')
+    for (let i = 0; i < n; i++) out[i + at] = table[template.charCodeAt(i) & 0xff] as number;
+  else for (let i = 0; i < n; i++) out[i + at] = table[template[i] as number] as number;
+}
+
 /** Anneals one primer at chosen positions of a template; `findBindingSites` tries every position. */
 export interface BindingScanner {
   /**
@@ -44,7 +53,7 @@ export interface BindingScanner {
  */
 export function bindingScanner(
   primer: Primer,
-  template: string,
+  template: string | Uint8Array,
   topology: Topology,
   options: BindingOptions = {},
 ): BindingScanner {
@@ -56,13 +65,25 @@ export function bindingScanner(
   const exact = Math.min(options.exactThreePrime ?? PCR_DEFAULTS.exactThreePrime, length);
   const minAnnealed = Math.min(options.minAnnealed ?? PCR_DEFAULTS.minAnnealed, length);
   const reach = circular ? Math.min(length, n) : length;
-  // Template base masks with `length` bases of padding on each side: the wrapped sequence on a circular
-  // template, no base (mask 0, never matches) on a linear one.
-  const pad = length;
-  const text = new Uint8Array(n + 2 * pad);
-  for (let i = -pad; i < n + pad; i++) {
-    const inside = i >= 0 && i < n;
-    if (inside || circular) text[i + pad] = TEMPLATE_MASK[template.charCodeAt(((i % n) + n) % n) & 0xff] ?? 0;
+  // The base mask at a template index, which may lie up to `length` outside the template: the wrapped base on a
+  // circular template, no base (mask 0, never matches) on a linear one. A string template is read once into a
+  // padded mask array; a byte template (a window of a genome) is read in place, only where a primer is tried.
+  let maskAt: (i: number) => number;
+  if (typeof template === 'string') {
+    const pad = length;
+    const text = new Uint8Array(n + 2 * pad);
+    writeTemplateMasks(text, template, pad);
+    if (circular)
+      for (let i = 0; i < pad; i++) {
+        text[i] = text[pad + ((((i - pad) % n) + n) % n)] as number;
+        text[n + pad + i] = text[pad + (i % n)] as number;
+      }
+    maskAt = (i) => text[i + pad] ?? 0;
+  } else {
+    const table = TEMPLATE_MASK;
+    maskAt = circular
+      ? (i) => table[template[((i % n) + n) % n] as number] as number
+      : (i) => (i >= 0 && i < n ? (table[template[i] as number] as number) : 0);
   }
   const toMask = (s: string) => Uint8Array.from(s, (c) => PATTERN_MASK[c.charCodeAt(0) & 0xff] ?? 0);
   // Primer masks read from the 3' end: strand 1 walks left from the 3' base, strand -1 walks right.
@@ -70,8 +91,8 @@ export function bindingScanner(
   const complementFromThreePrime = toMask(reverseComplement(primer.seq));
 
   const hit = (masks: Uint8Array, origin: number, step: 1 | -1, k: number) =>
-    ((masks[k] ?? 0) & (text[origin + step * k] ?? 0)) !== 0;
-  /** Anneal from text index `origin` in direction `step`; returns the annealed length (0 if the site fails). */
+    ((masks[k] ?? 0) & maskAt(origin + step * k)) !== 0;
+  /** Anneal from template index `origin` in direction `step`; returns the annealed length (0 if the site fails). */
   const anneal = (masks: Uint8Array, origin: number, step: 1 | -1): number => {
     for (let k = 0; k < exact; k++) if (!hit(masks, origin, step, k)) return 0;
     let mismatches = 0;
@@ -89,13 +110,13 @@ export function bindingScanner(
     siteAt(strand, threePrime) {
       const masks = strand === 1 ? fromThreePrime : complementFromThreePrime;
       const step = strand === 1 ? -1 : 1;
-      const origin = threePrime + pad;
+      const origin = threePrime;
       const annealed = anneal(masks, origin, step);
       if (!annealed) return null;
       let mismatches = 0;
       for (let k = 0; k < annealed; k++) if (!hit(masks, origin, step, k)) mismatches++;
       // The span starts at the 5'-most template base the annealed part covers.
-      const first = (step === 1 ? origin : origin - annealed + 1) - pad;
+      const first = step === 1 ? origin : origin - annealed + 1;
       const start = circular ? ((first % n) + n) % n : first;
       return { primerId: primer.id, strand, span: { start, end: start + annealed }, mismatches };
     },
