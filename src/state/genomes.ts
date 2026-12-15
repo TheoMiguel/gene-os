@@ -1,5 +1,5 @@
 import { effect, type Signal, signal } from '@preact/signals';
-import { type GenomeJob, type GenomeRunner, startGenomeJob } from '../genome/client';
+import { type GenomeJob, startGenomeJob } from '../genome/client';
 import { identityOf, sameFile } from '../genome/persist';
 import { regionRecord } from '../genome/region';
 import type {
@@ -39,13 +39,6 @@ export interface GenomeRuntime {
 }
 
 const runtimes = new Map<string, GenomeRuntime>();
-
-let runner: GenomeRunner = startGenomeJob;
-
-/** Replaces where genome jobs run. For tests. */
-export function setGenomeRunner(next: GenomeRunner): void {
-  runner = next;
-}
 
 export function runtimeOf(docId: string): GenomeRuntime {
   let runtime = runtimes.get(docId);
@@ -112,7 +105,7 @@ export function openGenomeFile(
   const id = workspace.openGenome(identityOf(file), handle);
   const runtime = runtimeOf(id);
   runtime.file.value = file;
-  const job = runner({ type: 'index', file }, (progress) => {
+  const job = startGenomeJob({ type: 'index', file }, (progress) => {
     const current = runtime.indexing.peek();
     if (current) runtime.indexing.value = { ...current, progress };
   });
@@ -170,7 +163,7 @@ export function openRegion(doc: GenomeDocument, region: GenomeRegion): void {
   const entry = doc.index?.sequences[region.sequence];
   if (!file || !entry || !doc.index || runtime.region.peek()) return;
   runtime.regionError.value = null;
-  const job = runner(
+  const job = startGenomeJob(
     {
       type: 'region',
       file,
@@ -199,7 +192,7 @@ export function searchGenome(doc: GenomeDocument, query: GenomeQuery): void {
   const previous = runtime.search.peek();
   if (previous.status === 'running') previous.cancel();
   const started = performance.now();
-  const job = runner({ type: 'search', file, index: doc.index, query }, (progress) => {
+  const job = startGenomeJob({ type: 'search', file, index: doc.index, query }, (progress) => {
     const current = runtime.search.peek();
     if (current.status === 'running' && current.cancel === job.cancel)
       runtime.search.value = { ...current, progress };
