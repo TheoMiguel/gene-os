@@ -196,10 +196,10 @@ describe('document state and feature edits', () => {
     features: [],
     metadata: {},
   };
-  const featuresOf = (id: string) => workspace.documents.value.find((d) => d.id === id)?.record.features;
+  const featuresOf = (id: string) => workspace.sequences.value.find((d) => d.id === id)?.record.features;
 
   afterEach(() => {
-    for (const doc of workspace.documents.value) workspace.close(doc.id);
+    for (const doc of workspace.sequences.value) workspace.close(doc.id);
   });
 
   it('gives every caller the same view state and history for a document', () => {

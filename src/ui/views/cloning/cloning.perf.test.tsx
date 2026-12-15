@@ -30,7 +30,7 @@ describe('cloning view on a 5 Mb vector', { timeout: 60_000 }, () => {
     const vectorId = workspace.open(vector);
     const insertId = workspace.open(makeRecord('gene', randomDna(1500, 7), 'linear'));
     viewOf(insertId).select(100, 1100);
-    const doc = workspace.documents.value.find((d) => d.id === vectorId);
+    const doc = workspace.sequences.value.find((d) => d.id === vectorId);
     if (!doc) throw new Error('document missing');
     render(<Panel doc={doc} />);
     fireEvent.click(screen.getByLabelText(/^Gibson assembly/));

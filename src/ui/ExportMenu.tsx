@@ -267,7 +267,7 @@ function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCompare: (
           {button(
             t('export.project.save'),
             () => void saveProject().then(reportSave),
-            workspace.documents.value.length === 0,
+            workspace.sequences.value.length === 0,
           )}
           {button(t('export.project.open'), () => void openProject())}
         </div>
@@ -276,7 +276,7 @@ function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCompare: (
       <fieldset class="export-group">
         <legend class="field-label">{t('export.group.report')}</legend>
         <div class="export-row">
-          {button(t('export.report.open'), onCompare, workspace.documents.value.length < 2)}
+          {button(t('export.report.open'), onCompare, workspace.sequences.value.length < 2)}
         </div>
       </fieldset>
     </div>
@@ -301,7 +301,7 @@ export function ExportMenu() {
   const [comparing, setComparing] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const doc = workspace.activeDocument.value;
+  const doc = workspace.activeSequence.value;
 
   const close = (restoreFocus: boolean) => {
     setOpen(false);

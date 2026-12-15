@@ -44,7 +44,7 @@ export function captureDocumentState(doc: SeqDocument): Omit<ProjectDocument, 'r
 
 /** Reads the whole workspace into project data. */
 export function captureProject(store: DocumentStore = workspace, name = projectName.value): ProjectData {
-  const docs = store.documents.value;
+  const docs = store.sequences.value;
   const activeId = store.activeId.value;
   const index = docs.findIndex((doc) => doc.id === activeId);
   return {

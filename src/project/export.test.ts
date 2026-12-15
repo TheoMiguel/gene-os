@@ -60,7 +60,7 @@ describe('analysis tables', () => {
 
   it('exports features, composition, restriction sites and ORFs of a whole document', async () => {
     const id = workspace.open({ ...puc19, features: [feature('bla', [{ start: 1626, end: 2486 }], -1)] });
-    const doc = workspace.documents.value.find((d) => d.id === id);
+    const doc = workspace.sequences.value.find((d) => d.id === id);
     if (!doc) throw new Error('document missing');
     const tables = await analysisTables(doc);
     expect(tables.map((t) => t.id)).toEqual(['features', 'composition', 'restriction', 'orfs']);
@@ -95,7 +95,7 @@ describe('analysis tables', () => {
 
   it('leaves the nucleotide-only tables out for a protein', async () => {
     const id = workspace.open({ ...puc19, alphabet: 'protein', seq: 'MKVLAAGIVGLLLAQ', features: [] });
-    const doc = workspace.documents.value.find((d) => d.id === id);
+    const doc = workspace.sequences.value.find((d) => d.id === id);
     if (!doc) throw new Error('document missing');
     expect((await analysisTables(doc)).map((t) => t.id)).toEqual(['features', 'composition']);
     workspace.close(id);

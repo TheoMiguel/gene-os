@@ -13,7 +13,7 @@ beforeEach(() => updateSettings({ language: 'en' }));
 
 afterEach(() => {
   cleanup();
-  for (const doc of workspace.documents.value) workspace.close(doc.id);
+  for (const doc of workspace.sequences.value) workspace.close(doc.id);
 });
 
 function metaOf(fasta: string, topology?: 'circular') {
@@ -21,7 +21,7 @@ function metaOf(fasta: string, topology?: 'circular') {
   if (!read.ok || !read.records[0]) throw new Error('fixture failed');
   const record = topology ? { ...read.records[0], topology } : read.records[0];
   const id = workspace.open(record);
-  const doc = workspace.documents.value.find((d) => d.id === id);
+  const doc = workspace.sequences.value.find((d) => d.id === id);
   if (!doc) throw new Error('document missing');
   const view = render(<DocumentView doc={doc} />);
   return view.container.querySelector('.doc-meta')?.textContent?.replace(/\s+/g, ' ').trim();

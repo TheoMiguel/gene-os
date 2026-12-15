@@ -27,7 +27,7 @@ const PROTEIN = 'MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALP
 
 /** Renders the Panel for whatever the workspace holds now, so an edit of the record re-renders it. */
 function Host({ id }: { id: string }) {
-  const doc = workspace.documents.value.find((d) => d.id === id) as SeqDocument;
+  const doc = workspace.sequences.value.find((d) => d.id === id) as SeqDocument;
   return <Panel doc={doc} />;
 }
 
@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  for (const doc of workspace.documents.value) workspace.close(doc.id);
+  for (const doc of workspace.sequences.value) workspace.close(doc.id);
   setAnalysisBackend(null);
   clearAnalysisCache();
   notice.value = null;
@@ -114,25 +114,25 @@ describe('Summary of a DNA record', () => {
     const id = open(dna(PUC19));
     expect(cardValue('topology')).toBe('Circular');
     expect(card('topology').textContent).toContain('Inferred: vector parts found');
-    expect(workspace.documents.value[0]?.record.topology).toBe('linear');
+    expect(workspace.sequences.value[0]?.record.topology).toBe('linear');
     expect(screen.getByText(/still Linear/)).toBeTruthy();
 
     fireEvent.click(within(card('topology')).getByRole('button', { name: 'Circular' }));
-    expect(workspace.documents.value[0]?.record.topology).toBe('circular');
+    expect(workspace.sequences.value[0]?.record.topology).toBe('circular');
     expect(card('topology').textContent).toContain('Set by you');
 
     fireEvent.click(within(card('topology')).getByRole('button', { name: 'Linear' }));
-    expect(workspace.documents.value[0]?.record.topology).toBe('linear');
+    expect(workspace.sequences.value[0]?.record.topology).toBe('linear');
     expect(cardValue('topology')).toBe('Linear');
 
     act(() => {
       expect(historyOf(id).undo()).toBe(true);
     });
-    expect(workspace.documents.value[0]?.record.topology).toBe('circular');
+    expect(workspace.sequences.value[0]?.record.topology).toBe('circular');
     act(() => {
       expect(historyOf(id).undo()).toBe(true);
     });
-    expect(workspace.documents.value[0]?.record.topology).toBe('linear');
+    expect(workspace.sequences.value[0]?.record.topology).toBe('linear');
     expect(card('topology').textContent).toContain('Inferred');
   });
 
@@ -187,7 +187,7 @@ describe('Summary of a DNA record', () => {
       .filter((row) => row.classList.contains('table-row'));
     expect(rows.length).toBeGreaterThan(0);
     fireEvent.click(rows[0] as HTMLElement);
-    expect(workspace.documents.value.find((d) => d.id === id)?.activeTab).toBe('sequence');
+    expect(workspace.sequences.value.find((d) => d.id === id)?.activeTab).toBe('sequence');
     expect(viewOf(id).caret.value).toBeGreaterThanOrEqual(0);
     expect(viewOf(id).revealRequest.value).not.toBeNull();
   });

@@ -21,7 +21,7 @@ const record = (patch: Partial<SeqRecord> = {}): SeqRecord => ({
 });
 
 function Harness({ id }: { readonly id: string }) {
-  const doc = workspace.documents.value.find((candidate) => candidate.id === id) as SeqDocument;
+  const doc = workspace.sequences.value.find((candidate) => candidate.id === id) as SeqDocument;
   return <Panel doc={doc} />;
 }
 
@@ -30,13 +30,13 @@ const open = (rec: SeqRecord) => {
   render(<Harness id={id} />);
   return id;
 };
-const featuresOf = (id: string) => workspace.documents.peek().find((d) => d.id === id)?.record.features ?? [];
+const featuresOf = (id: string) => workspace.sequences.peek().find((d) => d.id === id)?.record.features ?? [];
 const field = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement;
 
 beforeEach(() => updateSettings({ language: 'en', mode: 'default' }));
 afterEach(() => {
   cleanup();
-  for (const doc of workspace.documents.value) workspace.close(doc.id);
+  for (const doc of workspace.sequences.value) workspace.close(doc.id);
 });
 
 describe('annotation editor', () => {

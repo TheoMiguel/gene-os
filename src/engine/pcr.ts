@@ -15,10 +15,33 @@ export interface PcrOptions extends BindingOptions {
   readonly maxProductLength?: number;
 }
 
-const DEFAULTS = { maxMismatches: 2, exactThreePrime: 5, minAnnealed: 15, maxProductLength: 20_000 };
+export const PCR_DEFAULTS = {
+  maxMismatches: 2,
+  exactThreePrime: 5,
+  minAnnealed: 15,
+  maxProductLength: 20_000,
+} as const;
+
+/** Writes the template's base masks into `out` from index `at`. */
+function writeTemplateMasks(out: Uint8Array, template: string | Uint8Array, at: number): void {
+  const n = template.length;
+  const table = TEMPLATE_MASK;
+  if (typeof template === 'string')
+    for (let i = 0; i < n; i++) out[i + at] = table[template.charCodeAt(i) & 0xff] as number;
+  else for (let i = 0; i < n; i++) out[i + at] = table[template[i] as number] as number;
+}
+
+/** Anneals one primer at chosen positions of a template; `findBindingSites` tries every position. */
+export interface BindingScanner {
+  /**
+   * The site whose primer 3' base pairs with template index `threePrime` on `strand`, or null when the primer does
+   * not anneal there.
+   */
+  siteAt(strand: Strand, threePrime: number): PrimerBinding | null;
+}
 
 /**
- * Every place a primer anneals to the template, on both strands.
+ * Prepares `primer` against `template` under the binding rules below.
  *
  * The primer's 3' end must match the template exactly over `exactThreePrime` bases. From there the annealed part
  * grows toward the 5' end while the mismatch count stays within `maxMismatches`, and ends on its last matching
@@ -28,37 +51,48 @@ const DEFAULTS = { maxMismatches: 2, exactThreePrime: 5, minAnnealed: 15, maxPro
  * `span` is the template region the annealed part covers on the top strand. On a circular template a site may
  * cross the origin; its span then starts in `[0, length)` and ends past `length`.
  */
-export function findBindingSites(
+export function bindingScanner(
   primer: Primer,
-  template: string,
+  template: string | Uint8Array,
   topology: Topology,
   options: BindingOptions = {},
-): PrimerBinding[] {
+): BindingScanner {
   const n = template.length;
   const length = primer.seq.length;
-  if (length === 0 || n === 0) return [];
+  if (length === 0 || n === 0) return { siteAt: () => null };
   const circular = topology === 'circular';
-  const maxMismatches = options.maxMismatches ?? DEFAULTS.maxMismatches;
-  const exact = Math.min(options.exactThreePrime ?? DEFAULTS.exactThreePrime, length);
-  const minAnnealed = Math.min(options.minAnnealed ?? DEFAULTS.minAnnealed, length);
+  const maxMismatches = options.maxMismatches ?? PCR_DEFAULTS.maxMismatches;
+  const exact = Math.min(options.exactThreePrime ?? PCR_DEFAULTS.exactThreePrime, length);
+  const minAnnealed = Math.min(options.minAnnealed ?? PCR_DEFAULTS.minAnnealed, length);
   const reach = circular ? Math.min(length, n) : length;
-  // Template base masks with `length` bases of padding on each side: the wrapped sequence on a circular
-  // template, no base (mask 0, never matches) on a linear one.
-  const pad = length;
-  const text = new Uint8Array(n + 2 * pad);
-  for (let i = -pad; i < n + pad; i++) {
-    const inside = i >= 0 && i < n;
-    if (inside || circular) text[i + pad] = TEMPLATE_MASK[template.charCodeAt(((i % n) + n) % n) & 0xff] ?? 0;
+  // The base mask at a template index, which may lie up to `length` outside the template: the wrapped base on a
+  // circular template, no base (mask 0, never matches) on a linear one. A string template is read once into a
+  // padded mask array; a byte template (a window of a genome) is read in place, only where a primer is tried.
+  let maskAt: (i: number) => number;
+  if (typeof template === 'string') {
+    const pad = length;
+    const text = new Uint8Array(n + 2 * pad);
+    writeTemplateMasks(text, template, pad);
+    if (circular)
+      for (let i = 0; i < pad; i++) {
+        text[i] = text[pad + ((((i - pad) % n) + n) % n)] as number;
+        text[n + pad + i] = text[pad + (i % n)] as number;
+      }
+    maskAt = (i) => text[i + pad] ?? 0;
+  } else {
+    const table = TEMPLATE_MASK;
+    maskAt = circular
+      ? (i) => table[template[((i % n) + n) % n] as number] as number
+      : (i) => (i >= 0 && i < n ? (table[template[i] as number] as number) : 0);
   }
   const toMask = (s: string) => Uint8Array.from(s, (c) => PATTERN_MASK[c.charCodeAt(0) & 0xff] ?? 0);
   // Primer masks read from the 3' end: strand 1 walks left from the 3' base, strand -1 walks right.
   const fromThreePrime = toMask(primer.seq).reverse();
   const complementFromThreePrime = toMask(reverseComplement(primer.seq));
-  const sites: PrimerBinding[] = [];
 
   const hit = (masks: Uint8Array, origin: number, step: 1 | -1, k: number) =>
-    ((masks[k] ?? 0) & (text[origin + step * k] ?? 0)) !== 0;
-  /** Anneal from text index `origin` in direction `step`; returns the annealed length (0 if the site fails). */
+    ((masks[k] ?? 0) & maskAt(origin + step * k)) !== 0;
+  /** Anneal from template index `origin` in direction `step`; returns the annealed length (0 if the site fails). */
   const anneal = (masks: Uint8Array, origin: number, step: 1 | -1): number => {
     for (let k = 0; k < exact; k++) if (!hit(masks, origin, step, k)) return 0;
     let mismatches = 0;
@@ -69,23 +103,40 @@ export function findBindingSites(
     }
     return annealed >= minAnnealed ? annealed : 0;
   };
-  /** Record the site annealed from `origin`, if any. Its span starts at the 5'-most template base it covers. */
-  const record = (strand: Strand, masks: Uint8Array, origin: number, step: 1 | -1) => {
-    const annealed = anneal(masks, origin, step);
-    if (!annealed) return;
-    let mismatches = 0;
-    for (let k = 0; k < annealed; k++) if (!hit(masks, origin, step, k)) mismatches++;
-    const first = (step === 1 ? origin : origin - annealed + 1) - pad;
-    const start = circular ? ((first % n) + n) % n : first;
-    sites.push({ primerId: primer.id, strand, span: { start, end: start + annealed }, mismatches });
-  };
 
-  // Strand 1: the primer reads like the top strand; its 3' base sits on template index `end - 1`.
-  for (let end = circular ? 0 : 1; end <= (circular ? n - 1 : n); end++)
-    record(1, fromThreePrime, end - 1 + pad, -1);
-  // Strand -1: the primer reads like the bottom strand; its reverse complement reads like the top strand, with
-  // the primer's 3' base complementary to template index `start`.
-  for (let start = 0; start < n; start++) record(-1, complementFromThreePrime, start + pad, 1);
+  return {
+    // Strand 1: the primer reads like the top strand and walks left from its 3' base. Strand -1: its reverse
+    // complement reads like the top strand, with the primer's 3' base complementary to `threePrime`.
+    siteAt(strand, threePrime) {
+      const masks = strand === 1 ? fromThreePrime : complementFromThreePrime;
+      const step = strand === 1 ? -1 : 1;
+      const origin = threePrime;
+      const annealed = anneal(masks, origin, step);
+      if (!annealed) return null;
+      let mismatches = 0;
+      for (let k = 0; k < annealed; k++) if (!hit(masks, origin, step, k)) mismatches++;
+      // The span starts at the 5'-most template base the annealed part covers.
+      const first = step === 1 ? origin : origin - annealed + 1;
+      const start = circular ? ((first % n) + n) % n : first;
+      return { primerId: primer.id, strand, span: { start, end: start + annealed }, mismatches };
+    },
+  };
+}
+
+/** Every place a primer anneals to the template, on both strands, under `bindingScanner`'s rules. */
+export function findBindingSites(
+  primer: Primer,
+  template: string,
+  topology: Topology,
+  options: BindingOptions = {},
+): PrimerBinding[] {
+  const scanner = bindingScanner(primer, template, topology, options);
+  const sites: PrimerBinding[] = [];
+  for (const strand of [1, -1] as const)
+    for (let threePrime = 0; threePrime < template.length; threePrime++) {
+      const site = scanner.siteAt(strand, threePrime);
+      if (site) sites.push(site);
+    }
   return sites.sort((a, b) => a.span.start - b.span.start || b.strand - a.strand);
 }
 
@@ -105,7 +156,7 @@ export function simulatePcr(
 ): Amplicon[] {
   const n = template.length;
   const circular = topology === 'circular';
-  const maxLength = options.maxProductLength ?? DEFAULTS.maxProductLength;
+  const maxLength = options.maxProductLength ?? PCR_DEFAULTS.maxProductLength;
   const seqOf = new Map(primers.map((p) => [p.id, p.seq.toUpperCase()]));
   const sites = primers.flatMap((p) => findBindingSites(p, template, topology, options));
   const forwards = sites.filter((s) => s.strand === 1);

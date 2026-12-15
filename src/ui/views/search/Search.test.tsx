@@ -22,7 +22,7 @@ const record = (patch: Partial<SeqRecord> = {}): SeqRecord => ({
 });
 
 function Harness({ id }: { readonly id: string }) {
-  const doc = workspace.documents.value.find((candidate) => candidate.id === id) as SeqDocument;
+  const doc = workspace.sequences.value.find((candidate) => candidate.id === id) as SeqDocument;
   return <Panel doc={doc} />;
 }
 
@@ -38,7 +38,7 @@ const enter = (shiftKey = false) => fireEvent.keyDown(box(), { key: 'Enter', shi
 beforeEach(() => updateSettings({ language: 'en', mode: 'default' }));
 afterEach(() => {
   cleanup();
-  for (const doc of workspace.documents.value) workspace.close(doc.id);
+  for (const doc of workspace.sequences.value) workspace.close(doc.id);
 });
 
 describe('search view', () => {
@@ -75,7 +75,7 @@ describe('search view', () => {
     enter();
     const cell = await screen.findByRole('gridcell', { name: '396' });
     fireEvent.click(cell);
-    expect(workspace.documents.value.find((d) => d.id === id)?.activeTab).toBe('sequence');
+    expect(workspace.sequences.value.find((d) => d.id === id)?.activeTab).toBe('sequence');
     expect(viewOf(id).selection.value).toMatchObject({ start: 395, end: 401 });
   });
 
@@ -141,7 +141,7 @@ describe('search view', () => {
       preventDefault: () => {},
     });
     expect(handled).toBe(true);
-    expect(workspace.documents.value.find((d) => d.id === id)?.activeTab).toBe('search');
+    expect(workspace.sequences.value.find((d) => d.id === id)?.activeTab).toBe('search');
     render(<Harness id={id} />);
     expect(document.activeElement).toBe(box());
     expect(focusSearchBox.value).toBe(false);

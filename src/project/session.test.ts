@@ -15,7 +15,7 @@ function record(name: string, seq: string, topology: SeqRecord['topology'] = 'li
 }
 
 function closeAll() {
-  for (const doc of workspace.documents.value) workspace.close(doc.id);
+  for (const doc of workspace.sequences.value) workspace.close(doc.id);
   projectName.value = '';
 }
 
@@ -126,7 +126,7 @@ describe('session restore', () => {
     });
     const second = createSessionController({ backend });
     expect(await second.restore()).toEqual({ status: 'restored', documents: 2, skipped: 0 });
-    const [a, b] = workspace.documents.value;
+    const [a, b] = workspace.sequences.value;
     expect(a?.record.name).toBe('pUC19');
     expect(a?.record.topology).toBe('circular');
     expect(a?.activeTab).toBe('digest');
@@ -141,7 +141,7 @@ describe('session restore', () => {
     await session.restore();
     const stop = session.start();
     await settle();
-    const newId = workspace.documents.value[0]?.id as string;
+    const newId = workspace.sequences.value[0]?.id as string;
     expect([...backend.data.keys()].sort()).toEqual(['meta', `record:${newId}`]);
     stop();
   });
@@ -154,7 +154,7 @@ describe('session restore', () => {
     });
     const session = createSessionController({ backend });
     expect(await session.restore()).toMatchObject({ status: 'restored', documents: 3 });
-    expect(workspace.documents.value[0]?.record.seq.length).toBe(5_000_000);
+    expect(workspace.sequences.value[0]?.record.seq.length).toBe(5_000_000);
   });
 
   it('starts empty when nothing is stored', async () => {
@@ -169,7 +169,7 @@ describe('session restore', () => {
     backend.data.set('record:doc-1', { seq: 7 });
     expect(await createSessionController({ backend }).restore()).toEqual({ status: 'corrupt' });
     expect(backend.data.size).toBe(0);
-    expect(workspace.documents.value).toHaveLength(0);
+    expect(workspace.sequences.value).toHaveLength(0);
   });
 
   it('drops one damaged record and restores the rest', async () => {
@@ -220,7 +220,7 @@ describe('session restore', () => {
     expect(backend.data.size).toBe(2);
     await session.clear();
     expect(backend.data.size).toBe(0);
-    expect(workspace.documents.value).toHaveLength(1);
+    expect(workspace.sequences.value).toHaveLength(1);
     workspace.open(record('b', 'GGGGCCCC'));
     await settle();
     expect(backend.data.size).toBe(3);
