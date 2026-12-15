@@ -57,6 +57,7 @@ src/
                    Gateway, TOPO, LIC): one piece-and-junction model, see cloning/model.ts
   data/        Catalogs: enzymes.json (generated from REBASE via Biopython), features.json, ladders.json, presets
   formats/     Readers and writers: FASTA, GenBank, EMBL, SnapGene, AB1, raw, format detection, project file
+  genome/      Large-file mode: streaming FASTA index, region reads, gzip, whole-genome search, its worker
   state/       Signals store, undo/redo, session persistence (IndexedDB)
   ui/          Preact components, themes, i18n, audio, backgrounds
 scripts/oracle/  Python scripts that build catalogs and golden test values
@@ -64,6 +65,36 @@ tests/oracle/    Golden JSON written by the scripts
 ```
 
 `engine/` and `formats/` never import from `ui/` or `state/`.
+
+## Large-file mode
+
+A file above `LARGE_FILE_BYTES` (100 MB, in [`src/genome/types.ts`](../src/genome/types.ts)) never takes the
+whole-file path. The size gate in [`src/state/openSequence.ts`](../src/state/openSequence.ts) reads only the first
+64 KB first: FASTQ is refused at any size, a small file (also a small gzip file, after inflating) opens as before,
+a large FASTA opens as a genome tab, and any other large file gets a message to convert it to FASTA.
+
+- The workspace holds a union of documents: `SeqDocument` (`kind: 'sequence'`) and `GenomeDocument`
+  (`kind: 'genome'`). The analysis views take `SeqDocument` and read `workspace.sequences`; only the header, the
+  shell and the session handle both kinds.
+- A genome job runs in its own Web Worker ([`genome.worker.ts`](../src/genome/genome.worker.ts)); cancelling it
+  terminates the worker. The worker reads the `File` in 2 MB slices and holds a few slices at a time.
+- The index pass ([`indexer.ts`](../src/genome/indexer.ts)) records per sequence what a samtools `.fai` line holds
+  (offset of the first residue, residues and bytes per line, a flag for irregular lines), the GC, N and lower-case
+  counts, and 128 GC bins. The parser ([`scan.ts`](../src/genome/scan.ts)) takes byte chunks cut anywhere.
+- A region of an uncompressed file is read by the `.fai` arithmetic: only its bytes. A gzip file has no random
+  access, so it is inflated from the start up to the region. An irregular sequence is read by counting residues.
+  A region opens as a normal linear sequence tab named like `chr1:1,000,001-2,000,000`, up to
+  `MAX_REGION_BASES` (10 Mb).
+- gzip goes through the browser's `DecompressionStream`, which stops at the end of the first member. BGZF blocks
+  are cut by the size their header states; other concatenated members are found after the decompressor stops, by
+  the trailer's ISIZE followed by the gzip magic ([`gzip.ts`](../src/genome/gzip.ts)).
+- The whole-genome search ([`search.ts`](../src/genome/search.ts)) scans 4 Mb at a time with context on each side,
+  so a match across a chunk edge is found once. A motif uses the engine's `searchSequence`; a primer pair uses the
+  PCR engine's binding scanner at positions where the 3' end matches, then pairs forward- and reverse-facing sites
+  on one sequence into products. Lists keep 1,000 hits; totals count every match.
+- The session keeps the index of a genome document, never its sequence. Chrome and Edge also keep the
+  `FileSystemFileHandle` and reconnect with one click; other browsers ask for the file again and accept it only
+  when name and size match. Regions opened from a genome are normal sequence documents.
 
 ## Phases
 
