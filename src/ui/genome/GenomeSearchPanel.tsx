@@ -329,19 +329,21 @@ export function GenomeSearchPanel({
           </div>
         </fieldset>
         {form.kind === 'motif' ? (
-          <label class="genome-field wide">
-            <span class="field-label">{t('genome.search.motif')}</span>
-            <input
-              type="text"
-              value={form.motif}
-              spellcheck={false}
-              autocomplete="off"
-              placeholder="GAATTC"
-              onInput={(e) => update({ motif: e.currentTarget.value })}
-            />
-          </label>
+          <div class="genome-row">
+            <label class="genome-field wide">
+              <span class="field-label">{t('genome.search.motif')}</span>
+              <input
+                type="text"
+                value={form.motif}
+                spellcheck={false}
+                autocomplete="off"
+                placeholder="GAATTC"
+                onInput={(e) => update({ motif: e.currentTarget.value })}
+              />
+            </label>
+          </div>
         ) : (
-          <div class="genome-primer-fields">
+          <div class="genome-row">
             <label class="genome-field wide">
               <span class="field-label">{t('genome.search.forward')}</span>
               <input

@@ -101,6 +101,8 @@ function Totals({ index }: { readonly index: GenomeIndex }) {
   );
 }
 
+const oneDecimal = (value: unknown) => (typeof value === 'number' ? value.toFixed(1) : '–');
+
 interface SequenceRow {
   readonly index: number;
   readonly entry: GenomeSequence;
@@ -133,6 +135,7 @@ function SequenceTable({
       type: 'number',
       width: 80,
       value: (r) => Number(percent(r.entry.gc, r.entry.length - r.entry.n)) || null,
+      format: oneDecimal,
     },
     {
       id: 'n',
@@ -140,6 +143,7 @@ function SequenceTable({
       type: 'number',
       width: 80,
       value: (r) => Number(percent(r.entry.n, r.entry.length)) || 0,
+      format: oneDecimal,
     },
     {
       id: 'masked',
@@ -147,6 +151,7 @@ function SequenceTable({
       type: 'number',
       width: 100,
       value: (r) => Number(percent(r.entry.softMasked, r.entry.length)) || 0,
+      format: oneDecimal,
     },
     {
       id: 'lines',
