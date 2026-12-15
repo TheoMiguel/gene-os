@@ -219,7 +219,8 @@ function GcOverview({
       });
     return order.slice(0, GC_OVERVIEW_ROWS);
   }, [index]);
-  const shown = rows.includes(selected) || selected < 0 ? rows : [...rows, selected];
+  // The chosen sequence leads when it is not among the longest, so it is in view.
+  const shown = rows.includes(selected) || selected < 0 ? rows : [selected, ...rows];
   const longest = Math.max(1, ...shown.map((i) => (index.sequences[i] as GenomeSequence).length));
   return (
     <div class="gc-overview">
