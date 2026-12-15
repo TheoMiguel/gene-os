@@ -141,7 +141,7 @@ async function* inflateMember(source: ByteSource): AsyncGenerator<Uint8Array> {
         recentBytes += chunk.length;
         while (recent.length > 2 && recentBytes - (recent[0] as Uint8Array).length >= RECENT_BYTES)
           recentBytes -= (recent.shift() as Uint8Array).length;
-        await writer.write(chunk);
+        await writer.write(chunk as Uint8Array<ArrayBuffer>);
       }
     } catch {
       // The decompressor stopped; the reading side reports why.

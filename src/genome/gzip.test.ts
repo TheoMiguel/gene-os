@@ -20,7 +20,7 @@ function bgzfBlock(data: Uint8Array): Uint8Array {
   return block;
 }
 
-function bgzf(data: Uint8Array, blockSize = 65_280): Uint8Array {
+function bgzf(data: Uint8Array, blockSize = 65_280): Uint8Array<ArrayBuffer> {
   const blocks: Uint8Array[] = [];
   for (let at = 0; at < data.length; at += blockSize)
     blocks.push(bgzfBlock(data.subarray(at, at + blockSize)));
