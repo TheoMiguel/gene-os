@@ -121,7 +121,7 @@ body {
   flex-shrink: 0;
 }
 .brand-title-text {
-  font-family: var(--hero-font);
+  font-family: var(--sans);
   font-weight: 700;
   letter-spacing: 0.08em;
   font-size: 1.05rem;
@@ -335,7 +335,7 @@ input:disabled {
   margin-bottom: 16px;
 }
 .hero-title {
-  font-family: var(--hero-font);
+  font-family: var(--sans);
   font-size: 2.55rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -516,7 +516,7 @@ input:disabled {
   gap: 6px 14px;
 }
 .doc-title {
-  font-family: var(--hero-font);
+  font-family: var(--sans);
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: 0.03em;

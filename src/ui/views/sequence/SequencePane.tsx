@@ -15,7 +15,6 @@ import { featureOverlays, primerOverlays, restrictionOverlays, searchOverlays } 
 import { SequenceRenderer } from '../../viz/SequenceRenderer';
 import { useElementSize } from '../../viz/useContainerSize';
 import { longestSpan } from './mapModel';
-import { PaneFrame } from './PaneFrame';
 import { Segmented } from './Segmented';
 import {
   oppositeStrandText,
@@ -166,7 +165,7 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
   });
 
   return (
-    <PaneFrame index="02" title={t('sv.seq.title')} class="text-pane">
+    <div class="seq-pane text-pane">
       <div class="pane-tools">
         {!protein && (
           <Segmented
@@ -387,6 +386,6 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
           />
         </span>
       </div>
-    </PaneFrame>
+    </div>
   );
 }

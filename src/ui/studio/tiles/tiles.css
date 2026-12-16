@@ -1,0 +1,108 @@
+/* A stack of tiles the user reorders, folds and resizes. One tile owns its scrolling, never the page. */
+
+.tile-stack {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.tile + .tile {
+  margin-top: 6px;
+}
+.tile.folded {
+  flex-shrink: 0;
+}
+
+.tile-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--chrome-1);
+}
+.tile.folded .tile-head {
+  border-bottom: none;
+}
+.tile-title {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.tile-grip,
+.tile-fold {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--fg-dim);
+  font-size: 0.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.tile-grip {
+  cursor: grab;
+  touch-action: none;
+}
+.tile-grip:active {
+  cursor: grabbing;
+}
+.tile-grip:hover,
+.tile-fold:hover {
+  color: var(--accent);
+  border-color: var(--border);
+}
+
+.tile-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* The line between two tiles. It is thin but its hit area is the whole 8 px row. */
+.tile-divider {
+  flex: 0 0 8px;
+  position: relative;
+  cursor: row-resize;
+  touch-action: none;
+}
+.tile-divider::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: 3px;
+  height: 2px;
+  background: var(--border-bright);
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+.tile-divider:hover::after {
+  background: var(--accent);
+  opacity: 1;
+}

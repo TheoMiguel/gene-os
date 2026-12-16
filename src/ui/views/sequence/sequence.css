@@ -343,7 +343,7 @@
 
 .map-center-name {
   fill: var(--fg);
-  font: 700 15px var(--hero-font);
+  font: 700 15px var(--sans);
   letter-spacing: 0.03em;
 }
 

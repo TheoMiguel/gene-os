@@ -7,6 +7,8 @@ import { setAnalysisBackend } from '../../state/analysis';
 import { type SeqDocument, workspace } from '../../state/documents';
 import { updateSettings } from '../../state/settings';
 import { viewOf } from '../../state/view';
+import { MapPane } from '../studio/MapPane';
+import { studioStateOf } from '../studio/state';
 import { Panel } from './sequence';
 import { prefsOf } from './sequence/state';
 
@@ -43,6 +45,16 @@ const record = (overrides: Partial<SeqRecord> = {}): SeqRecord => ({
   metadata: {},
   ...overrides,
 });
+
+/** The map and the sequence tool side by side, as the workspace frame puts them. */
+function Workspace({ doc }: { readonly doc: SeqDocument }) {
+  return (
+    <>
+      <MapPane doc={doc} />
+      <Panel doc={doc} />
+    </>
+  );
+}
 
 function open(rec: SeqRecord = record()): SeqDocument {
   const id = workspace.open(rec);
@@ -91,46 +103,43 @@ const rowCount = () =>
   );
 
 describe('the sequence view layout', () => {
-  it('shows the map, the text and the list together in a wide window', async () => {
-    render(<Panel doc={open()} />);
-    expect(screen.getByRole('heading', { name: '01 // Map' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: '02 // Sequence' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: '03 // Restriction sites' })).toBeTruthy();
+  it('shows the map, the text and the list at once', async () => {
+    render(<Workspace doc={open()} />);
+    expect(screen.getByRole('heading', { name: 'Map' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Sequence' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Restriction sites' })).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Sequence of pUC19' })).toBeTruthy();
     expect(await screen.findByRole('grid', { name: 'Restriction sites' })).toBeTruthy();
     expect(document.querySelector('.map-center-name')?.textContent).toBe('pUC19');
     expect(document.querySelector('.map-center-length')?.textContent).toBe('2,686 bp');
-    expect(screen.getByRole('separator', { name: 'Resize map and panes' })).toBeTruthy();
   });
 
-  it('shows one pane at a time in a narrow window, with a switch between them', async () => {
-    size.width = 390;
-    render(<Panel doc={open()} />);
-    expect(screen.getByRole('heading', { name: '01 // Map' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: '02 // Sequence' })).toBeNull();
-    expect(screen.queryByRole('radio', { name: 'All' })).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: 'Sites' }));
-    expect(await screen.findByRole('grid', { name: 'Restriction sites' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: '01 // Map' })).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: 'Sequence' }));
+  it('folds a tile to its title bar and opens it again', async () => {
+    render(<Workspace doc={open()} />);
+    await screen.findByRole('grid', { name: 'Restriction sites' });
+    fireEvent.click(screen.getByRole('button', { name: 'Fold Restriction sites away' }));
+    expect(screen.queryByRole('grid', { name: 'Restriction sites' })).toBeNull();
     expect(screen.getByRole('textbox', { name: 'Sequence of pUC19' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Restriction sites' }));
+    expect(await screen.findByRole('grid', { name: 'Restriction sites' })).toBeTruthy();
   });
 
-  it('moves a splitter with the arrow keys', () => {
+  it('moves a tile with the arrow keys and remembers the order', () => {
     const doc = open();
-    render(<Panel doc={doc} />);
-    const bar = screen.getByRole('separator', { name: 'Resize map and panes' });
-    fireEvent.keyDown(bar, { key: 'ArrowRight' });
-    expect(prefsOf(doc.id).split.value.col).toBeCloseTo(0.47, 9);
-    for (let i = 0; i < 30; i++) fireEvent.keyDown(bar, { key: 'ArrowLeft' });
-    expect(prefsOf(doc.id).split.value.col).toBeCloseTo(0.22, 9);
+    const first = render(<Workspace doc={doc} />);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Move Restriction sites' }), { key: 'ArrowUp' });
+    expect(studioStateOf(doc.id).sequenceTiles.value.order).toEqual(['sites', 'sequence']);
+    first.unmount();
+    render(<Workspace doc={doc} />);
+    const titles = [...document.querySelectorAll('.tile-title')].map((node) => node.textContent);
+    expect(titles).toEqual(['Restriction sites', 'Sequence']);
   });
 });
 
 describe('one selection across the panes', () => {
   it('selects a feature clicked on the map: the shared selection, the readout, the scroll request and the list', async () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     await screen.findByRole('grid', { name: 'Restriction sites' });
     fireEvent.click(element('f:amp'));
     const view = viewOf(doc.id);
@@ -146,7 +155,7 @@ describe('one selection across the panes', () => {
 
   it('selects a feature that crosses the origin as its longest part', async () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     fireEvent.click(element('f:wrap'));
     expect(viewOf(doc.id).selection.value).toMatchObject({ start: 0, end: 100 });
     expect(viewOf(doc.id).revealRequest.value?.position).toBe(2600);
@@ -154,7 +163,7 @@ describe('one selection across the panes', () => {
 
   it('picks the enzyme of a restriction tick: its site is selected and its row in the list is marked', async () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     await screen.findByRole('grid', { name: 'Restriction sites' });
     fireEvent.click(element('s:EcoRI:395'));
     expect(viewOf(doc.id).selection.value).toMatchObject({ start: 395, end: 401 });
@@ -165,7 +174,7 @@ describe('one selection across the panes', () => {
 
   it('selects the site and marks it on the map when a list row is clicked', async () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     const grid = await screen.findByRole('grid', { name: 'Restriction sites' });
     const row = within(grid)
       .getAllByRole('row')
@@ -179,7 +188,7 @@ describe('one selection across the panes', () => {
 
   it('marks the sites that the text selection covers', async () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     await screen.findByRole('grid', { name: 'Restriction sites' });
     act(() => viewOf(doc.id).select(390, 410));
     expect(enzymesOf(rowsWith('highlighted'))).toContain('EcoRI');
@@ -189,7 +198,7 @@ describe('one selection across the panes', () => {
 
   it('steps through the elements with the arrow keys and selects the focused one with Enter', () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     const stage = document.querySelector('.map-stage') as HTMLElement;
     fireEvent.keyDown(stage, { key: 'ArrowRight' });
     fireEvent.keyDown(stage, { key: 'Enter' });
@@ -200,7 +209,7 @@ describe('one selection across the panes', () => {
 
 describe('the restriction list', () => {
   it('lists cut position, strand, end type, overhang and cut count for the single cutters', async () => {
-    render(<Panel doc={open()} />);
+    render(<Workspace doc={open()} />);
     const grid = await screen.findByRole('grid', { name: 'Restriction sites' });
     const row = within(grid)
       .getAllByRole('row')
@@ -217,7 +226,7 @@ describe('the restriction list', () => {
   });
 
   it('filters by end type, cut count and supplier, and shows the non-cutters on request', async () => {
-    render(<Panel doc={open()} />);
+    render(<Workspace doc={open()} />);
     await screen.findByRole('grid', { name: 'Restriction sites' });
     expect(rowCount()).toBe(99);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Blunt' }));
@@ -236,31 +245,31 @@ describe('the restriction list', () => {
   it('opens its filters in a tall view and folds them in a short one', () => {
     size.height = 500;
     const doc = open();
-    const short = render(<Panel doc={doc} />);
+    const short = render(<Workspace doc={doc} />);
     expect((document.querySelector('.filter-box') as HTMLDetailsElement).open).toBe(false);
     short.unmount();
     size.height = 900;
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     expect((document.querySelector('.filter-box') as HTMLDetailsElement).open).toBe(true);
   });
 });
 
 describe('the map', () => {
   it('draws the circular map for a circular molecule and the linear map for a linear one, with a manual override', () => {
-    const { unmount } = render(<Panel doc={open()} />);
+    const { unmount } = render(<Workspace doc={open()} />);
     expect(document.querySelector('.map-center-name')).not.toBeNull();
     fireEvent.change(screen.getByRole('combobox', { name: 'Shape' }), { target: { value: 'linear' } });
     expect(document.querySelector('.map-center-name')).toBeNull();
     expect(document.querySelectorAll('.map-scale text').length).toBeGreaterThan(1);
     unmount();
-    render(<Panel doc={open(record({ topology: 'linear', name: 'lin' }))} />);
+    render(<Workspace doc={open(record({ topology: 'linear', name: 'lin' }))} />);
     expect(document.querySelector('.map-center-name')).toBeNull();
     fireEvent.change(screen.getByRole('combobox', { name: 'Shape' }), { target: { value: 'circular' } });
     expect(document.querySelector('.map-center-name')).not.toBeNull();
   });
 
   it('shows a tooltip with name, type, span and strand when the pointer is over an element', () => {
-    render(<Panel doc={open()} />);
+    render(<Workspace doc={open()} />);
     fireEvent.pointerMove(element('f:amp'));
     const tip = screen.getByRole('tooltip');
     expect(tip.textContent).toContain('AmpR');
@@ -270,14 +279,14 @@ describe('the map', () => {
   });
 
   it('draws primer bindings as their own arrows, separate from the features', () => {
-    render(<Panel doc={open()} />);
+    render(<Workspace doc={open()} />);
     expect(document.querySelectorAll('.map-arc.primer')).toHaveLength(1);
     expect(element('p:m13').getAttribute('class')).toContain('primer');
     expect(document.querySelector('[data-id="f:m13"]')).toBeNull();
   });
 
   it('draws only single cutters by default and more when asked', () => {
-    render(<Panel doc={open()} />);
+    render(<Workspace doc={open()} />);
     const unique = document.querySelectorAll('.map-tick').length;
     expect(unique).toBeGreaterThan(20);
     fireEvent.change(screen.getByRole('combobox', { name: 'Sites' }), { target: { value: 'all' } });
@@ -287,7 +296,7 @@ describe('the map', () => {
   });
 
   it('zooms with the buttons and fits again', () => {
-    render(<Panel doc={open()} />);
+    render(<Workspace doc={open()} />);
     const svg = document.querySelector('svg.map-svg') as SVGSVGElement;
     const fit = screen.getByRole('button', { name: 'Fit' }) as HTMLButtonElement;
     expect(fit.disabled).toBe(true);
@@ -301,8 +310,8 @@ describe('the map', () => {
   });
 
   it('offers SVG and PNG export', () => {
-    render(<Panel doc={open()} />);
-    const map = screen.getByRole('heading', { name: '01 // Map' }).closest('section') as HTMLElement;
+    render(<Workspace doc={open()} />);
+    const map = screen.getByRole('heading', { name: 'Map' }).closest('section') as HTMLElement;
     expect(within(map).getByRole('button', { name: 'Save SVG' })).toBeTruthy();
     expect(within(map).getByRole('button', { name: 'Save PNG' })).toBeTruthy();
   });
@@ -311,7 +320,7 @@ describe('the map', () => {
 describe('the sequence text controls', () => {
   it('switches between text, blocks, six frames and one frame', () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     const view = viewOf(doc.id);
     expect(view.frames.value).toEqual([]);
     fireEvent.click(screen.getByRole('radio', { name: 'Six frames' }));
@@ -328,7 +337,7 @@ describe('the sequence text controls', () => {
 
   it('sets the line length by the width of the pane, or by a number the user picks', () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     const view = viewOf(doc.id);
     expect(view.lineLength.value % 10).toBe(0);
     fireEvent.click(screen.getByText('Options'));
@@ -338,7 +347,7 @@ describe('the sequence text controls', () => {
 
   it('turns the layers on and off', () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     fireEvent.click(screen.getByText('Options'));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Features' }));
     expect(viewOf(doc.id).overlays.value.feature).toBe(false);
@@ -347,7 +356,7 @@ describe('the sequence text controls', () => {
 
   it('highlights search hits and steps through them', () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     fireEvent.input(screen.getByRole('searchbox', { name: 'Find' }), { target: { value: 'GAATTC' } });
     expect(viewOf(doc.id).hits.value.length).toBe(1);
     expect(screen.getByText('1 hits')).toBeTruthy();
@@ -359,7 +368,7 @@ describe('the sequence text controls', () => {
 
   it('offers the genetic code only in advanced mode, and translates the selection with it', async () => {
     const doc = open(record({ seq: 'ATGTGAATAAGAAAACCC', features: [], topology: 'linear' }));
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     fireEvent.click(screen.getByText('Options'));
     expect(screen.queryByRole('combobox', { name: 'Genetic code' })).toBeNull();
     act(() => updateSettings({ mode: 'advanced' }));
@@ -375,7 +384,7 @@ describe('the sequence text controls', () => {
   });
 
   it('shows two more columns in the list in advanced mode', async () => {
-    render(<Panel doc={open()} />);
+    render(<Workspace doc={open()} />);
     await screen.findByRole('grid', { name: 'Restriction sites' });
     expect(screen.queryByRole('columnheader', { name: /Suppliers/ })).toBeNull();
     act(() => updateSettings({ mode: 'advanced' }));
@@ -385,7 +394,7 @@ describe('the sequence text controls', () => {
 
   it('jumps to a position the user types', () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     const input = screen.getByRole('textbox', { name: 'Go to' });
     fireEvent.input(input, { target: { value: '1,200' } });
     fireEvent.submit(input.closest('form') as HTMLFormElement);
@@ -395,7 +404,7 @@ describe('the sequence text controls', () => {
 
   it('reads out length, GC content and melting temperature of the selection, and copies and translates it', async () => {
     const doc = open();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     act(() => viewOf(doc.id).select(395, 401));
     expect(screen.getByText('396–401')).toBeTruthy();
     expect(screen.getByText('6 bp')).toBeTruthy();
@@ -415,7 +424,7 @@ describe('the sequence text controls', () => {
   });
 
   it('disables the selection actions until something is selected', () => {
-    render(<Panel doc={open()} />);
+    render(<Workspace doc={open()} />);
     for (const name of ['Copy sequence', 'Copy reverse complement', 'Copy translation', 'Save FASTA'])
       expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true);
   });
@@ -436,11 +445,11 @@ describe('the sequence text controls', () => {
 describe('states and languages', () => {
   it('is translated', () => {
     updateSettings({ language: 'es' });
-    render(<Panel doc={open()} />);
-    expect(screen.getByRole('heading', { name: '03 // Sitios de restricción' })).toBeTruthy();
+    render(<Workspace doc={open()} />);
+    expect(screen.getByRole('heading', { name: 'Sitios de restricción' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Seis marcos' })).toBeTruthy();
     act(() => updateSettings({ language: 'pt' }));
-    expect(screen.getByRole('heading', { name: '03 // Sítios de restrição' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Sítios de restrição' })).toBeTruthy();
   });
 
   it('says what to do when the scan fails', async () => {
@@ -454,27 +463,27 @@ describe('states and languages', () => {
         return () => undefined;
       },
     });
-    render(<Panel doc={open()} />);
+    render(<Workspace doc={open()} />);
     expect((await screen.findByRole('alert')).textContent).toContain('boom');
   });
 
   it('says when no enzyme matches the filters', async () => {
-    render(<Panel doc={open(record({ seq: 'ACGT'.repeat(40), features: [], topology: 'linear' }))} />);
+    render(<Workspace doc={open(record({ seq: 'ACGT'.repeat(40), features: [], topology: 'linear' }))} />);
     expect(await screen.findByText(/No enzyme matches these filters/)).toBeTruthy();
   });
 
   it('says there is nothing to draw for an empty sequence', () => {
-    render(<Panel doc={open(record({ seq: '', features: [] }))} />);
+    render(<Workspace doc={open(record({ seq: '', features: [] }))} />);
     expect(screen.getByText('There is no sequence to draw.')).toBeTruthy();
   });
 
   it('keeps its settings when the tab is left and visited again', () => {
     const doc = open();
-    const first = render(<Panel doc={doc} />);
+    const first = render(<Workspace doc={doc} />);
     fireEvent.click(screen.getByRole('radio', { name: 'Six frames' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Sites' }), { target: { value: 'few' } });
     first.unmount();
-    render(<Panel doc={doc} />);
+    render(<Workspace doc={doc} />);
     expect((screen.getByRole('radio', { name: 'Six frames' }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByRole('combobox', { name: 'Sites' }) as HTMLSelectElement).value).toBe('few');
   });

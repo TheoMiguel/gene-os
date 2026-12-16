@@ -83,7 +83,7 @@
   letter-spacing: 0.06em;
 }
 .organism-title {
-  font: 700 1.3rem / 1.2 var(--hero-font);
+  font: 700 1.3rem / 1.2 var(--sans);
   letter-spacing: 0.03em;
   color: var(--fg);
   min-height: 1.6rem;
