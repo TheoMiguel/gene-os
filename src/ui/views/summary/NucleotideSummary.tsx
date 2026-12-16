@@ -6,7 +6,6 @@ import { settings, useAdvanced } from '../../../state/settings';
 import { t } from '../../i18n';
 import { BaseStrip } from './BaseStrip';
 import { NucleotideCharts } from './ChartsSection';
-import { CompositionSection } from './CompositionSection';
 import { FeaturesSection } from './FeaturesSection';
 import { buildKpis, KpiGrid, type PiSource } from './Kpis';
 import { compositionRows, formatInt, longestOrfs, minOrfCodons, readTopology, statesTopology } from './model';
@@ -72,6 +71,7 @@ export function NucleotideSummary({ doc }: { readonly doc: SeqDocument }) {
     stats,
     reading,
     pi,
+    vectorParts: organism.status === 'ready' ? organism.value.metrics.vectorParts : null,
     topologyControl: showControl ? (
       <TopologyControl docId={doc.id} current={record.topology} reading={reading} />
     ) : null,
@@ -99,7 +99,6 @@ export function NucleotideSummary({ doc }: { readonly doc: SeqDocument }) {
           </div>
         </div>
       </div>
-      <CompositionSection stats={stats} alphabet={record.alphabet} length={length} language={language} />
       <NucleotideCharts doc={doc} advanced={advanced} />
       <FeaturesSection doc={doc} language={language} />
       <ProteinSection

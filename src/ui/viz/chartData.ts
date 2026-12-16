@@ -155,3 +155,46 @@ export function visibleMarks(series: XYSeries, low: number, high: number, maxMar
   const to = Math.min(series.x.length, lowerBound(series.x, high, offset) + 1);
   return { series, indices: minMaxIndices(series.y, from, to, maxMarks) };
 }
+
+/** One pixel column of a dense line: the values that fall in it, as screen coordinates. */
+export interface Column {
+  readonly x: number;
+  readonly low: number;
+  readonly high: number;
+  readonly mean: number;
+}
+
+/**
+ * Groups plotted points into pixel columns. A window series has many more points than the plot has pixels, and
+ * drawing every one of them puts a full-height stroke in each column: the curve then reads as a field of
+ * dashes. The columns let the chart draw what is actually there — the range as a band, the average as a line.
+ */
+export function columnsOf(points: readonly (readonly [number, number])[]): Column[] {
+  const columns: Column[] = [];
+  let at = Number.NaN;
+  let low = 0;
+  let high = 0;
+  let sum = 0;
+  let count = 0;
+  const flush = () => {
+    if (count > 0) columns.push({ x: at, low, high, mean: sum / count });
+  };
+  for (const [px, py] of points) {
+    if (!Number.isFinite(py)) continue;
+    const column = Math.round(px);
+    if (column !== at) {
+      flush();
+      at = column;
+      low = py;
+      high = py;
+      sum = 0;
+      count = 0;
+    }
+    low = Math.min(low, py);
+    high = Math.max(high, py);
+    sum += py;
+    count++;
+  }
+  flush();
+  return columns;
+}

@@ -336,7 +336,7 @@ export const pt: Dictionary = {
   'summary.org.art.unknown':
     'Um círculo tracejado com um ponto de interrogação: a composição não permite decidir a origem.',
   'summary.org.why.synthetic-vector':
-    'Foram encontradas partes de vetor ({parts}). Uma origem de replicação com um marcador de resistência é o que um plasmídeo de clonagem carrega.',
+    'Uma origem de replicação com um marcador de resistência é o que um plasmídeo de clonagem carrega; as partes encontradas estão no cartão ao lado.',
   'summary.org.why.high-gc-bacterium':
     '{gc} de GC e {density} das bases em genes longos em {length} bases: um genoma denso em genes e rico em GC.',
   'summary.org.why.low-gc-bacterium':
@@ -354,6 +354,7 @@ export const pt: Dictionary = {
   'summary.kpi.topology': 'Topologia',
   'summary.kpi.gc': 'Conteúdo GC',
   'summary.kpi.weight': 'Peso molecular',
+  'summary.kpi.parts': 'Partes do vetor',
   'summary.kpi.pi': 'Ponto isoelétrico',
   'summary.kpi.plainBases': 'Apenas bases simples',
   'summary.kpi.standardResidues': 'Apenas resíduos padrão',
@@ -1684,16 +1685,14 @@ export const pt: Dictionary = {
   // Moldura da bancada: a barra de ferramentas, a tela, o painel e as suas propostas.
   'studio.toolsLabel': 'Ferramentas',
   'studio.actions': 'Propostas',
-  'studio.reader': 'Sequência',
+  'studio.reader': 'Prévia da sequência',
   'studio.foldMap': 'Dobrar o mapa',
   'studio.unfoldMap': 'Abrir o mapa',
   'studio.mapWidth': 'Largura da coluna do mapa',
   'map.action.pcr': 'PCR',
   'map.action.clone': 'Clonar',
-  'tiles.asRows': 'Empilhados',
-  'tiles.asColumns': 'Lado a lado',
   'tiles.move': 'Mover {title}',
-  'tiles.moveHint': 'Arraste para reordenar, ou use as setas',
+  'tiles.moveHint': 'Arraste para reordenar, arraste para um lado para ficarem lado a lado, ou use as setas',
   'tiles.collapse': 'Dobrar {title}',
   'tiles.expand': 'Abrir {title}',
   'tiles.resize': 'Altura acima de {title}',

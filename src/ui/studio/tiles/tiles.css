@@ -128,27 +128,3 @@
   width: 1px;
   height: auto;
 }
-
-/* How the stack runs: down the page, or across it. */
-.tile-layout-switch {
-  display: flex;
-  gap: 2px;
-  flex: 0 0 auto;
-  margin-bottom: 6px;
-}
-.lay-btn {
-  padding: 3px 9px;
-  border: 1px solid var(--border);
-  background: none;
-  color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.lay-btn.active {
-  border-color: rgba(var(--accent-rgb), 0.5);
-  background: var(--accent-soft);
-  color: var(--accent);
-}

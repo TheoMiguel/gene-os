@@ -13,6 +13,8 @@ type Shared = Pick<ChartProps, 'height' | 'brush' | 'onBrush' | 'exportName'>;
 interface WindowChartProps extends Shared {
   /** The engine's window series (`nucleotideSeries`, `cumulativeGcSkew`, `hydropathyProfile`). */
   readonly series: WindowSeries;
+  /** Colour of the curve. Default: the first theme series colour. */
+  readonly color?: string;
   /** Length of the sequence, to start the x axis at 0 and end it at the last base. */
   readonly seqLength?: number;
   /** Axis label of the x axis. Default: position in bp. */
@@ -58,6 +60,7 @@ function WindowChart({
   series,
   seqLength,
   xLabel,
+  color,
   ...rest
 }: WindowChartProps & { config: WindowConfig }) {
   const title = t(config.title);
@@ -65,7 +68,7 @@ function WindowChart({
   return (
     <Chart
       title={title}
-      series={[windowLine(title, series, seqLength, { format })]}
+      series={[windowLine(title, series, seqLength, color ? { format, color } : { format })]}
       xLabel={xLabel ?? t('chart.position')}
       yLabel={t(config.axis)}
       brush

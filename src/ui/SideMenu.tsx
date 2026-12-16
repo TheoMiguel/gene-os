@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { SessionPersistence } from '../project/SessionPersistence';
 import { documentName, workspace } from '../state/documents';
 import { sfx, showNewSequence } from './actions';
 import { t } from './i18n';
@@ -59,43 +58,53 @@ function Documents({ onPick }: { readonly onPick: () => void }) {
 /**
  * The side menu the logo opens: the app's name, the open sequences with the button for a new one, and the
  * settings, folded away until they are wanted. It covers the workspace with a blurred backdrop, so what is
- * behind it stays visible without competing with it.
+ * behind it stays visible without competing with it. The logo is also the way out: it sits where the button
+ * that opened the menu was, so a second click on the same spot closes it.
  */
-export function SideMenu({ onClose }: { readonly onClose: () => void }) {
+export function SideMenu({ onClose, closing }: { readonly onClose: () => void; readonly closing?: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  // Once, on the way in: remember what had the focus, then take it. `onClose` changes identity on every
+  // render of the shell, so this must not depend on it, or the menu would call itself the opener.
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
+    opener.current = document.activeElement as HTMLElement | null;
     panel.current?.querySelector<HTMLElement>('button')?.focus();
+  }, []);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      opener?.focus();
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  // The menu stays in the page while it slides out. From the moment it starts leaving it is a picture of a
+  // menu: it answers no keys, takes no clicks, and the button that opened it has the focus back.
+  useEffect(() => {
+    if (closing) opener.current?.focus();
+  }, [closing]);
+
   return (
-    <div class="menu-layer">
-      <div class="menu-backdrop" onClick={onClose} aria-hidden="true" />
-      <div ref={panel} class="side-menu" role="dialog" aria-modal="true" aria-label={t('menu.label')}>
-        <div class="menu-brand">
+    <div class={closing ? 'menu-layer closing' : 'menu-layer'} aria-hidden={closing ? 'true' : undefined}>
+      <div class="menu-backdrop" onClick={closing ? undefined : onClose} aria-hidden="true" />
+      <div
+        ref={panel}
+        class="side-menu"
+        {...(closing ? {} : { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('menu.label') })}
+      >
+        <button type="button" class="menu-brand" aria-label={t('menu.close')} onClick={onClose}>
           <Logo size={30} />
           <span class="menu-brand-name">GENE_OS</span>
-          <button type="button" class="menu-close" aria-label={t('menu.close')} onClick={onClose}>
+          <span class="menu-close" aria-hidden="true">
             ×
-          </button>
-        </div>
+          </span>
+        </button>
 
         <h2 class="menu-heading">{t('menu.sequences')}</h2>
         <Documents onPick={onClose} />
-
-        <div class="menu-session">
-          <SessionPersistence />
-        </div>
 
         <button
           type="button"

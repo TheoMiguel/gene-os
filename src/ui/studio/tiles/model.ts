@@ -32,6 +32,20 @@ export const setDirection = (layout: TileLayout, direction: TileDirection): Tile
 });
 
 /**
+ * A tile dragged to one edge of the stack: it goes to that end and the stack turns to meet it. Dragging a tile
+ * to the left or the right puts the two side by side; dragging one to the top or the bottom stacks them again.
+ */
+export function dropAtEdge(
+  layout: TileLayout,
+  id: string,
+  direction: TileDirection,
+  side: 'start' | 'end',
+): TileLayout {
+  const moved = move(layout, id, side === 'start' ? 0 : layout.order.length - 1);
+  return moved.direction === direction ? moved : setDirection(moved, direction);
+}
+
+/**
  * The stored layout with any tile the caller no longer renders dropped, and any new tile appended. A stored
  * layout therefore survives a view that gains or loses a tile.
  */

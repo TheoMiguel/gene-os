@@ -107,8 +107,13 @@ its size and what is selected. The chrome uses the flat, opaque `--stage` and `-
 document is the only thing on screen with contrast.
 
 - [`ui/SideMenu.tsx`](../src/ui/SideMenu.tsx) is the drawer behind the logo: the open sequences and the button
-  that adds one, the saved session, and the settings, folded away until asked for. It blurs the workspace
-  behind it, so the menu is the only thing being read while it is open.
+  that adds one, and the settings, folded away until asked for. It blurs the workspace behind it, so the menu
+  is the only thing being read while it is open, and its logo is also the way out, since it sits where the
+  button that opened it was. The menu stays in the page while it slides out, inert and no longer a dialog.
+  Nothing that restores or saves state lives inside it: [`SessionPersistence`](../src/project/SessionPersistence.tsx)
+  is mounted once at the root, because a restore that ran on every open re-opened closed documents.
+- [`ui/studio/MapReader.tsx`](../src/ui/studio/MapReader.tsx) is a few lines of the sequence under the map,
+  sharing the document's view, for the tools whose own page is not the sequence.
 - [`ui/studio/SidePanel.tsx`](../src/ui/studio/SidePanel.tsx) is that left column — tools, map and the map's
   own actions — and owns the fold.
 - [`ui/studio/MapActions.tsx`](../src/ui/studio/MapActions.tsx) puts the two proposals a selection most often
@@ -128,7 +133,8 @@ document is the only thing on screen with contrast.
   button runs, because both call [`runDesign`](../src/ui/views/primers/runDesign.ts).
 - [`ui/studio/tiles`](../src/ui/studio/tiles/Tiles.tsx) is the stack of panes a view hands the user: drag a
   title bar to reorder, drag the line between two tiles to share their height, fold one to its title bar. The
-  stack runs down the page or across it, so two panes can sit side by side. The arrangement is a pure value
+  stack runs down the page or across it: dragging a tile to the left or right edge turns it into columns, and
+  dragging one to the top or bottom stacks it again, so the arrangement has no switch of its own. The arrangement is a pure value
   ([`tiles/model.ts`](../src/ui/studio/tiles/model.ts)) kept per document, so a view that gains or loses a
   pane keeps the order the user chose.
 

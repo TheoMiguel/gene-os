@@ -127,9 +127,60 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 6px 12px;
+  gap: 4px 10px;
   flex-shrink: 0;
-  padding-bottom: 6px;
+  padding-bottom: 5px;
+}
+
+/* What the text paints over itself, switched where it is painted. */
+.highlights {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.highlights legend {
+  float: left;
+  margin-right: 6px;
+  padding: 0;
+}
+.highlight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast),
+    background-color var(--ease-fast);
+}
+.highlight-chip:hover {
+  color: var(--fg);
+  border-color: var(--border-bright);
+}
+.highlight-chip.on {
+  color: var(--fg);
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: var(--accent-soft);
+}
+.highlight-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  opacity: 0.35;
+  transition: opacity var(--ease-fast);
+}
+.highlight-chip.on .highlight-dot {
+  opacity: 1;
 }
 
 .pane-tools select,

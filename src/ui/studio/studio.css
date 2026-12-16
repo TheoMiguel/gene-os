@@ -299,6 +299,19 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* A tool's page is keyed by its tool, so this plays once when the user switches pages. */
+  animation: panel-in 0.16s ease both;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-panel {
+    animation-duration: 0.01s;
+  }
 }
 
 /* ------------------------------------------------------------- proposals */
@@ -312,6 +325,7 @@
 .proposal {
   display: grid;
   gap: 1px;
+  animation: panel-in 0.16s ease both;
   flex: 1 1 260px;
   max-width: 420px;
   padding: 6px 10px;

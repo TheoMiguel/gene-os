@@ -11,6 +11,7 @@ import { reportCopy, reportSave } from '../../export/feedback';
 import { downloadSequence } from '../../export/sequence';
 import { type MessageKey, t } from '../../i18n';
 import { shortcuts } from '../../shortcuts';
+import { OVERLAY_COLORS } from '../../viz/colors';
 import { featureOverlays, primerOverlays, restrictionOverlays, searchOverlays } from '../../viz/overlays';
 import { SequenceRenderer } from '../../viz/SequenceRenderer';
 import { useElementSize } from '../../viz/useContainerSize';
@@ -166,6 +167,7 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
 
   return (
     <div class="seq-pane text-pane">
+      {/* One wrapping row of controls, with the highlight switches nearest the text they paint. */}
       <div class="pane-tools">
         {!protein && (
           <Segmented
@@ -195,8 +197,6 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
             </select>
           </label>
         )}
-      </div>
-      <div class="pane-tools">
         <form class="tool inline" onSubmit={jump}>
           <label class="field-label" for={`jump-${doc.id}`}>
             {t('sv.seq.jump')}
@@ -260,6 +260,23 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
                 : t('sv.seq.hits', { count: hits.length.toLocaleString() })}
           </span>
         </div>
+        <fieldset class="highlights">
+          <legend class="field-label">{t('sv.seq.layers')}</legend>
+          {OVERLAY_KINDS.filter((kind) => !protein || kind === 'search').map((kind: OverlayKind) => (
+            <button
+              key={kind}
+              type="button"
+              class={enabled[kind] ? 'highlight-chip on' : 'highlight-chip'}
+              aria-pressed={enabled[kind]}
+              onClick={() => {
+                view.overlays.value = { ...enabled, [kind]: !enabled[kind] };
+              }}
+            >
+              <span class="highlight-dot" style={{ background: OVERLAY_COLORS[kind] }} aria-hidden="true" />
+              {t(OVERLAY_KEYS[kind])}
+            </button>
+          ))}
+        </fieldset>
         <details class="options">
           <summary>{t('sv.seq.options')}</summary>
           <div class="options-body">
@@ -297,24 +314,6 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
                 </select>
               </label>
             )}
-            <fieldset class="layers">
-              <legend class="field-label">{t('sv.seq.layers')}</legend>
-              {OVERLAY_KINDS.filter((kind) => !protein || kind === 'search').map((kind: OverlayKind) => (
-                <label key={kind} class="check">
-                  <input
-                    type="checkbox"
-                    checked={enabled[kind]}
-                    onChange={(event) => {
-                      view.overlays.value = {
-                        ...enabled,
-                        [kind]: (event.currentTarget as HTMLInputElement).checked,
-                      };
-                    }}
-                  />
-                  {t(OVERLAY_KEYS[kind])}
-                </label>
-              ))}
-            </fieldset>
           </div>
         </details>
       </div>

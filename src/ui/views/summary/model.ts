@@ -288,3 +288,30 @@ export function featureTypeCounts(
   for (const feature of features) counts.set(feature.type, (counts.get(feature.type) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
+
+/** What the record's own header line should say, once the parts that repeat each other are taken out. */
+export interface RecordLine {
+  /** The description, without a "complete sequence" that says nothing. */
+  readonly title: string;
+  readonly accession: string | null;
+  /** The organism, only when it is not already in the title. */
+  readonly organism: string | null;
+}
+
+/**
+ * GenBank descriptions end in ", complete sequence" or ", complete genome" on almost every record, and most
+ * vector records repeat their own name as the organism. Both are noise on a line the user reads once per
+ * document, so they come out — unless the record says the sequence is partial, which is worth knowing and is
+ * already in the description.
+ */
+export function recordLine(record: SeqRecord): RecordLine {
+  const description = record.description.trim();
+  const title = description.replace(/,?\s+complete\s+(sequence|genome|cds)\.?$/i, '').trim();
+  const organism = (record.metadata.organism ?? '').trim();
+  const inTitle = organism !== '' && title.toLowerCase().includes(organism.toLowerCase());
+  return {
+    title,
+    accession: (record.metadata.accession ?? '').trim() || null,
+    organism: organism === '' || inTitle ? null : organism,
+  };
+}

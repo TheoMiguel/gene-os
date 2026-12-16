@@ -109,6 +109,11 @@
   stroke-linecap: round;
 }
 
+.chart-range {
+  fill-opacity: 0.22;
+  stroke: none;
+}
+
 .chart-area {
   fill-opacity: 0.18;
   stroke: none;

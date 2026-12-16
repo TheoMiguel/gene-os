@@ -18,6 +18,18 @@
   --gel-bg: #050b10;
   --shadow: rgba(0, 0, 0, 0.55);
   --backdrop: rgba(4, 9, 13, 0.5);
+
+  /* Motion. Short and flat: an interface that answers, not one that performs. */
+  --ease-fast: 0.12s ease;
+  --ease-base: 0.18s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+/* Someone who asks for less motion gets none of it; the state still changes, instantly. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease-fast: 0.01s linear;
+    --ease-base: 0.01s linear;
+  }
 }
 
 :root[data-luminosity="dark"] {

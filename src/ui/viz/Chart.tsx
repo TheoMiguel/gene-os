@@ -5,6 +5,7 @@ import {
   type BarSeries,
   type ChartSeries,
   categoryCount,
+  columnsOf,
   isCategorical,
   type ReadoutRow,
   readoutAt,
@@ -354,6 +355,7 @@ export function Chart(props: ChartProps) {
                     series={s}
                     indices={marks.find((m) => m.series === s)?.indices ?? new Uint32Array(0)}
                     color={colorOf(s, index)}
+                    plotW={plotW}
                     x={x}
                     y={y}
                     baseline={y(clamp(0, yDomain[0], yDomain[1]))}
@@ -428,14 +430,24 @@ function Marker({ row, x, y, fallback }: { row: ReadoutRow; fallback: string } &
   );
 }
 
+/** Above this many points per pixel a line is drawn as its range and its average, not as every point. */
+const DENSE_PER_PIXEL = 0.9;
+
 function XYMarks({
   series,
   indices,
   color,
+  plotW,
   x,
   y,
   baseline,
-}: { series: XYSeries; indices: Uint32Array; color: string; baseline: number } & Scales) {
+}: {
+  series: XYSeries;
+  indices: Uint32Array;
+  color: string;
+  plotW: number;
+  baseline: number;
+} & Scales) {
   const offset = series.xOffset ?? 0;
   const points = Array.from(
     indices,
@@ -445,6 +457,27 @@ function XYMarks({
     return (
       <g class="chart-scatter" style={{ fill: color }}>
         {points.map(([px, py], i) => Number.isFinite(py) && <circle key={i} cx={px} cy={py} r={2.2} />)}
+      </g>
+    );
+  }
+  // More points than pixels: the band is everything the column covers and the line is its average, so the
+  // shape of the curve can be followed and no extreme is lost.
+  if (series.kind === 'line' && points.length > plotW * DENSE_PER_PIXEL) {
+    const columns = columnsOf(points);
+    const top = columns.map((c) => [c.x, c.high] as const);
+    const bottom = [...columns].reverse().map((c) => [c.x, c.low] as const);
+    return (
+      <g>
+        <path
+          class="chart-range"
+          d={`${pathOf(top)}${pathOf(bottom).replace('M', 'L')}Z`}
+          style={{ fill: color }}
+        />
+        <path
+          class="chart-line"
+          d={pathOf(columns.map((c) => [c.x, c.mean] as const))}
+          style={{ stroke: color }}
+        />
       </g>
     );
   }
