@@ -36,6 +36,13 @@ function Plot<T>({
   return <Pending state={state} height={CHART_HEIGHT + 24} message={t('summary.charts.pending')} />;
 }
 
+/** A colour per curve, so three plots side by side are told apart at a glance. */
+const CURVE_COLORS = {
+  gc: 'var(--accent)',
+  skew: 'var(--cyan)',
+  cumulative: 'var(--purple)',
+} as const;
+
 interface WindowedProps {
   readonly doc: SeqDocument;
   readonly window: number;
@@ -52,6 +59,7 @@ function GcContentPlot({ doc, window }: WindowedProps) {
           seqLength={doc.record.seq.length}
           height={CHART_HEIGHT}
           exportName="gc-content"
+          color={CURVE_COLORS.gc}
         />
       )}
     />
@@ -69,6 +77,7 @@ function GcSkewPlot({ doc, window }: WindowedProps) {
           seqLength={doc.record.seq.length}
           height={CHART_HEIGHT}
           exportName="gc-skew"
+          color={CURVE_COLORS.skew}
         />
       )}
     />
@@ -88,6 +97,7 @@ function CumulativeSkewPlot({ doc, window }: WindowedProps) {
             seqLength={doc.record.seq.length}
             height={CHART_HEIGHT}
             exportName="cumulative-gc-skew"
+            color={CURVE_COLORS.cumulative}
           />
         )}
       />
@@ -201,7 +211,7 @@ export function NucleotideCharts({
       {length < 2 ? (
         <p class="summary-empty">{t('summary.charts.tooShort')}</p>
       ) : (
-        <div class="chart-grid">
+        <div class="chart-row">
           <GcContentPlot key={`gc:${scope}`} doc={doc} window={window} />
           <GcSkewPlot key={`skew:${scope}`} doc={doc} window={window} />
           {advanced && <CumulativeSkewPlot key={`cum:${scope}`} doc={doc} window={window} />}
@@ -236,7 +246,7 @@ export function ProteinCharts({ doc, advanced }: { readonly doc: SeqDocument; re
       {length < 2 ? (
         <p class="summary-empty">{t('summary.charts.tooShort')}</p>
       ) : (
-        <div class="chart-grid single">
+        <div class="chart-row single">
           <HydropathyPlot key={`${doc.id}:${length}`} doc={doc} window={window} />
         </div>
       )}

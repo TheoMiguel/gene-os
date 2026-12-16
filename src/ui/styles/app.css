@@ -16,6 +16,20 @@ body {
   overflow: hidden;
 }
 
+/* One motion layer for the whole app: controls answer the pointer in about a tenth of a second, and nothing
+   moves on its own. Anyone who asks for less motion gets none, through the tokens. */
+button,
+select,
+input,
+summary,
+a {
+  transition:
+    background-color var(--ease-fast),
+    border-color var(--ease-fast),
+    color var(--ease-fast),
+    opacity var(--ease-fast);
+}
+
 body {
   background-color: var(--bg);
   color: var(--fg);
@@ -156,6 +170,26 @@ body {
   inset: 0;
   background: var(--backdrop);
   backdrop-filter: blur(6px);
+  animation: menu-fade 0.18s ease both;
+}
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-slide {
+  from {
+    opacity: 0.4;
+    transform: translateX(-18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-backdrop,
+  .side-menu,
+  .menu-layer.closing .menu-backdrop,
+  .menu-layer.closing .side-menu {
+    animation-duration: 0.01s;
+  }
 }
 .side-menu {
   position: absolute;
@@ -172,8 +206,28 @@ body {
   background: var(--bg-solid-header);
   box-shadow: 0 0 40px var(--shadow);
 }
+.side-menu {
+  animation: menu-slide 0.18s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+/* While the menu is on its way out it is still in the page, playing the same two animations backwards. */
+.menu-layer.closing {
+  pointer-events: none;
+}
+.menu-layer.closing .menu-backdrop {
+  animation: menu-fade 0.18s ease reverse both;
+}
+.menu-layer.closing .side-menu {
+  animation: menu-slide 0.18s ease reverse both;
+}
 .menu-brand {
   display: flex;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
   align-items: center;
   gap: 10px;
 }
@@ -186,9 +240,14 @@ body {
 .menu-close {
   padding: 2px 9px;
   border: 1px solid var(--border-bright);
-  background: none;
   color: inherit;
-  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+.menu-brand:hover .menu-close {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 .menu-heading {
   margin-top: 6px;

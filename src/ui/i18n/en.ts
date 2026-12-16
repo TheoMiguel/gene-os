@@ -331,7 +331,7 @@ export const en = {
   'summary.org.art.unknown':
     'A dashed circle with a question mark: the source cannot be told from composition.',
   'summary.org.why.synthetic-vector':
-    'Vector parts found ({parts}). An origin of replication with a resistance marker is what a cloning plasmid carries.',
+    'An origin of replication with a resistance marker is what a cloning plasmid carries; the parts found are in the card beside this one.',
   'summary.org.why.high-gc-bacterium':
     '{gc} GC and {density} of the bases in long genes over {length} bases: a gene-dense genome rich in GC.',
   'summary.org.why.low-gc-bacterium':
@@ -349,6 +349,7 @@ export const en = {
   'summary.kpi.topology': 'Topology',
   'summary.kpi.gc': 'GC content',
   'summary.kpi.weight': 'Molecular weight',
+  'summary.kpi.parts': 'Vector parts',
   'summary.kpi.pi': 'Isoelectric point',
   'summary.kpi.plainBases': 'Plain bases only',
   'summary.kpi.standardResidues': 'Standard residues only',
@@ -1666,16 +1667,14 @@ export const en = {
   // Workspace frame: the tool rail, the canvas, the dock and the proposals it offers.
   'studio.toolsLabel': 'Tools',
   'studio.actions': 'Proposals',
-  'studio.reader': 'Sequence',
+  'studio.reader': 'Sequence preview',
   'studio.foldMap': 'Fold the map away',
   'studio.unfoldMap': 'Open the map',
   'studio.mapWidth': 'Width of the map column',
   'map.action.pcr': 'PCR',
   'map.action.clone': 'Clone',
-  'tiles.asRows': 'Stacked',
-  'tiles.asColumns': 'Side by side',
   'tiles.move': 'Move {title}',
-  'tiles.moveHint': 'Drag to reorder, or use the arrow keys',
+  'tiles.moveHint': 'Drag to reorder, drag to a side to lay them out side by side, or use the arrow keys',
   'tiles.collapse': 'Fold {title} away',
   'tiles.expand': 'Open {title}',
   'tiles.resize': 'Height above {title}',

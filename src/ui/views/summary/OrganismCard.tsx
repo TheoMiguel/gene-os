@@ -27,15 +27,13 @@ export function whyLine(inference: OrganismInference, language: Language): strin
 function Metrics({ inference, language }: { inference: OrganismInference; language: Language }) {
   const { metrics } = inference;
   const rows: [string, string][] = [];
-  if (metrics.gc !== undefined) rows.push([t('summary.org.metric.gc'), formatPercent(metrics.gc, language)]);
+  // GC and the vector parts have cards of their own in the grid beside this one.
   if (metrics.codingDensity !== undefined)
     rows.push([t('summary.org.metric.coding'), formatPercent(metrics.codingDensity, language)]);
   if (metrics.gc3 !== undefined)
     rows.push([t('summary.org.metric.gc3'), formatPercent(metrics.gc3, language)]);
   if (metrics.cpgRatio !== undefined)
     rows.push([t('summary.org.metric.cpg'), formatFixed(metrics.cpgRatio, 2, language)]);
-  if (metrics.vectorParts.length > 0)
-    rows.push([t('summary.org.metric.parts'), formatInt(metrics.vectorParts.length, language)]);
   if (rows.length === 0) return null;
   return (
     <dl class="organism-metrics">
@@ -67,12 +65,6 @@ export function OrganismCard({
   const ready = state.status === 'ready' ? state.value : null;
   const category = ready?.category ?? 'unknown';
 
-  const badge =
-    state.status === 'pending'
-      ? t('summary.org.pendingBadge')
-      : state.status === 'failed'
-        ? t('summary.org.failedBadge')
-        : t('summary.org.badge');
   const title = ready
     ? t(`summary.org.cat.${ready.category}`)
     : state.status === 'pending'
@@ -86,7 +78,6 @@ export function OrganismCard({
       aria-busy={state.status === 'pending'}
     >
       <div class="bracket-inner" />
-      <div class="organism-badge">{badge}</div>
       <h2 class="organism-title" id="summary-organism-title">
         {title}
       </h2>
@@ -97,7 +88,6 @@ export function OrganismCard({
         {ready && (
           <>
             <span class="field-label">{t('summary.org.confidence')}</span>
-            <meter min={0} max={1} value={ready.confidence} aria-label={t('summary.org.confidence')} />
             <span class="organism-confidence-value">{formatPercent(ready.confidence, language, 0)}</span>
           </>
         )}

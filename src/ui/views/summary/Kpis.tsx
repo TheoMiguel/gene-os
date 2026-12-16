@@ -36,6 +36,8 @@ interface KpiInputs {
   readonly reading: TopologyReading;
   readonly pi: PiSource;
   readonly topologyControl: ComponentChildren;
+  /** Vector elements the organism scan recognised; `null` while it runs. Empty: no card. */
+  readonly vectorParts?: readonly string[] | null;
 }
 
 const DASH = '—';
@@ -79,6 +81,19 @@ function piCard(pi: PiSource, language: Language): Pick<KpiCardData, 'value' | '
 /** The KPI cards of the summary, in display order. A nucleotide record gets six, a protein four. */
 export function buildKpis(inputs: KpiInputs): KpiCardData[] {
   const { record, language, stats, reading, pi, topologyControl } = inputs;
+  const parts = inputs.vectorParts ?? [];
+  // While the scan runs the card is there and empty, so the grid does not jump when the answer arrives.
+  const partsCard: KpiCardData | null =
+    inputs.vectorParts === null
+      ? { id: 'parts', label: t('summary.kpi.parts'), value: null, sub: null }
+      : parts.length > 0
+        ? {
+            id: 'parts',
+            label: t('summary.kpi.parts'),
+            value: formatInt(parts.length, language),
+            sub: parts.slice(0, 4).join(', '),
+          }
+        : null;
   const { alphabet } = record;
   const value = stats.status === 'ready' ? stats.value : null;
   const failed = stats.status === 'failed';
@@ -152,6 +167,7 @@ export function buildKpis(inputs: KpiInputs): KpiCardData[] {
           : null,
     },
     piKpi,
+    ...(partsCard ? [partsCard] : []),
   ];
 }
 

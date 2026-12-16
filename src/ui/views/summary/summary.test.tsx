@@ -149,14 +149,12 @@ describe('Summary of a DNA record', () => {
     expect(within(card('topology')).getAllByRole('button')).toHaveLength(2);
   });
 
-  it('lists the composition as a table and draws the strip and the chart', () => {
+  it('gives the composition as the strip alone, the table having moved out of the summary', () => {
     open(dna('AACCGGTTAA'.repeat(10)));
-    const table = screen.getByRole('grid', { name: 'Composition table' });
-    expect(within(table).getAllByRole('row').length).toBeGreaterThanOrEqual(5);
     expect(
       screen.getByRole('img', { name: /Base composition strip: A 40\.0%, C 20\.0%, G 20\.0%, T 20\.0%/ }),
     ).toBeTruthy();
-    expect(screen.getByRole('application', { name: 'Nucleotide composition' })).toBeTruthy();
+    expect(screen.queryByRole('grid', { name: 'Composition table' })).toBeNull();
   });
 
   it('plots GC content and GC skew, and keeps the window out of default mode', () => {

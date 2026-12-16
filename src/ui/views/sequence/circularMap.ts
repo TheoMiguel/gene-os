@@ -5,6 +5,8 @@ import { spreadLabels } from './packing';
 
 const TAU = Math.PI * 2;
 const MAX_LABEL_WIDTH = 132;
+/** The most of the pane's height the two label columns may use. */
+const LABEL_SPAN_SHARE = 0.62;
 const ELBOW_GAP = 8;
 const COLUMN_GAP = 14;
 const TOP_MARGIN = 26;
@@ -160,7 +162,8 @@ interface Candidate {
   readonly angle: number;
   /** Lane of a feature or primer, which decides where its leader line starts. */
   readonly lane: number;
-  readonly priority: number;
+  /** How much the map wants this label. Repeated names are demoted before the columns are filled. */
+  priority: number;
   readonly kind: 'feature' | 'primer' | 'site';
   readonly color?: string;
 }
@@ -238,8 +241,20 @@ export function buildCircularScene(input: CircularInput): CircularScene {
     });
   }
 
+  // A record with twelve features all called misc_binding spends its whole map saying so. Each repeat of a
+  // name is worth less than the one before it, so the names that appear once survive a crowded map.
+  const seen = new Map<string, number>();
+  for (const candidate of candidates) {
+    if (candidate.kind === 'site') continue;
+    const times = seen.get(candidate.text) ?? 0;
+    seen.set(candidate.text, times + 1);
+    if (times > 0) candidate.priority -= Math.min(30, 6 * times);
+  }
+
   const labelWidth = Math.min(
     MAX_LABEL_WIDTH,
+    // In a narrow column the labels may not eat the circle: they are cut to fit instead.
+    Math.max(60, width * 0.24),
     candidates.reduce((max, c) => Math.max(max, textWidth(c.text)), 0),
   );
   const outerLimit = Math.max(
@@ -322,7 +337,15 @@ export function buildCircularScene(input: CircularInput): CircularScene {
   // Labels: two columns that follow a circle a little wider than the map.
   const elbowRadius = outer + ELBOW_GAP;
   const columnRadius = outer + COLUMN_GAP;
-  const capacity = Math.max(1, Math.floor((height - 16) / LABEL_HEIGHT));
+  // Labels keep to a band around the circle rather than the whole pane: in a tall, narrow column a hundred
+  // features used to stack into two towers with a small ring lost between them.
+  const labelSpan = Math.min(
+    height - 16,
+    Math.max(2 * columnRadius + 2 * LABEL_HEIGHT, height * LABEL_SPAN_SHARE),
+  );
+  const labelTop = Math.max(8, cy - labelSpan / 2);
+  const labelBottom = Math.min(height - 8, cy + labelSpan / 2);
+  const capacity = Math.max(1, Math.floor((labelBottom - labelTop) / LABEL_HEIGHT));
   const sides: Candidate[][] = [[], []];
   for (const c of candidates) sides[Math.cos(c.angle) >= 0 ? 0 : 1]?.push(c);
   const labels: SceneLabel[] = [];
@@ -337,8 +360,8 @@ export function buildCircularScene(input: CircularInput): CircularScene {
     const ys = spreadLabels(
       elbows.map((e) => e[1]),
       LABEL_HEIGHT,
-      8,
-      height - 8,
+      labelTop,
+      labelBottom,
     );
     kept.forEach((c, i) => {
       const y = ys[i] as number;

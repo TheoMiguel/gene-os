@@ -388,11 +388,14 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
           {focusedItem ? `${focusedItem.title}, ${focusedItem.detail}, ${focusedItem.span}` : ''}
         </span>
       </div>
-      <p class="pane-note" id="sv-map-hint">
-        {scene && scene.hiddenSites > 0
-          ? t('sv.map.hiddenSites', { count: scene.hiddenSites.toLocaleString() })
-          : t('sv.map.hint')}
-      </p>
+      {/* How the map works stays for a screen reader, which has no pointer to try it with; on screen it was a
+          line of instructions under every map, read once and then in the way. */}
+      <span class="visually-hidden" id="sv-map-hint">
+        {t('sv.map.hint')}
+      </span>
+      {scene && scene.hiddenSites > 0 && (
+        <p class="pane-note">{t('sv.map.hiddenSites', { count: scene.hiddenSites.toLocaleString() })}</p>
+      )}
     </PaneFrame>
   );
 }

@@ -3,7 +3,16 @@ import type { ComponentChildren, VNode } from 'preact';
 import { useRef } from 'preact/hooks';
 import { sfx } from '../../actions';
 import { t } from '../../i18n';
-import { isCollapsed, move, reconcile, resize, shareOf, type TileLayout, toggleCollapse } from './model';
+import {
+  dropAtEdge,
+  isCollapsed,
+  move,
+  reconcile,
+  resize,
+  shareOf,
+  type TileLayout,
+  toggleCollapse,
+} from './model';
 import './tiles.css';
 
 export interface TileSpec {
@@ -27,6 +36,9 @@ export interface TilesProps {
  * side by side. It replaces a selector that showed one pane at a time, so everything stays on screen and the
  * user decides what is big.
  */
+/** How close to an edge of the stack a dragged tile must come to turn the layout. */
+const EDGE_SHARE = 0.16;
+
 export function Tiles({ layout, tiles, label }: TilesProps) {
   const current = reconcile(
     layout.value,
@@ -41,7 +53,11 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
     layout.value = next;
   };
 
-  /** Drags a title bar: the tile lands where the pointer is when it crosses another tile's middle. */
+  /**
+   * Drags a title bar: the tile lands where the pointer is when it crosses another tile's middle, and the
+   * stack changes direction when the tile is taken to an edge that it does not already run along — drag one
+   * to the side and the two sit side by side, drag it back to the top and they stack again.
+   */
   const startMove = (event: PointerEvent, id: string) => {
     if (event.button !== 0) return;
     const container = stack.current;
@@ -50,9 +66,21 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
     const handle = event.currentTarget as HTMLElement;
     handle.setPointerCapture(event.pointerId);
     const onMove = (next: PointerEvent) => {
+      const across = layout.peek().direction === 'columns';
+      const box = container.getBoundingClientRect();
+      const edgeX = box.width * EDGE_SHARE;
+      const edgeY = box.height * EDGE_SHARE;
+      if (!across && (next.clientX < box.left + edgeX || next.clientX > box.right - edgeX)) {
+        set(dropAtEdge(layout.peek(), id, 'columns', next.clientX < box.left + edgeX ? 'start' : 'end'));
+        return;
+      }
+      if (across && (next.clientY < box.top + edgeY || next.clientY > box.bottom - edgeY)) {
+        set(dropAtEdge(layout.peek(), id, 'rows', next.clientY < box.top + edgeY ? 'start' : 'end'));
+        return;
+      }
       const boxes = [...container.querySelectorAll('.tile')].map((node) => node.getBoundingClientRect());
-      const index = boxes.findIndex((box) =>
-        columns ? next.clientX < box.left + box.width / 2 : next.clientY < box.top + box.height / 2,
+      const index = boxes.findIndex((tile) =>
+        across ? next.clientX < tile.left + tile.width / 2 : next.clientY < tile.top + tile.height / 2,
       );
       set(move(layout.peek(), id, index < 0 ? boxes.length - 1 : index));
     };

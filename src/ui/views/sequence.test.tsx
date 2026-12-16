@@ -345,11 +345,11 @@ describe('the sequence text controls', () => {
     expect(view.lineLength.value).toBe(90);
   });
 
-  it('turns the layers on and off', () => {
+  it('turns the highlights on and off from the toolbar', () => {
     const doc = open();
     render(<Workspace doc={doc} />);
-    fireEvent.click(screen.getByText('Options'));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Features' }));
+    const features = screen.getByRole('button', { name: 'Features', pressed: true });
+    fireEvent.click(features);
     expect(viewOf(doc.id).overlays.value.feature).toBe(false);
     expect(viewOf(doc.id).overlays.value.restriction).toBe(true);
   });

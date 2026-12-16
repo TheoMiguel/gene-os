@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { SessionPersistence } from '../project/SessionPersistence';
 import { workspace } from '../state/documents';
 import { settings } from '../state/settings';
 import { redo, undo } from '../state/view';
@@ -106,8 +107,26 @@ function useAudioUnlock(): void {
 }
 
 /** The application shell: background, header, the active view, settings and the drop overlay. */
+/** Keeps a panel in the page while it plays its closing animation. */
+function useClosable(open: boolean, ms: number): { mounted: boolean; closing: boolean } {
+  const [mounted, setMounted] = useState(open);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      return;
+    }
+    const timer = setTimeout(() => setMounted(false), ms);
+    return () => clearTimeout(timer);
+  }, [open, ms]);
+  return { mounted, closing: mounted && !open };
+}
+
+/** How long the menu's closing animation runs, in step with `.menu-layer.closing` in app.css. */
+const MENU_CLOSE_MS = 180;
+
 export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menu = useClosable(menuOpen, MENU_CLOSE_MS);
   const dragging = useWindowFileDrop();
   useAppShortcuts();
   useAudioUnlock();
@@ -123,6 +142,9 @@ export function App() {
   return (
     <>
       <Background scene={background} themeKey={`${palette}/${luminosity}`} />
+      {/* Mounted once, at the root: mounting it anywhere that comes and goes would restore the saved session
+          again every time it appeared, re-opening documents the user had closed. */}
+      <SessionPersistence />
       <div class="app-shell">
         <Header menuOpen={menuOpen} onToggleMenu={() => toggleMenu(!menuOpen)} />
         <main class="workspace">
@@ -132,7 +154,7 @@ export function App() {
         </main>
         <StatusBar />
       </div>
-      {menuOpen && <SideMenu onClose={() => toggleMenu(false)} />}
+      {menu.mounted && <SideMenu onClose={() => toggleMenu(false)} closing={menu.closing} />}
       {dragging && (
         <div class="drop-overlay" aria-hidden="true">
           <div class="bracket-box drop-overlay-box">
