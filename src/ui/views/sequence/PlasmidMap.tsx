@@ -257,7 +257,7 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
     t(item.strand === -1 ? 'sv.map.strandReverse' : 'sv.map.strandForward');
 
   return (
-    <PaneFrame index="01" title={t('sv.map.title')} class="map-pane">
+    <PaneFrame title={t('sv.map.title')} class="map-pane">
       <div class="pane-tools">
         <label class="tool inline">
           <span class="field-label">{t('sv.map.shape')}</span>

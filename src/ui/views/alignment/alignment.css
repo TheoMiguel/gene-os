@@ -189,7 +189,7 @@
 }
 
 .aln-kpi-value {
-  font: 600 1.25rem var(--hero-font);
+  font: 600 1.25rem var(--sans);
   color: var(--accent);
 }
 

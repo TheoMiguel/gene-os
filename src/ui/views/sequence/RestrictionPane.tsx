@@ -9,7 +9,6 @@ import { useAdvanced } from '../../../state/settings';
 import { viewOf } from '../../../state/view';
 import { type MessageKey, t } from '../../i18n';
 import { Table, type TableColumn } from '../../table';
-import { PaneFrame } from './PaneFrame';
 import { pickRange } from './pick';
 import {
   buildSiteRows,
@@ -188,7 +187,7 @@ export function RestrictionPane({ doc, analysis, roomy }: RestrictionPaneProps) 
     );
 
   return (
-    <PaneFrame index="03" title={t('sv.sites.title')} class="sites-pane">
+    <div class="seq-pane sites-pane">
       <div class="filter-bar">
         <details
           class="options filter-box"
@@ -259,6 +258,6 @@ export function RestrictionPane({ doc, analysis, roomy }: RestrictionPaneProps) 
         </span>
       </div>
       {body}
-    </PaneFrame>
+    </div>
   );
 }

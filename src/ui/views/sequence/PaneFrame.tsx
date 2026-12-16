@@ -1,8 +1,8 @@
 import type { ComponentChildren } from 'preact';
 
 interface PaneFrameProps {
-  /** Section number shown in the label, as in the other views. */
-  readonly index: string;
+  /** Section number shown before the title, as in the other views. Left out, the label is the title alone. */
+  readonly index?: string;
   readonly title: string;
   readonly class?: string;
   readonly children: ComponentChildren;
@@ -13,7 +13,7 @@ export function PaneFrame({ index, title, class: extra, children }: PaneFramePro
   return (
     <section class={`bracket-box seq-pane${extra ? ` ${extra}` : ''}`} aria-label={title}>
       <div class="bracket-inner" />
-      <h2 class="stage-label pane-label">{`${index} // ${title}`}</h2>
+      <h2 class="stage-label pane-label">{index ? `${index} // ${title}` : title}</h2>
       {children}
     </section>
   );

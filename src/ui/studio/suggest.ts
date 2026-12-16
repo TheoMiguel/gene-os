@@ -284,3 +284,10 @@ export function suggestions(ctx: SuggestContext): readonly Suggestion[] {
   const list = span && span.end > span.start ? selectionSuggestions(ctx, span) : recordSuggestions(ctx);
   return list.slice(0, MAX_SUGGESTIONS);
 }
+
+/** The proposals one tool can act on, for that tool's own page. Filtered before the cap, so none is lost. */
+export function suggestionsFor(ctx: SuggestContext, tool: AnalysisTab): readonly Suggestion[] {
+  const span = ctx.selection ? { start: ctx.selection.start, end: ctx.selection.end } : null;
+  const list = span && span.end > span.start ? selectionSuggestions(ctx, span) : recordSuggestions(ctx);
+  return list.filter((one) => one.tool === tool).slice(0, MAX_SUGGESTIONS);
+}

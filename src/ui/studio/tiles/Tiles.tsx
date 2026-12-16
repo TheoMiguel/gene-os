@@ -1,0 +1,159 @@
+import type { Signal } from '@preact/signals';
+import type { ComponentChildren } from 'preact';
+import { useRef } from 'preact/hooks';
+import { sfx } from '../../actions';
+import { t } from '../../i18n';
+import { isCollapsed, move, reconcile, resize, shareOf, type TileLayout, toggleCollapse } from './model';
+import './tiles.css';
+
+export interface TileSpec {
+  readonly id: string;
+  readonly title: string;
+  /** Controls shown in the title bar, to the left of the fold and move buttons. */
+  readonly actions?: ComponentChildren;
+  readonly children: ComponentChildren;
+}
+
+export interface TilesProps {
+  readonly layout: Signal<TileLayout>;
+  readonly tiles: readonly TileSpec[];
+  /** Accessible name of the stack. */
+  readonly label: string;
+}
+
+const COLLAPSED_PX = 34;
+
+/**
+ * A stack of tiles the user arranges: drag a title bar to reorder, drag the line between two tiles to give one
+ * more height, and fold a tile to its title bar. It replaces a selector that showed one pane at a time, so
+ * everything stays on screen and the user decides what is big.
+ */
+export function Tiles({ layout, tiles, label }: TilesProps) {
+  const current = reconcile(
+    layout.value,
+    tiles.map((tile) => tile.id),
+  );
+  const byId = new Map(tiles.map((tile) => [tile.id, tile]));
+  const order = current.order.filter((id) => byId.has(id));
+  const stack = useRef<HTMLDivElement | null>(null);
+
+  const set = (next: TileLayout) => {
+    layout.value = next;
+  };
+
+  /** Drags a title bar: the tile lands where the pointer is when it crosses another tile's middle. */
+  const startMove = (event: PointerEvent, id: string) => {
+    if (event.button !== 0) return;
+    const container = stack.current;
+    if (!container) return;
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture(event.pointerId);
+    const onMove = (next: PointerEvent) => {
+      const boxes = [...container.querySelectorAll('.tile')].map((node) => node.getBoundingClientRect());
+      const index = boxes.findIndex((box) => next.clientY < box.top + box.height / 2);
+      set(move(layout.peek(), id, index < 0 ? boxes.length - 1 : index));
+    };
+    const stop = () => {
+      handle.releasePointerCapture(event.pointerId);
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', stop);
+      handle.removeEventListener('pointercancel', stop);
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', stop);
+    handle.addEventListener('pointercancel', stop);
+  };
+
+  /** Drags the line between two tiles: the pixels the pointer moves become shares of the two tiles' height. */
+  const startResize = (event: PointerEvent, above: string, below: string) => {
+    if (event.button !== 0) return;
+    const container = stack.current;
+    if (!container) return;
+    event.preventDefault();
+    const bar = event.currentTarget as HTMLElement;
+    const start = event.clientY;
+    const begin = layout.peek();
+    const free = container.getBoundingClientRect().height || 1;
+    const shares = order
+      .filter((id) => !isCollapsed(begin, id))
+      .reduce((sum, id) => sum + shareOf(begin, id), 0);
+    bar.setPointerCapture(event.pointerId);
+    const onMove = (next: PointerEvent) => {
+      set(resize(begin, above, below, ((next.clientY - start) / free) * shares));
+    };
+    const stop = () => {
+      bar.releasePointerCapture(event.pointerId);
+      bar.removeEventListener('pointermove', onMove);
+      bar.removeEventListener('pointerup', stop);
+      bar.removeEventListener('pointercancel', stop);
+    };
+    bar.addEventListener('pointermove', onMove);
+    bar.addEventListener('pointerup', stop);
+    bar.addEventListener('pointercancel', stop);
+  };
+
+  const onHandleKey = (event: KeyboardEvent, id: string, index: number) => {
+    const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    set(move(layout.peek(), id, index + step));
+  };
+
+  return (
+    <section class="tile-stack" ref={stack} aria-label={label}>
+      {order.map((id, index) => {
+        const tile = byId.get(id);
+        if (!tile) return null;
+        const folded = isCollapsed(current, id);
+        const previous = order[index - 1];
+        return (
+          <>
+            {index > 0 && previous && !folded && !isCollapsed(current, previous) && (
+              <div
+                key={`${id}-divider`}
+                class="tile-divider"
+                aria-hidden="true"
+                onPointerDown={(event) => startResize(event as PointerEvent, previous, id)}
+              />
+            )}
+            <section
+              key={id}
+              class={folded ? 'tile folded' : 'tile'}
+              style={{ flexGrow: folded ? 0 : shareOf(current, id), flexBasis: folded ? COLLAPSED_PX : 0 }}
+              aria-label={tile.title}
+            >
+              <header class="tile-head">
+                <button
+                  type="button"
+                  class="tile-grip"
+                  aria-label={t('tiles.move', { title: tile.title })}
+                  title={t('tiles.moveHint')}
+                  onPointerDown={(event) => startMove(event as PointerEvent, id)}
+                  onKeyDown={(event) => onHandleKey(event as KeyboardEvent, id, index)}
+                >
+                  <span aria-hidden="true">⠿</span>
+                </button>
+                <h2 class="tile-title">{tile.title}</h2>
+                {tile.actions && <div class="tile-actions">{tile.actions}</div>}
+                <button
+                  type="button"
+                  class="tile-fold"
+                  aria-expanded={!folded}
+                  aria-label={t(folded ? 'tiles.expand' : 'tiles.collapse', { title: tile.title })}
+                  onClick={() => {
+                    sfx('click');
+                    set(toggleCollapse(layout.peek(), id));
+                  }}
+                >
+                  <span aria-hidden="true">{folded ? '▸' : '▾'}</span>
+                </button>
+              </header>
+              {!folded && <div class="tile-body">{tile.children}</div>}
+            </section>
+          </>
+        );
+      })}
+    </section>
+  );
+}
