@@ -215,12 +215,15 @@ function CompositionChart({
   counts,
   title,
   xLabel,
+  nameOf,
   ...rest
 }: Shared & {
   readonly letters: readonly string[];
   readonly counts: Readonly<Record<string, number>>;
   readonly title: MessageKey;
   readonly xLabel: MessageKey;
+  /** The full name of a letter, for the readout. An axis has room for `A`, a readout does not need to stop there. */
+  readonly nameOf?: (letter: string) => string;
 }) {
   const total = letters.reduce((sum, letter) => sum + (counts[letter] ?? 0), 0);
   const percent = letters.map((letter) => (total === 0 ? 0 : (100 * (counts[letter] ?? 0)) / total));
@@ -234,7 +237,11 @@ function CompositionChart({
           name: t('chart.axis.percent'),
           values: percent,
           format: (v) => `${v.toFixed(1)}%`,
-          describe: (i) => `${letters[i]}: ${counts[letters[i] as string] ?? 0}`,
+          describe: (i) => {
+            const letter = letters[i] as string;
+            const name = nameOf?.(letter);
+            return `${name ? `${name} (${letter})` : letter}: ${counts[letter] ?? 0}`;
+          },
         },
       ]}
       xLabel={t(xLabel)}
@@ -257,6 +264,7 @@ export function AminoAcidCompositionChart({
       counts={counts}
       title="chart.title.aminoAcids"
       xLabel="chart.residue"
+      nameOf={(letter) => t(`aa.${letter}` as MessageKey)}
     />
   );
 }

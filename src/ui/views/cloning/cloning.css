@@ -21,6 +21,12 @@
   min-width: 0;
 }
 
+/* The methods' descriptions hang below their boxes, over the cards that follow, which blur their backdrop and
+   would otherwise paint on top. */
+.clone-card:has(.clone-methods) {
+  z-index: 3;
+}
+
 .clone-hint {
   font: 400 0.72rem var(--mono);
   color: var(--fg-muted);
@@ -39,14 +45,16 @@
 
 .clone-methods {
   border: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
+/* A method is its name. What it is for waits under the pointer, so seven methods fit on one line. */
 .clone-choice {
+  position: relative;
   display: block;
-  padding: 8px 10px;
+  padding: 7px 12px;
   border: 1px solid var(--border-bright);
   background: var(--bg-card);
   cursor: pointer;
@@ -56,11 +64,34 @@
 .clone-choice strong {
   display: block;
   font-weight: 600;
-  margin-bottom: 2px;
 }
 
-.clone-choice p {
+.clone-choice-hint {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  width: 270px;
+  padding: 6px 9px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-solid-header);
   color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+.clone-choice:hover .clone-choice-hint,
+.clone-choice:has(:focus-visible) .clone-choice-hint {
+  opacity: 1;
+  transform: translateY(0);
+  /* A pause, so running the pointer across the row does not flash seven descriptions. */
+  transition-delay: 0.45s;
 }
 
 .clone-choice:hover {

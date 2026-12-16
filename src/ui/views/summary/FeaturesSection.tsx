@@ -81,7 +81,7 @@ export function FeaturesSection({
 
   const height = Math.min(MAX_TABLE_PX, Math.max(3, rows.length) * ROW_PX + TABLE_CHROME_PX);
   return (
-    <Section number="03" title={t('summary.section.features')}>
+    <Section id="features" title={t('summary.section.features')}>
       <p class="summary-hint">{t('summary.features.intro')}</p>
       {counts.length > 0 && (
         <ul class="feature-chips" aria-label={t('summary.features.counts')}>

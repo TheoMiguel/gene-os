@@ -41,7 +41,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
     <div class="clone-view">
       <div class="clone-card bracket-box">
         <div class="bracket-inner" />
-        <div class="stage-label">01</div>
         <h2 class="stage-title">{t('clone.method.title')}</h2>
         <MethodChooser setup={current} onChange={onChange} />
       </div>
@@ -49,7 +48,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
       <div class="clone-grid">
         <div class="clone-card bracket-box">
           <div class="bracket-inner" />
-          <div class="stage-label">02</div>
           <h2 class="stage-title">{t(manyInserts ? 'clone.insert.titleMany' : 'clone.insert.title')}</h2>
           <p class="clone-hint">{t('clone.insert.hint')}</p>
           {shownInserts.map((choice, i) => (
@@ -81,7 +79,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
         <div class="clone-card bracket-box">
           <div class="bracket-inner" />
-          <div class="stage-label">03</div>
           <h2 class="stage-title">{t('clone.vector.title')}</h2>
           <p class="clone-hint">{t('clone.vector.hint')}</p>
           <SourcePicker
@@ -97,7 +94,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
       <div class="clone-card bracket-box">
         <div class="bracket-inner" />
-        <div class="stage-label">04</div>
         <h2 class="stage-title">
           {t('clone.options.title', { method: t(`clone.method.${current.method}`) })}
         </h2>

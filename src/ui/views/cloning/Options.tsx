@@ -29,10 +29,14 @@ export function MethodChooser(props: { readonly setup: CloningSetup; readonly on
             name="clone-method"
             class="visually-hidden"
             checked={props.setup.method === id}
+            aria-label={t(`clone.method.${id}`)}
+            aria-describedby={`clone-method-${id}-hint`}
             onChange={() => props.onChange({ method: id })}
           />
           <strong>{t(`clone.method.${id}`)}</strong>
-          <p>{t(`clone.method.${id}Hint`)}</p>
+          <span class="clone-choice-hint" id={`clone-method-${id}-hint`} role="tooltip">
+            {t(`clone.method.${id}Hint`)}
+          </span>
         </label>
       ))}
     </fieldset>

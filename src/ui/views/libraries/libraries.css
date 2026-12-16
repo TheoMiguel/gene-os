@@ -16,27 +16,12 @@
   margin: 0;
   padding: 0;
 }
-.preset-cards {
+/* The examples: a list of what they are in numbers, with one description beside it. */
+.preset-split {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 8px;
-}
-.preset-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  width: 100%;
-  height: 100%;
-  text-align: left;
-  background: var(--bg-card);
-  border: 1px solid var(--border-bright);
-  color: var(--fg);
-  padding: 9px 10px;
-  cursor: pointer;
-}
-.preset-card:hover:not(:disabled) {
-  border-color: var(--accent);
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.8fr);
+  align-items: start;
+  gap: 10px;
 }
 .preset-name {
   font-family: var(--mono);
@@ -49,16 +34,71 @@
   font-size: 0.66rem;
   color: var(--fg-muted);
 }
+.preset-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.preset-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 9px;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.preset-row .preset-name {
+  flex: 0 0 auto;
+}
+.preset-row .preset-meta {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+}
+.preset-row:hover:not(:disabled),
+.preset-row.shown {
+  border-color: var(--border-bright);
+  background: var(--bg-card);
+}
+.preset-row.shown {
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+.preset-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-card);
+}
+.preset-detail-name {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
 .preset-desc {
+  margin: 0;
   font-size: 0.78rem;
   line-height: 1.35;
 }
 .preset-source {
+  margin: 0;
   font-family: var(--mono);
   font-size: 0.64rem;
   color: var(--fg-muted);
-  margin-top: auto;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .preset-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .db-panel {

@@ -1,28 +1,26 @@
 import type { ComponentChildren } from 'preact';
 
-/** A numbered, bracketed section of the summary. `actions` sit at the right of the heading. */
+/** A bracketed section of the summary. `actions` sit at the right of the heading. */
 export function Section({
-  number,
+  id,
   title,
   actions,
   children,
 }: {
-  readonly number: string;
+  /** Stable slug for the heading's DOM id, which labels the section. */
+  readonly id: string;
   readonly title: string;
   readonly actions?: ComponentChildren;
   readonly children: ComponentChildren;
 }) {
-  const headingId = `summary-section-${number}`;
+  const headingId = `summary-section-${id}`;
   return (
     <section class="bracket-box summary-section" aria-labelledby={headingId}>
       <div class="bracket-inner" />
       <header class="summary-section-head">
-        <div>
-          <div class="stage-label">{number}</div>
-          <h2 class="stage-title" id={headingId}>
-            {title}
-          </h2>
-        </div>
+        <h2 class="stage-title" id={headingId}>
+          {title}
+        </h2>
         {actions && <div class="summary-section-actions">{actions}</div>}
       </header>
       {children}

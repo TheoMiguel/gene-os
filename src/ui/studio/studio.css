@@ -136,6 +136,56 @@
   color: var(--accent);
   border-color: var(--border);
 }
+/* Folded, it is the way back to the map, so it is bigger and brighter than the tools under it. */
+.side-panel.folded .map-fold {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 4px;
+  display: grid;
+  place-items: center;
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+.side-panel.folded .map-fold:hover {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.22);
+}
+/* A few lines of the sequence under the map, folded to its title bar when it is in the way. */
+.map-reader {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+  background: var(--chrome-2);
+}
+.map-reader-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  background: var(--chrome-1);
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.map-reader-head:hover {
+  color: var(--accent);
+}
+.map-reader-body {
+  flex: 0 0 auto;
+  height: 132px;
+  overflow: auto;
+}
+
 .side-map {
   position: relative;
   flex: 1;

@@ -176,7 +176,6 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
           <div class="bracket-box pv-stage">
             <div class="bracket-inner" />
             <div class="pv-stage-col">
-              <div class="stage-label">01</div>
               <h2 class="stage-title">{t('proteins.stage.dna')}</h2>
               <OrfMap
                 rows={rows}
@@ -193,7 +192,6 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
               <span>→</span>
             </div>
             <div class="pv-stage-col">
-              <div class="stage-label">02</div>
               <h2 class="stage-title">{t('proteins.stage.protein')}</h2>
               {selected ? (
                 <>

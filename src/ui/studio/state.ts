@@ -13,5 +13,7 @@ export const studioStateOf = perDocument(() => ({
   mapShare: signal(MAP_SHARE),
   /** False folds the map column away and gives the tool the whole canvas. */
   mapOpen: signal(true),
+  /** False folds the few lines of sequence under the map. */
+  readerOpen: signal(true),
   sequenceTiles: signal<TileLayout>(emptyLayout([...SEQUENCE_TILES])),
 }));

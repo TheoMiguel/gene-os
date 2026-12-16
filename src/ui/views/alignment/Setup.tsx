@@ -55,7 +55,6 @@ export function AlignSetupForm(props: SetupProps) {
     <div class="aln-setup">
       <div class="aln-card bracket-box">
         <div class="bracket-inner" />
-        <div class="stage-label">01</div>
         <h2 class="stage-title">{t('align.what.title')}</h2>
         <fieldset class="aln-docs">
           <legend class="field-label">{t('align.what.open')}</legend>
@@ -137,7 +136,6 @@ export function AlignSetupForm(props: SetupProps) {
 
       <div class="aln-card bracket-box">
         <div class="bracket-inner" />
-        <div class="stage-label">02</div>
         <h2 class="stage-title">{t('align.method.title')}</h2>
         {count >= 3 ? (
           <div class="aln-choice selected">

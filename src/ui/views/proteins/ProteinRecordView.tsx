@@ -16,7 +16,6 @@ export function ProteinRecordView({ doc }: { readonly doc: SeqDocument }) {
     <div class="pv">
       <div class="bracket-box pv-card">
         <div class="bracket-inner" />
-        <div class="stage-label">01</div>
         <h2 class="stage-title">{t('proteins.stage.protein')}</h2>
         {advanced && (
           <NumberField

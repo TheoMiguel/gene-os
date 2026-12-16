@@ -67,7 +67,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
     <div class="digest-view">
       <section class="bracket-box digest-card digest-enzymes">
         <div class="bracket-inner" />
-        <div class="stage-label">01</div>
         <h2 class="stage-title">{t('digest.enzymes')}</h2>
         {scanState.status === 'failed' && (
           <p class="digest-error" role="alert">
@@ -125,7 +124,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
         ) : (
           <section class="bracket-box digest-card">
             <div class="bracket-inner" />
-            <div class="stage-label">02</div>
             <h2 class="stage-title">{t('digest.gelTitle')}</h2>
             <p class="digest-hint">{t('digest.emptyGel')}</p>
           </section>
@@ -134,7 +132,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
       <section class="bracket-box digest-card digest-fragments-card" id={fragmentSectionId(doc.id)}>
         <div class="bracket-inner" />
-        <div class="stage-label">03</div>
         <h2 class="stage-title">{t('digest.fragments')}</h2>
         {rows.length > 0 ? (
           <FragmentSection

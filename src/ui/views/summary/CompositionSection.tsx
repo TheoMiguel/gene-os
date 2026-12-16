@@ -78,7 +78,7 @@ export function CompositionSection({
   const placeholderHeight = Math.min(MAX_TABLE_PX, reservedRows * ROW_PX + TABLE_CHROME_PX);
 
   return (
-    <Section number="01" title={t('summary.section.composition')}>
+    <Section id="composition" title={t('summary.section.composition')}>
       <div class="composition-grid">
         <div class="composition-table" style={{ height: `${ready ? tableHeight : placeholderHeight}px` }}>
           {ready ? (

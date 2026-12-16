@@ -184,7 +184,7 @@ export function NucleotideCharts({
 
   return (
     <Section
-      number="02"
+      id="charts"
       title={t('summary.section.charts')}
       actions={
         advanced && length >= 2 ? (
@@ -219,7 +219,7 @@ export function ProteinCharts({ doc, advanced }: { readonly doc: SeqDocument; re
   const window = custom === null ? fallback : clampWindow(custom, length);
   return (
     <Section
-      number="02"
+      id="hydropathy"
       title={t('summary.section.hydropathy')}
       actions={
         advanced && length >= 2 ? (
