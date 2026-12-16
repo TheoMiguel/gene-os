@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/preact';
 import { readSequenceText } from '../formats';
 import { workspace } from '../state/documents';
 import { updateSettings } from '../state/settings';
-import { DocumentView } from './DocumentView';
+import { Header } from './Header';
 
 beforeAll(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -23,7 +23,8 @@ function metaOf(fasta: string, topology?: 'circular') {
   const id = workspace.open(record);
   const doc = workspace.sequences.value.find((d) => d.id === id);
   if (!doc) throw new Error('document missing');
-  const view = render(<DocumentView doc={doc} />);
+  workspace.activate(id);
+  const view = render(<Header menuOpen={false} onToggleMenu={() => {}} />);
   return view.container.querySelector('.doc-meta')?.textContent?.replace(/\s+/g, ' ').trim();
 }
 

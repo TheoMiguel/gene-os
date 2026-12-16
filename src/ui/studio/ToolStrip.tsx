@@ -15,6 +15,7 @@ const ICONS: Readonly<Record<AnalysisTab, string>> = {
   alignment: 'M4 7h16M4 12h11M4 17h16M18 12h2',
   cloning: 'M12 4a8 8 0 1 1-5.6 2.3M6 3v4h4M12 9v6M9 12h6',
   libraries: 'M5 4h6v16H5zM13 4h6v16h-6M8 8h0M16 8h0',
+  export: 'M12 3v11M8 10l4 4 4-4M5 20h14',
 };
 
 function ToolIcon({ tool }: { readonly tool: AnalysisTab }) {
@@ -28,54 +29,45 @@ function ToolIcon({ tool }: { readonly tool: AnalysisTab }) {
 export interface ToolStripProps {
   readonly docId: string;
   readonly active: AnalysisTab;
-  /** Whether the map column is open, and how to toggle it. Left out for a record that has no map. */
-  readonly map?: { readonly open: boolean; readonly onToggle: () => void } | undefined;
+  /** A folded map column has no width for a row, so its tools run down it instead. */
+  readonly vertical?: boolean;
 }
 
 /**
- * The row of tools above the canvas, like the tool box of an image editor. Each tool is an icon; hovering or
- * focusing one names the page it opens, in the workspace's own type rather than the browser's tooltip.
+ * The tools, as the tool box of an image editor: a row across the top of the map, or a column down it when
+ * the map is folded. Each tool is an icon; hovering or focusing one names the page it opens, in the
+ * workspace's own type rather than the browser's tooltip.
  */
-export function ToolStrip({ docId, active, map }: ToolStripProps) {
+export function ToolStrip({ docId, active, vertical }: ToolStripProps) {
   const pick = (tool: AnalysisTab) => {
     if (tool !== active) sfx('tab');
     workspace.setActiveTab(docId, tool);
   };
   return (
-    <div class="tool-strip">
-      <div class="tool-row" role="toolbar" aria-label={t('studio.toolsLabel')}>
-        {ANALYSIS_TABS.map((tool) => {
-          const label = t(`tab.${tool}`);
-          return (
-            <button
-              key={tool}
-              type="button"
-              class={tool === active ? 'tool-btn active' : 'tool-btn'}
-              aria-pressed={tool === active}
-              aria-label={label}
-              onClick={() => pick(tool)}
-            >
-              <ToolIcon tool={tool} />
-              <span class="tool-hint" aria-hidden="true">
-                {label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      {map && (
-        <button
-          type="button"
-          class={map.open ? 'map-toggle active' : 'map-toggle'}
-          aria-pressed={map.open}
-          onClick={() => {
-            sfx('click');
-            map.onToggle();
-          }}
-        >
-          {t(map.open ? 'studio.hideMap' : 'studio.showMap')}
-        </button>
-      )}
+    <div
+      class={vertical ? 'tool-row vertical' : 'tool-row'}
+      role="toolbar"
+      aria-orientation={vertical ? 'vertical' : 'horizontal'}
+      aria-label={t('studio.toolsLabel')}
+    >
+      {ANALYSIS_TABS.map((tool) => {
+        const label = t(`tab.${tool}`);
+        return (
+          <button
+            key={tool}
+            type="button"
+            class={tool === active ? 'tool-btn active' : 'tool-btn'}
+            aria-pressed={tool === active}
+            aria-label={label}
+            onClick={() => pick(tool)}
+          >
+            <ToolIcon tool={tool} />
+            <span class="tool-hint" aria-hidden="true">
+              {label}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

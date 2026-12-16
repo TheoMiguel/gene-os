@@ -1,141 +1,81 @@
-import { SessionPersistence } from '../project/SessionPersistence';
+import { formatBytes } from '../genome/format';
 import { documentName, workspace } from '../state/documents';
-import { sfx, showNewSequence } from './actions';
-import { ExportMenu } from './ExportMenu';
+import { viewOf } from '../state/view';
 import { t } from './i18n';
 import { Logo } from './Logo';
-import { eventTabIndex, nextTabIndex } from './tablist';
+import { rangeLabel } from './studio/suggest';
 
-/** DOM id of a document's header tab, which labels the workspace panel. */
-export const docTabId = (docId: string) => `doctab-${docId}`;
+/** DOM id of the button that opens the side menu, which labels the workspace panel. */
+export const docTabId = (_docId: string) => 'menu-button';
 export const WORKSPACE_PANEL_ID = 'workspace-panel';
 
-function focusDocTab(docId: string) {
-  document.getElementById(docTabId(docId))?.focus();
-}
-
-function SequenceTabs() {
-  const docs = workspace.documents.value;
-  const activeId = workspace.activeId.value;
-  const focusable = docs.some((doc) => doc.id === activeId) ? activeId : docs[0]?.id;
-
-  const select = (docId: string) => {
-    if (docId !== activeId) sfx('tab');
-    workspace.activate(docId);
-  };
-
-  const close = (docId: string) => {
-    sfx('click');
-    workspace.close(docId);
-  };
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    const index = eventTabIndex(event);
-    const doc = docs[index];
-    if (!doc) return;
-    if (event.key === 'Delete') {
-      event.preventDefault();
-      close(doc.id);
-      const next = workspace.activeId.value;
-      if (next) focusDocTab(next);
-      return;
-    }
-    const target = docs[nextTabIndex(event.key, index, docs.length) ?? -1];
-    if (!target) return;
-    event.preventDefault();
-    select(target.id);
-    focusDocTab(target.id);
-  };
-
+/** The open sequence's name and what it is: length, topology and alphabet. */
+function DocumentLine() {
+  const doc = workspace.activeDocument.value;
+  if (!doc) return <span class="bar-empty">{t('studio.noDocument')}</span>;
+  if (doc.kind === 'genome') {
+    const compression = doc.index ? t(`genome.compression.${doc.index.compression}`) : null;
+    return (
+      <>
+        <h1 class="doc-title">{documentName(doc)}</h1>
+        <span class="doc-meta">
+          {[t('genome.kind'), formatBytes(doc.file.size), compression].filter(Boolean).join(' · ')}
+        </span>
+      </>
+    );
+  }
+  const { record } = doc;
+  const protein = record.alphabet === 'protein';
+  const selection = viewOf(doc.id).selection.value;
   return (
-    <div class="seq-tabs" role="tablist" aria-label={t('header.tabsLabel')} onKeyDown={onKeyDown}>
-      {docs.map((doc, index) => {
-        const selected = doc.id === activeId;
-        const name = documentName(doc);
-        return (
-          <div key={doc.id} class={selected ? 'seq-tab active' : 'seq-tab'}>
-            <button
-              type="button"
-              role="tab"
-              id={docTabId(doc.id)}
-              data-index={index}
-              aria-selected={selected}
-              aria-controls={selected ? WORKSPACE_PANEL_ID : undefined}
-              tabIndex={doc.id === focusable ? 0 : -1}
-              title={name}
-              class="seq-tab-label"
-              onClick={() => select(doc.id)}
-            >
-              {name}
-            </button>
-            <button
-              type="button"
-              class="seq-tab-close"
-              tabIndex={-1}
-              aria-label={t('header.closeTab', { name })}
-              title={t('header.closeTab', { name })}
-              onClick={() => close(doc.id)}
-            >
-              ×
-            </button>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function GearIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.3-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" />
-    </svg>
-  );
-}
-
-/** The fixed top bar: logo, title, one tab per open sequence, "+" and the settings gear (spec 3.1). */
-export function Header({
-  settingsOpen,
-  onToggleSettings,
-}: {
-  settingsOpen: boolean;
-  onToggleSettings: () => void;
-}) {
-  const newViewActive = workspace.activeId.value === null;
-  return (
-    <header class="top-bar">
-      <div class="brand-cluster">
-        <Logo size={26} />
-        <span class="brand-title-text">GENE_OS</span>
-      </div>
-      <div class="brand-divider" />
-      <div class="tab-strip">
-        <SequenceTabs />
+    <>
+      <h1 class="doc-title">{record.name}</h1>
+      <span class="doc-meta">
+        {t(protein ? 'align.what.residues' : 'doc.length', { length: record.seq.length.toLocaleString() })}
+        {protein ? '' : ` · ${t(`topology.${record.topology}`)}`} · {t(`alphabet.${record.alphabet}`)}
+      </span>
+      {selection && (
         <button
           type="button"
-          class={newViewActive ? 'new-tab-btn active' : 'new-tab-btn'}
-          aria-label={t('header.newSequence')}
-          title={`${t('header.newSequence')} (Ctrl+N)`}
-          aria-current={newViewActive ? 'page' : undefined}
-          onClick={showNewSequence}
+          class="canvas-selection"
+          title={t('studio.clearSelection')}
+          onClick={() => viewOf(doc.id).clearSelection()}
         >
-          +
+          {t('studio.selectionChip', {
+            range: rangeLabel(selection),
+            length: (selection.end - selection.start).toLocaleString(),
+          })}
+          <span aria-hidden="true"> ×</span>
         </button>
-      </div>
-      <ExportMenu />
-      <SessionPersistence />
+      )}
+    </>
+  );
+}
+
+/**
+ * The top bar: the logo, which is the button for the side menu, and then the open sequence itself — its name,
+ * its size and what is selected. The tabs, the settings and the exports moved out of here, so the bar says
+ * what the user is working on rather than what the app can do.
+ */
+export function Header({ menuOpen, onToggleMenu }: { menuOpen: boolean; onToggleMenu: () => void }) {
+  return (
+    <header class="top-bar">
       <button
         type="button"
-        id="gear-button"
-        class={settingsOpen ? 'gear-btn active' : 'gear-btn'}
-        aria-label={t('header.settings')}
-        title={t('header.settings')}
+        id="menu-button"
+        class={menuOpen ? 'menu-btn active' : 'menu-btn'}
+        aria-label={t('menu.open')}
+        title={t('menu.open')}
         aria-haspopup="dialog"
-        aria-expanded={settingsOpen}
-        onClick={onToggleSettings}
+        aria-expanded={menuOpen}
+        onClick={onToggleMenu}
       >
-        <GearIcon />
+        <Logo size={26} />
       </button>
+      <div class="bar-divider" />
+      <div class="bar-doc">
+        <DocumentLine />
+      </div>
     </header>
   );
 }

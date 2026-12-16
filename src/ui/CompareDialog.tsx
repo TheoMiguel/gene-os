@@ -9,7 +9,7 @@ import { notice, sfx } from './actions';
 import { downloadBlob } from './export/download';
 import { reportSave } from './export/feedback';
 import { DICTIONARIES, type MessageKey, t } from './i18n';
-import './ExportMenu.css';
+import './ExportPanel.css';
 
 const FOCUSABLE = 'button:not(:disabled), select, input';
 const MODES: readonly AlignMode[] = ['global', 'local', 'overlap'];

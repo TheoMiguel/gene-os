@@ -4,6 +4,7 @@ import { Panel as alignment } from './alignment';
 import { Panel as cloning } from './cloning';
 import { Panel as codons } from './codons';
 import { Panel as digest } from './digest';
+import { Panel as exportView } from './export';
 import { Panel as features } from './features';
 import { Panel as libraries } from './libraries';
 import { Panel as primers } from './primers';
@@ -32,4 +33,5 @@ export const PANELS: Readonly<Record<AnalysisTab, ComponentType<PanelProps>>> = 
   alignment,
   cloning,
   libraries,
+  export: exportView,
 };

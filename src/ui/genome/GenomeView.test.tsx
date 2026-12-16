@@ -37,8 +37,14 @@ function drop(files: File[]) {
   fireEvent.drop(window, { dataTransfer: { types: ['Files'], files, items: [] } });
 }
 
-const headerTabs = () =>
-  within(screen.getByRole('tablist', { name: 'Open sequences' })).queryAllByRole('tab');
+/** The open documents, read from the side menu, which is where the tabs live. */
+function openDocuments(): string[] {
+  const opener = screen.getByRole('button', { name: 'Open the menu' });
+  fireEvent.click(opener);
+  const names = [...document.querySelectorAll('.menu-doc-name')].map((doc) => doc.textContent ?? '');
+  fireEvent.click(screen.getByRole('button', { name: 'Close the menu' }));
+  return names;
+}
 
 async function openGenome(file: File) {
   render(<App />);
@@ -54,14 +60,14 @@ describe('size gate', () => {
     expect(await screen.findByText(/FASTQ file of raw sequencer reads/)).toBeTruthy();
     drop([largeFile('ACGT', 'run.fastq.gz')]);
     await waitFor(() => expect(notice.value?.key).toBe('error.rawReads'));
-    expect(headerTabs()).toHaveLength(0);
+    expect(openDocuments()).toHaveLength(0);
   });
 
   it('asks to convert a large file that is not FASTA', async () => {
     render(<App />);
     drop([largeFile('LOCUS       X 4 bp DNA\nORIGIN\n        1 acgt\n//\n', 'big.gb')]);
     expect(await screen.findByText(/larger than 100 MB.*Convert it to FASTA/)).toBeTruthy();
-    expect(headerTabs()).toHaveLength(0);
+    expect(openDocuments()).toHaveLength(0);
   });
 
   it('opens a small gzip FASTA whole, like a plain one', async () => {
@@ -74,7 +80,7 @@ describe('size gate', () => {
 describe('genome tab', () => {
   it('indexes a large FASTA and shows totals, the sequence table and the GC overview', async () => {
     await openGenome(largeFile(text, 'horse.fa'));
-    expect(headerTabs().map((tab) => tab.textContent)).toEqual(['horse.fa']);
+    expect(openDocuments()).toEqual(['horse.fa']);
     expect(screen.getByText('32,000 bp')).toBeTruthy();
     const grid = screen.getByRole('grid', { name: 'Sequences in the file' });
     expect(within(grid).getByText('seq1')).toBeTruthy();
@@ -149,6 +155,6 @@ describe('genome session restore', () => {
     drop([largeFile(text, 'horse.fa')]);
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'File not connected' })).toBeNull());
     expect(screen.getByRole('button', { name: 'Open region' })).toHaveProperty('disabled', false);
-    expect(headerTabs()).toHaveLength(1);
+    expect(openDocuments()).toHaveLength(1);
   });
 });

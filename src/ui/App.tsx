@@ -10,7 +10,7 @@ import { GenomeView } from './genome/GenomeView';
 import { Header } from './Header';
 import { t } from './i18n';
 import { NewSequenceView } from './NewSequenceView';
-import { SettingsPanel } from './SettingsPanel';
+import { SideMenu } from './SideMenu';
 import { shortcuts } from './shortcuts';
 import { StatusBar } from './studio/StatusBar';
 
@@ -107,7 +107,7 @@ function useAudioUnlock(): void {
 
 /** The application shell: background, header, the active view, settings and the drop overlay. */
 export function App() {
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const dragging = useWindowFileDrop();
   useAppShortcuts();
   useAudioUnlock();
@@ -115,8 +115,8 @@ export function App() {
   const { background, palette, luminosity } = settings.value;
   const activeDoc = workspace.activeDocument.value;
 
-  const toggleSettings = (open: boolean) => {
-    setSettingsOpen(open);
+  const toggleMenu = (open: boolean) => {
+    setMenuOpen(open);
     sfx(open ? 'panelOpen' : 'panelClose');
   };
 
@@ -124,7 +124,7 @@ export function App() {
     <>
       <Background scene={background} themeKey={`${palette}/${luminosity}`} />
       <div class="app-shell">
-        <Header settingsOpen={settingsOpen} onToggleSettings={() => toggleSettings(!settingsOpen)} />
+        <Header menuOpen={menuOpen} onToggleMenu={() => toggleMenu(!menuOpen)} />
         <main class="workspace">
           {activeDoc?.kind === 'sequence' && <DocumentView key={activeDoc.id} doc={activeDoc} />}
           {activeDoc?.kind === 'genome' && <GenomeView key={activeDoc.id} doc={activeDoc} />}
@@ -132,7 +132,7 @@ export function App() {
         </main>
         <StatusBar />
       </div>
-      {settingsOpen && <SettingsPanel onClose={() => toggleSettings(false)} />}
+      {menuOpen && <SideMenu onClose={() => toggleMenu(false)} />}
       {dragging && (
         <div class="drop-overlay" aria-hidden="true">
           <div class="bracket-box drop-overlay-box">

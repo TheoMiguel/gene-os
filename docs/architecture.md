@@ -98,12 +98,22 @@ a large FASTA opens as a genome tab, and any other large file gets a message to 
 
 ## Workspace frame
 
-The UI is laid out like an image editor. The tools are a row of icons at the top, each naming its page when
-the pointer or the keyboard reaches it. Below them the map of the molecule stays on the left whatever tool is
-in use, because it is the picture every tool talks about: a click on it selects, and every tool reads that
-selection. The bar beside the map gives it more or less of the canvas, and the map can be folded away. The
-chrome uses the flat, opaque `--stage` and `--chrome-*` tokens, so the document is the only thing on screen
-with contrast.
+The UI is laid out like an image editor. The left column is the picture every tool talks about: the tools are
+a row of icons across the top of the map, each naming its page when the pointer or the keyboard reaches it,
+and the map of the molecule stays below them whatever tool is in use — a click on it selects, and every tool
+reads that selection. The bar beside the map gives it more or less of the canvas, and the column folds to the
+icons alone. The top bar is the logo, which opens the side menu, and then the open sequence itself: its name,
+its size and what is selected. The chrome uses the flat, opaque `--stage` and `--chrome-*` tokens, so the
+document is the only thing on screen with contrast.
+
+- [`ui/SideMenu.tsx`](../src/ui/SideMenu.tsx) is the drawer behind the logo: the open sequences and the button
+  that adds one, the saved session, and the settings, folded away until asked for. It blurs the workspace
+  behind it, so the menu is the only thing being read while it is open.
+- [`ui/studio/SidePanel.tsx`](../src/ui/studio/SidePanel.tsx) is that left column — tools, map and the map's
+  own actions — and owns the fold.
+- [`ui/studio/MapActions.tsx`](../src/ui/studio/MapActions.tsx) puts the two proposals a selection most often
+  wants, a PCR and a cloning strategy, in the corner of the map itself: they pulse while a selection is live
+  and say on hover what they would do.
 
 - [`ui/studio/suggest.ts`](../src/ui/studio/suggest.ts) is pure: a record, its selection and its restriction
   scan go in, and a ranked list of proposals comes out, each one naming the tool it belongs to and the numbers
@@ -118,8 +128,9 @@ with contrast.
   button runs, because both call [`runDesign`](../src/ui/views/primers/runDesign.ts).
 - [`ui/studio/tiles`](../src/ui/studio/tiles/Tiles.tsx) is the stack of panes a view hands the user: drag a
   title bar to reorder, drag the line between two tiles to share their height, fold one to its title bar. The
-  arrangement is a pure value ([`tiles/model.ts`](../src/ui/studio/tiles/model.ts)) kept per document, so a
-  view that gains or loses a pane keeps the order the user chose.
+  stack runs down the page or across it, so two panes can sit side by side. The arrangement is a pure value
+  ([`tiles/model.ts`](../src/ui/studio/tiles/model.ts)) kept per document, so a view that gains or loses a
+  pane keeps the order the user chose.
 
 ## Phases
 

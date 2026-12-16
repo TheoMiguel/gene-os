@@ -132,3 +132,18 @@
   gap: 8px;
   justify-content: flex-end;
 }
+
+/* As a tool page the panel is no longer a dropdown: it sits in the canvas and uses its width. */
+.export-view {
+  min-height: 0;
+}
+.export-view .export-panel {
+  position: static;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  border-color: var(--border);
+  box-shadow: none;
+  background: var(--bg-card);
+}

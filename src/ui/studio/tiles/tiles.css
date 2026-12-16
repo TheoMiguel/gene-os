@@ -17,8 +17,19 @@
 .tile + .tile {
   margin-top: 6px;
 }
+.tile-stack.columns {
+  flex-direction: row;
+}
+.tile-stack.columns .tile {
+  min-width: 0;
+}
+.tile-stack.columns .tile + .tile {
+  margin-top: 0;
+  margin-left: 6px;
+}
 .tile.folded {
-  flex-shrink: 0;
+  /* A folded tile is exactly its title bar, so it never takes room from the tiles that are open. */
+  flex: 0 0 auto;
 }
 
 .tile-head {
@@ -84,9 +95,9 @@
   overflow: hidden;
 }
 
-/* The line between two tiles. It is thin but its hit area is the whole 8 px row. */
+/* The line between two tiles: a hairline, with the whole 6 px band as its hit area. */
 .tile-divider {
-  flex: 0 0 8px;
+  flex: 0 0 6px;
   position: relative;
   cursor: row-resize;
   touch-action: none;
@@ -94,15 +105,50 @@
 .tile-divider::after {
   content: "";
   position: absolute;
-  left: 25%;
-  right: 25%;
-  top: 3px;
-  height: 2px;
+  left: 35%;
+  right: 35%;
+  top: 2px;
+  height: 1px;
   background: var(--border-bright);
-  opacity: 0.5;
+  opacity: 0.45;
   transition: opacity 0.15s ease;
 }
 .tile-divider:hover::after {
   background: var(--accent);
   opacity: 1;
+}
+.tile-stack.columns .tile-divider {
+  cursor: col-resize;
+}
+.tile-stack.columns .tile-divider::after {
+  left: 2px;
+  right: auto;
+  top: 35%;
+  bottom: 35%;
+  width: 1px;
+  height: auto;
+}
+
+/* How the stack runs: down the page, or across it. */
+.tile-layout-switch {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-bottom: 6px;
+}
+.lay-btn {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.lay-btn.active {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: var(--accent-soft);
+  color: var(--accent);
 }

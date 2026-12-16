@@ -443,7 +443,6 @@ function IndexedGenome({ doc, index }: { readonly doc: GenomeDocument; readonly 
 export function GenomeView({ doc }: { readonly doc: GenomeDocument }) {
   const runtime = runtimeOf(doc.id);
   const indexing = runtime.indexing.value;
-  const compression = doc.index ? t(`genome.compression.${doc.index.compression}`) : null;
   return (
     <div
       class="doc-view genome-view"
@@ -451,12 +450,6 @@ export function GenomeView({ doc }: { readonly doc: GenomeDocument }) {
       id={WORKSPACE_PANEL_ID}
       aria-labelledby={docTabId(doc.id)}
     >
-      <div class="doc-head">
-        <h1 class="doc-title">{doc.file.name}</h1>
-        <span class="doc-meta">
-          {[t('genome.kind'), formatBytes(doc.file.size), compression].filter(Boolean).join(' · ')}
-        </span>
-      </div>
       {doc.index ? (
         <IndexedGenome doc={doc} index={doc.index} />
       ) : (

@@ -6,49 +6,13 @@
 
 .studio {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   height: 100%;
 }
 
-/* ------------------------------------------------------------ canvas head */
-
-.canvas-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 9px 18px;
-  border-bottom: 1px solid var(--border);
-  background: var(--chrome-1);
-}
-.canvas-selection {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  padding: 3px 8px;
-  border: 1px solid rgba(var(--accent-rgb), 0.5);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  cursor: pointer;
-}
-.canvas-selection:hover {
-  background: rgba(var(--accent-rgb), 0.26);
-}
-
 /* ------------------------------------------------------------- tool strip */
 
-.tool-strip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px;
-  border-bottom: 1px solid var(--border);
-  background: var(--chrome-2);
-}
 .tool-row {
   display: flex;
   flex-wrap: wrap;
@@ -112,45 +76,167 @@
   transform: translateY(0);
 }
 
-.map-toggle {
-  flex: 0 0 auto;
-  padding: 4px 9px;
+.tool-row.vertical {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+.tool-row.vertical .tool-hint {
+  top: 50%;
+  left: calc(100% + 6px);
+  transform: translate(-3px, -50%);
+}
+.tool-row.vertical .tool-btn:hover .tool-hint,
+.tool-row.vertical .tool-btn:focus-visible .tool-hint {
+  transform: translate(0, -50%);
+}
+
+/* ---------------------------------------------------------- side panel */
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.side-panel.folded {
+  flex: 0 0 auto;
+  width: 46px;
+}
+.side-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--chrome-1);
+}
+.side-panel.folded .side-head {
+  flex-direction: column;
+  align-items: center;
+  border-bottom: none;
+}
+.side-head .tool-row {
+  flex: 1;
+  min-width: 0;
+}
+.map-fold {
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  border: 1px solid transparent;
   background: none;
-  color: var(--fg-muted);
+  color: var(--fg-dim);
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.map-fold:hover {
+  color: var(--accent);
+  border-color: var(--border);
+}
+.side-map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.side-map > .seq-pane {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The shortcuts that appear on the map while a region is selected. */
+.map-actions {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+}
+.map-action {
+  position: relative;
+  padding: 6px 12px;
+  border: 1px solid var(--accent);
+  background: var(--bg-solid-header);
+  color: var(--accent);
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
+  animation: map-action-pulse 2.6s ease-in-out infinite;
 }
-.map-toggle.active {
-  border-color: rgba(var(--accent-rgb), 0.5);
-  color: var(--accent);
+.map-action:hover {
+  animation: none;
+  background: var(--accent-soft);
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.5);
+}
+@keyframes map-action-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(var(--accent-rgb), 0);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-action {
+    animation: none;
+  }
+}
+.map-action-hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  display: grid;
+  gap: 2px;
+  width: 260px;
+  padding: 7px 9px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-solid-header);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.map-action:hover .map-action-hint,
+.map-action:focus-visible .map-action-hint {
+  opacity: 1;
+}
+.map-action-title {
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+}
+.map-action-detail {
+  color: var(--fg-muted);
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  line-height: 1.3;
 }
 
 /* --------------------------------------------------------------- canvas */
 
 .studio-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
   min-height: 0;
   min-width: 0;
   padding: 10px 14px 12px;
   background: var(--stage);
 }
 .studio-body.with-map {
-  grid-template-columns: var(--map-col, 38%) 8px minmax(0, 1fr);
-}
-.map-col {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-.map-col > .seq-pane {
-  flex: 1;
-  min-height: 0;
+  grid-template-columns: var(--map-col, 38%) 5px minmax(0, 1fr);
+  gap: 0;
 }
 .tool-panel {
   display: flex;
@@ -236,10 +322,13 @@
 /* Narrow windows have no room for the map beside the tool, so the tool takes the whole canvas. */
 @media (max-width: 1000px) {
   .studio-body.with-map {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
   }
-  .map-col,
-  .col-splitter {
+  .studio-body.with-map .side-panel {
+    width: 46px;
+  }
+  .studio-body.with-map .side-map,
+  .studio-body.with-map .splitter {
     display: none;
   }
 }
