@@ -2,14 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { workspace } from '../state/documents';
 import { settings } from '../state/settings';
 import { redo, undo } from '../state/view';
-import {
-  closeActiveDocument,
-  loadInputs,
-  notice,
-  openFilesFromPicker,
-  sfx,
-  showNewSequence,
-} from './actions';
+import { closeActiveDocument, loadInputs, openFilesFromPicker, sfx, showNewSequence } from './actions';
 import { unlockAudio } from './audio/sounds';
 import { Background } from './backgrounds/Background';
 import { DocumentView } from './DocumentView';
@@ -19,6 +12,7 @@ import { t } from './i18n';
 import { NewSequenceView } from './NewSequenceView';
 import { SettingsPanel } from './SettingsPanel';
 import { shortcuts } from './shortcuts';
+import { StatusBar } from './studio/StatusBar';
 
 const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
 
@@ -111,27 +105,6 @@ function useAudioUnlock(): void {
   }, []);
 }
 
-function StatusLine() {
-  const current = notice.value;
-  return (
-    <div class={current ? `status-line ${current.tone}` : 'status-line'} role="status" aria-live="polite">
-      {current && (
-        <>
-          <span>{t(current.key, current.params)}</span>
-          <button
-            type="button"
-            class="status-dismiss"
-            aria-label={t('status.dismiss')}
-            onClick={() => (notice.value = null)}
-          >
-            ×
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
-
 /** The application shell: background, header, the active view, settings and the drop overlay. */
 export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -157,7 +130,7 @@ export function App() {
           {activeDoc?.kind === 'genome' && <GenomeView key={activeDoc.id} doc={activeDoc} />}
           {!activeDoc && <NewSequenceView />}
         </main>
-        <StatusLine />
+        <StatusBar />
       </div>
       {settingsOpen && <SettingsPanel onClose={() => toggleSettings(false)} />}
       {dragging && (

@@ -1,72 +1,59 @@
-import { ANALYSIS_TABS, type AnalysisTab, workspace } from '../state/documents';
-import { sfx } from './actions';
+import { viewOf } from '../state/view';
 import { docTabId, WORKSPACE_PANEL_ID } from './Header';
 import { t } from './i18n';
-import { eventTabIndex, nextTabIndex } from './tablist';
+import { Dock } from './studio/Dock';
+import { rangeLabel } from './studio/suggest';
+import { ToolRail } from './studio/ToolRail';
 import { PANELS, type PanelProps } from './views';
+import './studio/studio.css';
 
-const tabNumber = (tab: AnalysisTab) => String(ANALYSIS_TABS.indexOf(tab) + 1).padStart(2, '0');
-const subTabId = (docId: string, tab: AnalysisTab) => `${docId}-tab-${tab}`;
-const subPanelId = (docId: string) => `${docId}-panel`;
-
-/** One open sequence: its title line, the numbered analysis tabs and the active tab's panel. */
+/**
+ * One open sequence, laid out like an image editor: the tools on the left rail, the document on the canvas in
+ * the middle, and the inspector, the proposals and the layers docked on the right.
+ */
 export function DocumentView({ doc }: PanelProps) {
   const { record } = doc;
   const Panel = PANELS[doc.activeTab];
   const protein = record.alphabet === 'protein';
-
-  const select = (tab: AnalysisTab) => {
-    if (tab !== doc.activeTab) sfx('tab');
-    workspace.setActiveTab(doc.id, tab);
-  };
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    const tab = ANALYSIS_TABS[nextTabIndex(event.key, eventTabIndex(event), ANALYSIS_TABS.length) ?? -1];
-    if (!tab) return;
-    event.preventDefault();
-    select(tab);
-    document.getElementById(subTabId(doc.id, tab))?.focus();
-  };
+  const selection = viewOf(doc.id).selection.value;
 
   return (
-    <div class="doc-view" role="tabpanel" id={WORKSPACE_PANEL_ID} aria-labelledby={docTabId(doc.id)}>
-      <div class="doc-head">
-        <h1 class="doc-title">{record.name}</h1>
-        <span class="doc-meta">
-          {t(protein ? 'align.what.residues' : 'doc.length', { length: record.seq.length.toLocaleString() })}
-          {protein ? '' : ` · ${t(`topology.${record.topology}`)}`} · {t(`alphabet.${record.alphabet}`)}
-        </span>
+    <div class="studio" role="tabpanel" id={WORKSPACE_PANEL_ID} aria-labelledby={docTabId(doc.id)}>
+      <ToolRail docId={doc.id} active={doc.activeTab} />
+      <div class="canvas">
+        <div class="canvas-head">
+          <div class="doc-head">
+            <h1 class="doc-title">{record.name}</h1>
+            <span class="doc-meta">
+              {t(protein ? 'align.what.residues' : 'doc.length', {
+                length: record.seq.length.toLocaleString(),
+              })}
+              {protein ? '' : ` · ${t(`topology.${record.topology}`)}`} · {t(`alphabet.${record.alphabet}`)}
+            </span>
+          </div>
+          <div class="canvas-tool">
+            <span class="canvas-tool-name">{t(`tab.${doc.activeTab}`)}</span>
+            {selection && (
+              <button
+                type="button"
+                class="canvas-selection"
+                title={t('studio.clearSelection')}
+                onClick={() => viewOf(doc.id).clearSelection()}
+              >
+                {t('studio.selectionChip', {
+                  range: rangeLabel(selection),
+                  length: (selection.end - selection.start).toLocaleString(),
+                })}
+                <span aria-hidden="true"> ×</span>
+              </button>
+            )}
+          </div>
+        </div>
+        <section class="tab-panel" aria-label={t(`tab.${doc.activeTab}`)} key={`${doc.id}-${doc.activeTab}`}>
+          <Panel doc={doc} />
+        </section>
       </div>
-      <div class="workspace-tabs" role="tablist" aria-label={t('doc.tabsLabel')} onKeyDown={onKeyDown}>
-        {ANALYSIS_TABS.map((tab, index) => {
-          const selected = tab === doc.activeTab;
-          const classes = ['tab', tab === 'libraries' && 'tab-lib', selected && 'active'].filter(Boolean);
-          return (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              id={subTabId(doc.id, tab)}
-              data-index={index}
-              class={classes.join(' ')}
-              aria-selected={selected}
-              aria-controls={selected ? subPanelId(doc.id) : undefined}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => select(tab)}
-            >
-              {`${tabNumber(tab)} // ${t(`tab.${tab}`)}`}
-            </button>
-          );
-        })}
-      </div>
-      <div
-        class="tab-panel"
-        role="tabpanel"
-        id={subPanelId(doc.id)}
-        aria-labelledby={subTabId(doc.id, doc.activeTab)}
-      >
-        <Panel doc={doc} />
-      </div>
+      <Dock doc={doc} />
     </div>
   );
 }

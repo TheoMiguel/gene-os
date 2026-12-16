@@ -66,7 +66,15 @@ function contrast(a: Rgba, b: Rgba): number {
 }
 
 const TEXT = ['--fg', '--fg-muted', '--accent', '--cyan', '--warn', '--purple', '--danger'] as const;
-const SURFACES = ['--bg', '--bg-solid-header', '--bg-panel', '--bg-card'] as const;
+const SURFACES = [
+  '--bg',
+  '--bg-solid-header',
+  '--bg-panel',
+  '--bg-card',
+  '--stage',
+  '--chrome-1',
+  '--chrome-2',
+] as const;
 /** Selected tabs and segmented buttons draw accent text on the soft accent fill. */
 const ACCENT_ON_SOFT = ['--accent', '--fg'] as const;
 
