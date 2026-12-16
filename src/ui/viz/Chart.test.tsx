@@ -283,7 +283,7 @@ describe('configured charts take the engine output', () => {
       name: 'Amino acid composition',
     });
     fireEvent.keyDown(proteinChart, { key: 'Home' });
-    expect(proteinChart.querySelector('[aria-live="polite"]')?.textContent).toContain('A: 3');
+    expect(proteinChart.querySelector('[aria-live="polite"]')?.textContent).toContain('Alanine (A): 3');
     fireEvent.keyDown(proteinChart, { key: 'ArrowRight' });
     expect(proteinChart.querySelector('[aria-live="polite"]')?.textContent).toContain('25.0%');
     cleanup();

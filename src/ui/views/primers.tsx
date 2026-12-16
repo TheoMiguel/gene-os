@@ -131,7 +131,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
     <div class="primers-view">
       <section class="bracket-box primers-card">
         <div class="bracket-inner" />
-        <div class="stage-label">01</div>
         <h2 class="stage-title">{t('primers.analysisTitle')}</h2>
         <div class="primers-actions">
           <button type="button" class="secondary" onClick={colony}>
@@ -178,7 +177,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
       <section class="bracket-box primers-card">
         <div class="bracket-inner" />
-        <div class="stage-label">02</div>
         <h2 class="stage-title">{t('primers.specificityTitle')}</h2>
         <div class="primers-actions">
           <button type="button" class="secondary" disabled={manualAdditions === 0} onClick={addManual}>
@@ -204,7 +202,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
       <section class="bracket-box primers-card" id={designSectionId(doc.id)}>
         <div class="bracket-inner" />
-        <div class="stage-label">03</div>
         <h2 class="stage-title">{t('primers.designTitle')}</h2>
         <DesignSection
           seq={record.seq}
@@ -223,7 +220,6 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
       <section class="bracket-box primers-card" id={`${doc.id}-pcr`}>
         <div class="bracket-inner" />
-        <div class="stage-label">04</div>
         <h2 class="stage-title">{t('pcr.title')}</h2>
         <PcrSection
           record={record}

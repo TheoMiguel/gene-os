@@ -145,7 +145,7 @@ export function ProteinSection({
 
   const picker = source.kind === 'ready' ? source.picker : undefined;
   return (
-    <Section number="04" title={title}>
+    <Section id="protein" title={title}>
       {picker && (
         <div class="orf-picker">
           <label class="field-label" for="summary-orf">
