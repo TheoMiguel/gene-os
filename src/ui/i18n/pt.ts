@@ -7,6 +7,10 @@ export const pt: Dictionary = {
   'header.closeTab': 'Fechar {name}',
   'header.settings': 'Configurações',
 
+  'menu.label': 'Menu principal',
+  'menu.close': 'Fechar o menu',
+  'menu.open': 'Abrir o menu',
+  'menu.sequences': 'Sequências',
   'newSeq.title': 'Carregar sequência',
   'newSeq.subtitle':
     'Cole uma sequência ou um número de acesso, abra um arquivo ou solte arquivos em qualquer lugar da janela.',
@@ -99,6 +103,7 @@ export const pt: Dictionary = {
   'tab.alignment': 'Alinhamento',
   'tab.cloning': 'Clonagem',
   'tab.libraries': 'Bibliotecas',
+  'tab.export': 'Exportar',
 
   'settings.title': 'Configuração do sistema',
   'settings.close': 'Fechar configurações',
@@ -1656,9 +1661,13 @@ export const pt: Dictionary = {
   // Moldura da bancada: a barra de ferramentas, a tela, o painel e as suas propostas.
   'studio.toolsLabel': 'Ferramentas',
   'studio.actions': 'Propostas',
-  'studio.showMap': 'Mostrar o mapa',
-  'studio.hideMap': 'Ocultar o mapa',
+  'studio.foldMap': 'Dobrar o mapa',
+  'studio.unfoldMap': 'Abrir o mapa',
   'studio.mapWidth': 'Largura da coluna do mapa',
+  'map.action.pcr': 'PCR',
+  'map.action.clone': 'Clonar',
+  'tiles.asRows': 'Empilhados',
+  'tiles.asColumns': 'Lado a lado',
   'tiles.move': 'Mover {title}',
   'tiles.moveHint': 'Arraste para reordenar, ou use as setas',
   'tiles.collapse': 'Dobrar {title}',

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { canWrite } from '../formats';
 import type { WritableFormat } from '../formats/types';
 import {
@@ -14,7 +14,6 @@ import { projectName } from '../project/snapshot';
 import { type SeqDocument, workspace } from '../state/documents';
 import { viewOf } from '../state/view';
 import { notice, sfx } from './actions';
-import { CompareDialog } from './CompareDialog';
 import { copyText } from './export/clipboard';
 import { downloadText, safeFileName } from './export/download';
 import { reportCopy, reportSave } from './export/feedback';
@@ -22,7 +21,7 @@ import { downloadSequence } from './export/sequence';
 import { downloadPng, downloadSvg } from './export/svg';
 import { TABLE_FORMATS, type TableFormat } from './export/tabular';
 import { type MessageKey, t } from './i18n';
-import './ExportMenu.css';
+import './ExportPanel.css';
 import './viz/viz.css';
 
 const SEQUENCE_FORMATS: readonly WritableFormat[] = ['genbank', 'fasta', 'embl', 'snapgene', 'raw'];
@@ -34,10 +33,10 @@ interface Picture {
   readonly svg: SVGSVGElement;
 }
 
-/** The charts and maps the active view shows right now: every `<svg>` that carries a chart or an export name. */
+/** The charts and maps on the canvas right now: every `<svg>` that carries a chart or an export name. */
 function picturesOnScreen(): Picture[] {
   const found = document.querySelectorAll<SVGSVGElement>(
-    '.tab-panel svg.chart-svg, .tab-panel svg[data-export-name]',
+    '.studio-body svg.chart-svg, .studio-body svg[data-export-name]',
   );
   return [...found].map((svg, index) => ({
     svg,
@@ -59,7 +58,7 @@ function openResultKey(reason: string): MessageKey {
   return key;
 }
 
-function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCompare: () => void }) {
+export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCompare: () => void }) {
   const [tableId, setTableId] = useState<(typeof TABLE_IDS)[number]>('features');
   const [working, setWorking] = useState(false);
   const [pictures] = useState(picturesOnScreen);
@@ -279,82 +278,6 @@ function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCompare: (
           {button(t('export.report.open'), onCompare, workspace.sequences.value.length < 2)}
         </div>
       </fieldset>
-    </div>
-  );
-}
-
-function ExportIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M12 3v12M7 10l5 5 5-5M5 20h14" />
-    </svg>
-  );
-}
-
-/**
- * One place to export (spec 7.1, 7.4, 7.5): the active sequence or its selection in every sequence format, its
- * analysis tables as CSV, TSV and JSON, the charts on screen as SVG and PNG, clipboard copies, the project file and
- * the comparison report. It works on the active document, and shows the project actions with none open.
- */
-export function ExportMenu() {
-  const [open, setOpen] = useState(false);
-  const [comparing, setComparing] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const doc = workspace.activeSequence.value;
-
-  const close = (restoreFocus: boolean) => {
-    setOpen(false);
-    if (restoreFocus) button.current?.focus();
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    root.current
-      ?.querySelector<HTMLElement>('.export-panel button:not(:disabled), .export-panel input')
-      ?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close(true);
-    };
-    const onPointer = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) close(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onPointer, true);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onPointer, true);
-    };
-  }, [open]);
-
-  return (
-    <div class="export-menu" ref={root}>
-      <button
-        ref={button}
-        type="button"
-        class={open ? 'export-menu-btn active' : 'export-menu-btn'}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={t('export.menuLabel')}
-        title={t('export.menuLabel')}
-        onClick={() => {
-          setOpen(!open);
-          sfx(open ? 'panelClose' : 'panelOpen');
-        }}
-      >
-        <ExportIcon />
-        {t('export.menu')}
-      </button>
-      {open && (
-        <ExportPanel
-          doc={doc}
-          onCompare={() => {
-            setOpen(false);
-            setComparing(true);
-          }}
-        />
-      )}
-      {comparing && <CompareDialog onClose={() => setComparing(false)} />}
     </div>
   );
 }

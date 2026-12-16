@@ -3,6 +3,7 @@ import { useAnalysis } from '../../state/analysis';
 import type { SeqDocument } from '../../state/documents';
 import { t } from '../i18n';
 import { studioStateOf } from '../studio/state';
+import { setDirection, type TileDirection } from '../studio/tiles/model';
 import { type TileSpec, Tiles } from '../studio/tiles/Tiles';
 import { useElementSize } from '../viz/useContainerSize';
 import { selectMapSites } from './sequence/mapModel';
@@ -45,9 +46,27 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
     },
   ];
 
+  const layout = studioStateOf(doc.id).sequenceTiles;
+  const lay = (direction: TileDirection) => {
+    layout.value = setDirection(layout.peek(), direction);
+  };
+
   return (
     <div class="seq-view" ref={root.ref}>
-      <Tiles layout={studioStateOf(doc.id).sequenceTiles} tiles={tiles} label={t('sv.tilesLabel')} />
+      <div class="tile-layout-switch">
+        {(['rows', 'columns'] as const).map((direction) => (
+          <button
+            key={direction}
+            type="button"
+            class={layout.value.direction === direction ? 'lay-btn active' : 'lay-btn'}
+            aria-pressed={layout.value.direction === direction}
+            onClick={() => lay(direction)}
+          >
+            {t(direction === 'rows' ? 'tiles.asRows' : 'tiles.asColumns')}
+          </button>
+        ))}
+      </div>
+      <Tiles layout={layout} tiles={tiles} label={t('sv.tilesLabel')} />
     </div>
   );
 }

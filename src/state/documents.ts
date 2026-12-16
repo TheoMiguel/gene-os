@@ -15,6 +15,7 @@ export const ANALYSIS_TABS = [
   'alignment',
   'cloning',
   'libraries',
+  'export',
 ] as const;
 export type AnalysisTab = (typeof ANALYSIS_TABS)[number];
 

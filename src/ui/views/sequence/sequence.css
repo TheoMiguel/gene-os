@@ -64,17 +64,17 @@
 }
 
 .splitter.vertical::after {
-  top: 30%;
-  bottom: 30%;
-  left: 3px;
-  width: 2px;
+  top: 35%;
+  bottom: 35%;
+  left: 2px;
+  width: 1px;
 }
 
 .splitter.horizontal::after {
-  left: 30%;
-  right: 30%;
-  top: 3px;
-  height: 2px;
+  left: 35%;
+  right: 35%;
+  top: 2px;
+  height: 1px;
 }
 
 .splitter:hover::after,

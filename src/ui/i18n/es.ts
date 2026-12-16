@@ -7,6 +7,10 @@ export const es: Dictionary = {
   'header.closeTab': 'Cerrar {name}',
   'header.settings': 'Configuración',
 
+  'menu.label': 'Menú principal',
+  'menu.close': 'Cerrar el menú',
+  'menu.open': 'Abrir el menú',
+  'menu.sequences': 'Secuencias',
   'newSeq.title': 'Cargar secuencia',
   'newSeq.subtitle':
     'Pegá una secuencia o un número de acceso, abrí un archivo o soltá archivos en cualquier parte de la ventana.',
@@ -99,6 +103,7 @@ export const es: Dictionary = {
   'tab.alignment': 'Alineamiento',
   'tab.cloning': 'Clonación',
   'tab.libraries': 'Bibliotecas',
+  'tab.export': 'Exportar',
 
   'settings.title': 'Configuración del sistema',
   'settings.close': 'Cerrar configuración',
@@ -1663,9 +1668,13 @@ export const es: Dictionary = {
   // Marco del taller: la barra de herramientas, el lienzo, el panel y sus propuestas.
   'studio.toolsLabel': 'Herramientas',
   'studio.actions': 'Propuestas',
-  'studio.showMap': 'Mostrar el mapa',
-  'studio.hideMap': 'Ocultar el mapa',
+  'studio.foldMap': 'Plegar el mapa',
+  'studio.unfoldMap': 'Abrir el mapa',
   'studio.mapWidth': 'Ancho de la columna del mapa',
+  'map.action.pcr': 'PCR',
+  'map.action.clone': 'Clonar',
+  'tiles.asRows': 'Apilados',
+  'tiles.asColumns': 'Lado a lado',
   'tiles.move': 'Mover {title}',
   'tiles.moveHint': 'Arrastra para reordenar, o usa las flechas',
   'tiles.collapse': 'Plegar {title}',
