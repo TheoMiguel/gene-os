@@ -238,17 +238,12 @@ body {
 .workspace {
   min-height: 0;
   overflow: hidden;
-  padding: 18px 24px;
 }
 
 .status-line {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: 8px 24px;
-  border-top: 1px solid var(--border);
-  background: var(--bg-solid-header);
   font-family: var(--mono);
   font-size: 0.74rem;
 }
@@ -330,10 +325,11 @@ input:disabled {
 
 /* ---------------------------------------------------------------- new-sequence view */
 
+/* Views outside the studio frame (this one and a genome tab) pad the page themselves. */
 .new-seq-view {
   height: 100%;
   overflow-y: auto;
-  padding-right: 4px;
+  padding: 18px 24px;
 }
 .new-seq-hero {
   margin-bottom: 16px;
@@ -511,6 +507,7 @@ input:disabled {
   gap: 14px;
   height: 100%;
   min-height: 0;
+  padding: 18px 24px;
 }
 .doc-head {
   display: flex;
@@ -571,10 +568,9 @@ input:disabled {
 }
 
 .tab-panel {
-  flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding-right: 4px;
+  padding: 16px 18px;
 }
 .stage-label {
   font-family: var(--mono);

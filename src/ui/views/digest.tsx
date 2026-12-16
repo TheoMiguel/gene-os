@@ -10,6 +10,7 @@ import { chosenSites, fragmentRows, NO_FILTER } from './digest/model';
 import { digestGelOf, digestStateOf } from './digest/state';
 import type { GelLaneInput } from './gel/Gel';
 import { GelPanel } from './gel/GelPanel';
+import { fragmentSectionId } from './sections';
 import './digest/digest.css';
 
 const SINGLE_LANE_LIMIT = 3;
@@ -131,7 +132,7 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
         )}
       </div>
 
-      <section class="bracket-box digest-card digest-fragments-card">
+      <section class="bracket-box digest-card digest-fragments-card" id={fragmentSectionId(doc.id)}>
         <div class="bracket-inner" />
         <div class="stage-label">03</div>
         <h2 class="stage-title">{t('digest.fragments')}</h2>

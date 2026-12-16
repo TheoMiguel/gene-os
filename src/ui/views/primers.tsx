@@ -14,6 +14,7 @@ import { Specificity } from './primers/Specificity';
 import { COLONY_PCR_PAIR, HAIRPIN_EXAMPLE, standardPrimer } from './primers/standardPrimers';
 import { primersGelOf, primersStateOf } from './primers/state';
 import { usePrimerScan } from './primers/useScan';
+import { designSectionId } from './sections';
 import './primers/persist';
 import './primers/primers.css';
 
@@ -201,7 +202,7 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
         />
       </section>
 
-      <section class="bracket-box primers-card">
+      <section class="bracket-box primers-card" id={designSectionId(doc.id)}>
         <div class="bracket-inner" />
         <div class="stage-label">03</div>
         <h2 class="stage-title">{t('primers.designTitle')}</h2>

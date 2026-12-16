@@ -1,6 +1,8 @@
 /*
  * GENE_OS design tokens: every color and font family the UI uses.
  * Values are ported from the V1.2.0 stylesheet (docs/reference/v1.2.0-main.css).
+ * The studio chrome tokens (--stage, --chrome-1, --chrome-2) are the flat, opaque surfaces of the
+ * workspace frame: the canvas behind the document, the top and head bars, and the rail and dock.
  * `<html>` carries `data-luminosity` (dark | dusk | light) and `data-palette` (the accent family).
  * V1.2.0 "dim" is the spec's "dusk". Light mode uses a deeper shade of each accent so accent text
  * keeps WCAG AA contrast; src/ui/styles/tokens.test.ts checks every combination.
@@ -20,6 +22,9 @@
 }
 
 :root[data-luminosity="dark"] {
+  --stage: #0a131a;
+  --chrome-1: #0d1822;
+  --chrome-2: #0b151d;
   --bg: #08121a;
   --bg-topbar: rgba(8, 18, 26, 0.8);
   --bg-panel: rgba(11, 24, 34, 0.3);
@@ -42,6 +47,9 @@
 }
 
 :root[data-luminosity="dusk"] {
+  --stage: #1b242e;
+  --chrome-1: #222d38;
+  --chrome-2: #1e2832;
   --bg: #1e2934;
   --bg-topbar: rgba(30, 41, 52, 0.86);
   --bg-panel: rgba(41, 56, 71, 0.44);
@@ -64,6 +72,9 @@
 }
 
 :root[data-luminosity="light"] {
+  --stage: #e7edf1;
+  --chrome-1: #f4f8fa;
+  --chrome-2: #edf2f5;
   --bg: #edf2f5;
   --bg-topbar: rgba(237, 242, 245, 0.82);
   --bg-panel: rgba(255, 255, 255, 0.38);

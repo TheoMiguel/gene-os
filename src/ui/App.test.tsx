@@ -80,22 +80,19 @@ describe('sequence tabs', () => {
     expect(selectedHeaderTab()).toBeUndefined();
   });
 
-  it('keeps one sub-tab selection per document', async () => {
+  it('keeps one tool per document', async () => {
     await openTwo();
-    fireEvent.click(screen.getByRole('tab', { name: '04 // Primers & PCR' }));
-    expect(screen.getByRole('tab', { name: '04 // Primers & PCR' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    const tool = (name: string) => screen.getByRole('button', { name });
+    fireEvent.click(tool('Primers & PCR'));
+    expect(tool('Primers & PCR').getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.click(headerTabs()[0] as HTMLElement);
     await screen.findByRole('heading', { name: 'alpha', level: 1 });
-    expect(screen.getByRole('tab', { name: '01 // Summary' }).getAttribute('aria-selected')).toBe('true');
+    expect(tool('Summary').getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.click(headerTabs()[1] as HTMLElement);
     await screen.findByRole('heading', { name: 'beta', level: 1 });
-    expect(screen.getByRole('tab', { name: '04 // Primers & PCR' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(tool('Primers & PCR').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('opens a dropped file and reports text that is not a sequence', async () => {

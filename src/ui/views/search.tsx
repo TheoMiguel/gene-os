@@ -1,17 +1,16 @@
-import { type Signal, signal } from '@preact/signals';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { formatLocation } from '../../engine/location';
 import { ENZYME_CATALOG } from '../../engine/restriction';
 import { useAnalysis } from '../../state/analysis';
 import { type SeqDocument, workspace } from '../../state/documents';
 import { useAdvanced } from '../../state/settings';
-import { type ViewState, viewOf } from '../../state/view';
+import { viewOf } from '../../state/view';
 import { t } from '../i18n';
 import { Table, type TableColumn } from '../table';
 import { focusSearchBox } from './search/findShortcut';
+import { searchFormOf } from './search/form';
 import {
   collectRows,
-  DEFAULT_FORM,
   hitSpan,
   planSearch,
   type QueryKind,
@@ -28,25 +27,13 @@ const KINDS: readonly QueryKind[] = ['motif', 'text', 'regex', 'enzyme'];
 const NO_QUERY: SearchParams = { query: '' };
 const DEBOUNCE_MS = 250;
 
-const forms = new WeakMap<ViewState, Signal<SearchForm>>();
-
-/** The search options of a document. They outlive the view, so a tab switch keeps them. */
-function formOf(view: ViewState): Signal<SearchForm> {
-  let form = forms.get(view);
-  if (!form) {
-    form = signal(DEFAULT_FORM);
-    forms.set(view, form);
-  }
-  return form;
-}
-
 const frameText = (frame: number | null) => (frame === null ? '' : frame > 0 ? `+${frame}` : String(frame));
 
 /** The search view: a query, its options, the hits in a table, and next and previous through them. */
 export function Panel({ doc }: { readonly doc: SeqDocument }) {
   const { record } = doc;
   const view = viewOf(doc.id);
-  const formSignal = formOf(view);
+  const formSignal = searchFormOf(view);
   const form = formSignal.value;
   const advanced = useAdvanced();
   const nucleotide = record.alphabet !== 'protein';

@@ -96,6 +96,23 @@ a large FASTA opens as a genome tab, and any other large file gets a message to 
   `FileSystemFileHandle` and reconnect with one click; other browsers ask for the file again and accept it only
   when name and size match. Regions opened from a genome are normal sequence documents.
 
+## Workspace frame
+
+The UI is laid out like an image editor: the document is on a canvas in the middle, the tools are a rail of
+icons on its left, and a dock on its right holds the inspector, the proposals and the layers. The chrome uses
+the flat, opaque `--stage` and `--chrome-*` tokens, so the document is the only thing on screen with contrast
+and the animated background (still available in settings) sits behind the chrome rather than under the data.
+
+- [`ui/studio/suggest.ts`](../src/ui/studio/suggest.ts) is pure: a record, its selection and its restriction
+  scan go in, and a ranked list of proposals comes out, each one naming the tool it opens and the numbers that
+  justify it ("Cut it out with BspQI + HindIII — each cuts once, neither cuts inside: a 242 bp fragment"). An
+  excision pair is two unique cutters, so the digest leaves two fragments and the one holding the selection is
+  unambiguous; on a circular molecule the upstream cut may be across the origin.
+- [`ui/studio/apply.ts`](../src/ui/studio/apply.ts) is the only place that turns a proposal into state: it
+  fills the tool's own inputs (the design region, the chosen enzymes, the search box), switches to the tool
+  and scrolls to the section that answers it. The primer design a proposal runs is the design the Design
+  button runs, because both call [`runDesign`](../src/ui/views/primers/runDesign.ts).
+
 ## Phases
 
 1. Scaffold, engine core, file formats, app shell, Summary tab, Sequence tab (map + viewer + restriction).

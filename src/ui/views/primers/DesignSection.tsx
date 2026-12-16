@@ -6,9 +6,10 @@ import { useAdvanced } from '../../../state/settings';
 import type { SelectionRange, ViewState } from '../../../state/view';
 import { t } from '../../i18n';
 import { Table, type TableColumn } from '../../table';
-import { designForRegion, explainPair } from './design';
+import { explainPair } from './design';
 import { NumberField } from './fields';
-import { type ConstraintInputs, DEFAULT_INPUTS, type DesignState, toConstraints } from './state';
+import { runDesign } from './runDesign';
+import { type ConstraintInputs, DEFAULT_INPUTS, type DesignState } from './state';
 
 export interface DesignSectionProps {
   readonly seq: string;
@@ -60,18 +61,15 @@ export function DesignSection(props: DesignSectionProps) {
 
   const run = () => {
     if (!region) return;
-    const constraints = toConstraints(inputs.value, conditions);
-    design.value = { status: 'running' };
-    props.pair.value = null;
-    setTimeout(() => {
-      try {
-        const pairs = designForRegion(seq, topology, region, constraints);
-        design.value = { status: 'done', pairs, constraints, target: region };
-        props.pair.value = pairs.length > 0 ? 0 : null;
-      } catch (error) {
-        design.value = { status: 'failed', reason: error instanceof Error ? error.message : String(error) };
-      }
-    }, 30);
+    runDesign({
+      seq,
+      topology,
+      region,
+      inputs: inputs.value,
+      conditions,
+      design,
+      pair: props.pair,
+    });
   };
 
   const result = design.value;
