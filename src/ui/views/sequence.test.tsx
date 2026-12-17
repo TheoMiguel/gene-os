@@ -124,10 +124,11 @@ describe('the sequence view layout', () => {
     expect(await screen.findByRole('grid', { name: 'Restriction sites' })).toBeTruthy();
   });
 
-  it('keeps the sequence tiles in their order, with no handle to move them', () => {
+  it('arranges the sequence tiles like every other tool, handle and all', () => {
     const doc = open();
     render(<Workspace doc={doc} />);
-    expect(screen.queryByRole('button', { name: 'Move Restriction sites' })).toBeNull();
+    // The workspace's windows behave the same wherever the user is, this view included.
+    expect(screen.getByRole('button', { name: 'Move Restriction sites' })).toBeTruthy();
     const titles = [...document.querySelectorAll('.tile-title')].map((node) => node.textContent);
     expect(titles).toEqual(['Sequence', 'Restriction sites']);
     expect(studioStateOf(doc.id).sequenceTiles.value.order).toEqual(['sequence', 'sites']);

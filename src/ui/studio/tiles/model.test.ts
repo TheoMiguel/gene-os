@@ -1,4 +1,5 @@
 import {
+  clearRowHeight,
   emptyLayout,
   heightOf,
   isCollapsed,
@@ -42,16 +43,16 @@ describe('tile arrangement', () => {
     expect(shareOf(squeezed, 'a') + shareOf(squeezed, 'b')).toBeCloseTo(2, 9);
   });
 
-  it('shortens a row but never pads it out past its contents', () => {
-    const shorter = setRowHeight(base, 'a', 200, 400);
+  it('keeps the height a row was dragged to, in both directions', () => {
+    const shorter = setRowHeight(base, 'a', 200, 900);
     expect(heightOf(shorter, 'a')).toBe(200);
-    // Dragged back down to the height of its contents, the row follows them again.
-    expect(heightOf(setRowHeight(shorter, 'a', 400, 400), 'a')).toBeNull();
-    expect(heightOf(setRowHeight(shorter, 'a', 900, 400), 'a')).toBeNull();
-    // The floor is MIN_TILE_PX, unless the row's own contents are shorter than that.
-    expect(heightOf(setRowHeight(base, 'a', 10, 400), 'a')).toBe(MIN_TILE_PX);
-    // Contents shorter than that floor: the row simply keeps its contents and stores no height.
-    expect(heightOf(setRowHeight(base, 'a', 10, 60), 'a')).toBeNull();
+    // Pulled open again it stays where it was put, rather than springing back to its contents.
+    expect(heightOf(setRowHeight(shorter, 'a', 420, 900), 'a')).toBe(420);
+    // The ceiling is what the screen can show, the floor MIN_TILE_PX.
+    expect(heightOf(setRowHeight(base, 'a', 4000, 900), 'a')).toBe(900);
+    expect(heightOf(setRowHeight(base, 'a', 10, 900), 'a')).toBe(MIN_TILE_PX);
+    // Handed back, the row follows its contents again.
+    expect(heightOf(clearRowHeight(shorter, 'a'), 'a')).toBeNull();
   });
 
   it('drops tiles a view no longer renders and appends new ones', () => {

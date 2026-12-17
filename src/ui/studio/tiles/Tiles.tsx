@@ -1,15 +1,17 @@
 import type { Signal } from '@preact/signals';
 import type { ComponentChildren, VNode } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { sfx } from '../../actions';
 import { t } from '../../i18n';
 import {
+  clearRowHeight,
   dropAtEdge,
   heightOf,
   isCollapsed,
   move,
   reconcile,
   resize,
+  setDirection,
   setRowHeight,
   shareOf,
   type TileLayout,
@@ -30,8 +32,6 @@ export interface TilesProps {
   readonly tiles: readonly TileSpec[];
   /** Accessible name of the stack. */
   readonly label: string;
-  /** No reordering: the tiles stay where they are, and only fold and resize remain. */
-  readonly fixedOrder?: boolean;
 }
 
 /**
@@ -59,12 +59,18 @@ const SWAP_SLACK_PX = 8;
  */
 function tileStyle(layout: TileLayout, id: string, folded: boolean, columns: boolean) {
   if (folded) return { flex: '0 0 auto' };
-  if (columns) return { flexGrow: shareOf(layout, id), flexShrink: 1, flexBasis: '0%' };
   const height = heightOf(layout, id);
+  if (columns) {
+    const width = { flexGrow: shareOf(layout, id), flexShrink: 1, flexBasis: '0%' };
+    return height === null ? width : { ...width, height: `${Math.round(height)}px` };
+  }
   return height === null ? { flex: '0 0 auto' } : { flex: '0 0 auto', height: `${Math.round(height)}px` };
 }
 
-export function Tiles({ layout, tiles, label, fixedOrder }: TilesProps) {
+/** The tallest a window may be dragged: what it holds, but never more of the screen than this. */
+const screenCap = () => Math.round(window.innerHeight * 0.84);
+
+export function Tiles({ layout, tiles, label }: TilesProps) {
   const current = reconcile(
     layout.value,
     tiles.map((tile) => tile.id),
@@ -74,10 +80,38 @@ export function Tiles({ layout, tiles, label, fixedOrder }: TilesProps) {
   const columns = current.direction === 'columns';
   const stack = useRef<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
+  const seen = useRef(new Map<string, { x: number; y: number }>());
 
   const set = (next: TileLayout) => {
     layout.value = next;
   };
+
+  /**
+   * Windows slide to where they have moved rather than jumping: every render notes where each one was, and
+   * one that has moved since is animated from there back to none. The window under the pointer is left
+   * alone, because it is already following the pointer.
+   */
+  useLayoutEffect(() => {
+    const container = stack.current;
+    if (!container) return;
+    const now = new Map<string, { x: number; y: number }>();
+    for (const node of container.querySelectorAll<HTMLElement>('.tile')) {
+      const id = node.dataset.tile;
+      if (!id) continue;
+      const box = node.getBoundingClientRect();
+      now.set(id, { x: box.x, y: box.y });
+      const before = seen.current.get(id);
+      if (!before || id === dragging) continue;
+      const dx = before.x - box.x;
+      const dy = before.y - box.y;
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2) continue;
+      node.animate?.([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+        duration: 170,
+        easing: 'cubic-bezier(0.2, 0, 0, 1)',
+      });
+    }
+    seen.current = now;
+  });
 
   /**
    * Drags a title bar. The tile swaps with a neighbour once the pointer is clearly past that neighbour's
@@ -188,15 +222,16 @@ export function Tiles({ layout, tiles, label, fixedOrder }: TilesProps) {
     }
 
     const node = container.querySelector<HTMLElement>(`.tile[data-tile="${before}"]`);
-    const head = node?.querySelector<HTMLElement>('.tile-head');
-    const body = node?.querySelector<HTMLElement>('.tile-body');
-    const chrome = (head?.getBoundingClientRect().height ?? 0) + 2;
-    const natural = chrome + (body?.scrollHeight ?? 0);
-    const startHeight = node?.getBoundingClientRect().height ?? natural;
+    // The ceiling is the screen, not the contents: a pane that fills its window reports only what it was
+    // given, and measuring that would stop the window being pulled open again after it had been shortened.
+    const ceiling = screenCap();
+    const startHeight = node?.getBoundingClientRect().height ?? ceiling;
+    container.classList.add('live');
     const onMove = (next: PointerEvent) => {
-      set(setRowHeight(begin, before, startHeight + (next.clientY - from), natural));
+      set(setRowHeight(begin, before, startHeight + (next.clientY - from), ceiling));
     };
     const stop = () => {
+      container.classList.remove('live');
       bar.releasePointerCapture(event.pointerId);
       bar.removeEventListener('pointermove', onMove);
       bar.removeEventListener('pointerup', stop);
@@ -229,8 +264,10 @@ export function Tiles({ layout, tiles, label, fixedOrder }: TilesProps) {
         <div
           key={`divider-${id}`}
           class="tile-divider"
+          title={t('tiles.resetHeight')}
           aria-hidden="true"
           onPointerDown={(event) => startResize(event as PointerEvent, previous, id)}
+          onDblClick={() => set(clearRowHeight(layout.peek(), previous))}
         />,
       );
     }
@@ -244,21 +281,39 @@ export function Tiles({ layout, tiles, label, fixedOrder }: TilesProps) {
         style={tileStyle(current, id, folded, columns)}
         aria-label={tile.title}
       >
-        <header class="tile-head">
-          {!fixedOrder && (
-            <button
-              type="button"
-              class="tile-grip"
-              aria-label={t('tiles.move', { title: tile.title })}
-              title={t('tiles.moveHint')}
-              onPointerDown={(event) => startMove(event as PointerEvent, id)}
-              onKeyDown={(event) => onHandleKey(event as KeyboardEvent, id, index)}
-            >
-              <span aria-hidden="true">⠿</span>
-            </button>
-          )}
+        <header
+          class="tile-head draggable"
+          onPointerDown={(event) => {
+            // Buttons in the bar keep their own clicks: only the bar itself starts a move.
+            if ((event.target as HTMLElement).closest('button, input, select, a, .tile-actions')) return;
+            startMove(event as PointerEvent, id);
+          }}
+        >
+          <button
+            type="button"
+            class="tile-grip"
+            aria-label={t('tiles.move', { title: tile.title })}
+            title={t('tiles.moveHint')}
+            onPointerDown={(event) => startMove(event as PointerEvent, id)}
+            onKeyDown={(event) => onHandleKey(event as KeyboardEvent, id, index)}
+          >
+            <span aria-hidden="true">⠿</span>
+          </button>
           <h2 class="tile-title">{tile.title}</h2>
           {tile.actions && <div class="tile-actions">{tile.actions}</div>}
+          <button
+            type="button"
+            class="tile-turn"
+            aria-label={t(columns ? 'tiles.stackRows' : 'tiles.sideBySide')}
+            title={t(columns ? 'tiles.stackRows' : 'tiles.sideBySide')}
+            aria-pressed={columns}
+            onClick={() => {
+              sfx('click');
+              set(setDirection(layout.peek(), columns ? 'rows' : 'columns'));
+            }}
+          >
+            <span aria-hidden="true">{columns ? '▤' : '▥'}</span>
+          </button>
           <button
             type="button"
             class="tile-fold"

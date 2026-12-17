@@ -49,7 +49,7 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
   return (
     <div class="seq-view" ref={root.ref}>
-      <Tiles layout={layout} tiles={tiles} label={t('sv.tilesLabel')} fixedOrder />
+      <Tiles layout={layout} tiles={tiles} label={t('sv.tilesLabel')} />
     </div>
   );
 }
