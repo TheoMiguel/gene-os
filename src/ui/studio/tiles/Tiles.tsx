@@ -1,19 +1,19 @@
 import type { Signal } from '@preact/signals';
-import type { ComponentChildren, VNode } from 'preact';
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { sfx } from '../../actions';
 import { t } from '../../i18n';
 import {
   clearRowHeight,
-  dropAtEdge,
+  dragRowDivider,
   heightOf,
   isCollapsed,
-  move,
+  moveTile,
+  placeOf,
   reconcile,
-  resize,
-  setDirection,
-  setRowHeight,
+  resizeColumns,
   shareOf,
+  type TileDrop,
   type TileLayout,
   toggleCollapse,
 } from './model';
@@ -34,52 +34,50 @@ export interface TilesProps {
   readonly label: string;
 }
 
-/**
- * A stack of tiles the user arranges: drag a title bar to reorder, drag the line between two tiles to give one
- * more room, and fold a tile to its title bar. The stack runs down the page or across it, so two tiles can sit
- * side by side. It replaces a selector that showed one pane at a time, so everything stays on screen and the
- * user decides what is big.
- */
-/** How wide the band at each end of the stack is, where a dragged tile can turn the stack over. */
-const TURN_BAND_PX = 96;
+/** How near a row's top or bottom edge the pointer must come to make a row of its own there. */
+const NEW_ROW_BAND_PX = 26;
 
 /**
- * How far the pointer must travel across the stack before that band counts. Without it a grip, which sits at
- * the start of a title bar and so begins inside the band, turned the stack over the moment it was picked up.
+ * That band, for a row of this height. A short row would otherwise be nothing but its two edges, leaving the
+ * user no way to drop a window beside the one already on it; a third of the row is always left in the middle.
  */
-const TURN_TRAVEL_PX = 140;
+const bandOf = (height: number) => Math.min(NEW_ROW_BAND_PX, height / 3);
 
-/** How far the pointer must pass a neighbour's middle before the tiles swap, so a swap never flutters. */
-const SWAP_SLACK_PX = 8;
+/** How far the pointer must pass a neighbour's middle before two windows swap, so a swap never flutters. */
+const SWAP_SLACK_PX = 10;
 
-/**
- * How one tile takes its room. Side by side, the tiles share the stack's width by their shares, so no space
- * is left over. Stacked, a tile is as tall as what is in it until a drag gives it a height, so a stack holds
- * no blank space of its own.
- */
-function tileStyle(layout: TileLayout, id: string, folded: boolean, columns: boolean) {
-  if (folded) return { flex: '0 0 auto' };
-  const height = heightOf(layout, id);
-  if (columns) {
-    const width = { flexGrow: shareOf(layout, id), flexShrink: 1, flexBasis: '0%' };
-    return height === null ? width : { ...width, height: `${Math.round(height)}px` };
-  }
-  return height === null ? { flex: '0 0 auto' } : { flex: '0 0 auto', height: `${Math.round(height)}px` };
-}
-
-/** The tallest a window may be dragged: what it holds, but never more of the screen than this. */
+/** The tallest a row may be dragged: what the screen can show, whatever its contents measure. */
 const screenCap = () => Math.round(window.innerHeight * 0.84);
 
+/**
+ * How a window takes its room: its share of its row's width, and the height a drag has given its row. That
+ * height is a ceiling rather than a fixed size, so a window with little in it stops at its contents even on a
+ * row the user has dragged tall, and a window beside it with a long table takes the room instead. Until a row
+ * is dragged its ceiling is the one in the stylesheet.
+ */
+function tileStyle(layout: TileLayout, id: string, folded: boolean) {
+  const height = heightOf(layout, id);
+  const width = { flexGrow: shareOf(layout, id), flexShrink: 1, flexBasis: '0%' };
+  if (folded || height === null) return width;
+  return { ...width, maxHeight: `${Math.round(height)}px` };
+}
+
+/**
+ * The windows of a tool, in rows the user arranges: drag a title bar to move a window beside another or onto
+ * a row of its own, where it spans the width; drag the line between two rows for height, or between two
+ * windows of a row for width; fold one to its title bar. Everything the tool shows stays on screen, and the
+ * user decides what is big.
+ */
 export function Tiles({ layout, tiles, label }: TilesProps) {
   const current = reconcile(
     layout.value,
     tiles.map((tile) => tile.id),
   );
   const byId = new Map(tiles.map((tile) => [tile.id, tile]));
-  const order = current.order.filter((id) => byId.has(id));
-  const columns = current.direction === 'columns';
   const stack = useRef<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
+  const [resizing, setResizing] = useState(false);
+  const live = useRef<'move' | 'resize' | null>(null);
   const seen = useRef(new Map<string, { x: number; y: number }>());
 
   const set = (next: TileLayout) => {
@@ -89,11 +87,13 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
   /**
    * Windows slide to where they have moved rather than jumping: every render notes where each one was, and
    * one that has moved since is animated from there back to none. The window under the pointer is left
-   * alone, because it is already following the pointer.
+   * alone, and a resize is left alone altogether, since everything under the line moves with every frame of
+   * it and animating that would set the whole page sliding while the user is still holding on.
    */
   useLayoutEffect(() => {
     const container = stack.current;
     if (!container) return;
+    const quiet = live.current === 'resize';
     const now = new Map<string, { x: number; y: number }>();
     for (const node of container.querySelectorAll<HTMLElement>('.tile')) {
       const id = node.dataset.tile;
@@ -101,7 +101,7 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
       const box = node.getBoundingClientRect();
       now.set(id, { x: box.x, y: box.y });
       const before = seen.current.get(id);
-      if (!before || id === dragging) continue;
+      if (!before || quiet || id === dragging) continue;
       const dx = before.x - box.x;
       const dy = before.y - box.y;
       if (Math.abs(dx) < 2 && Math.abs(dy) < 2) continue;
@@ -113,228 +113,272 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
     seen.current = now;
   });
 
+  /** Where the pointer is pointing: a place in a row, or a new row above or below one. */
+  const dropAt = (clientX: number, clientY: number, id: string): TileDrop | null => {
+    const container = stack.current;
+    if (!container) return null;
+    const rows = [...container.querySelectorAll<HTMLElement>('.tile-row')];
+    if (rows.length === 0) return null;
+
+    let index = rows.findIndex((row) => {
+      const box = row.getBoundingClientRect();
+      return clientY >= box.top && clientY <= box.bottom;
+    });
+    if (index < 0) {
+      const first = (rows[0] as HTMLElement).getBoundingClientRect();
+      index = clientY < first.top ? 0 : rows.length - 1;
+    }
+    const row = rows[index] as HTMLElement;
+    const box = row.getBoundingClientRect();
+    const alone = row.querySelectorAll('.tile').length === 1;
+    const band = bandOf(box.height);
+    const here = alone && row.querySelector(`[data-tile="${id}"]`);
+
+    // Near the top or bottom edge of a row the window becomes a row of its own, which is how a window is
+    // given the whole width. A window that is already alone on its row is left where it is.
+    if (clientY < box.top + band && !here) return { row: index, index: 0, newRow: true };
+    if (clientY > box.bottom - band && !here) return { row: index + 1, index: 0, newRow: true };
+
+    const others = [...row.querySelectorAll<HTMLElement>('.tile')].filter((node) => node.dataset.tile !== id);
+    let place = others.length;
+    for (let i = 0; i < others.length; i++) {
+      const other = (others[i] as HTMLElement).getBoundingClientRect();
+      if (clientX < other.left + other.width / 2 - SWAP_SLACK_PX) {
+        place = i;
+        break;
+      }
+    }
+    return { row: index, index: place };
+  };
+
   /**
-   * Drags a title bar. The tile swaps with a neighbour once the pointer is clearly past that neighbour's
-   * middle — the dragged tile's own box is left out of the comparison, so the swap it just made cannot
-   * immediately undo itself. Carrying a tile a long way across the stack and into the band at either side
-   * stands the tiles as columns, and carrying one up or down into the band at the top or the bottom stacks
-   * them as rows again; it happens at most once per drag, so a drag across the page cannot turn the stack
-   * over and over, and the travel it asks for keeps a grip, which already sits near the left edge, from
-   * turning the stack the moment it is picked up.
+   * Drags a title bar. The window follows the pointer into the row it is over, or onto a row of its own when
+   * the pointer is at the edge between two rows. The window being dragged is left out of the comparison, so
+   * a move it has just made cannot immediately undo itself.
    */
   const startMove = (event: PointerEvent, id: string) => {
     if (event.button !== 0) return;
     const container = stack.current;
     if (!container) return;
     event.preventDefault();
-    const handle = event.currentTarget as HTMLElement;
-    handle.setPointerCapture(event.pointerId);
     setDragging(id);
-    const startX = event.clientX;
-    const startY = event.clientY;
-    let turned = false;
+    live.current = 'move';
     const onMove = (next: PointerEvent) => {
-      const live = layout.peek();
-      const across = live.direction === 'columns';
-      const box = container.getBoundingClientRect();
-      if (!turned) {
-        const nearStart = next.clientX < box.left + TURN_BAND_PX;
-        const nearEnd = next.clientX > box.right - TURN_BAND_PX;
-        const nearTop = next.clientY < box.top + TURN_BAND_PX;
-        const nearBottom = next.clientY > box.bottom - TURN_BAND_PX;
-        if (!across && (nearStart || nearEnd) && Math.abs(next.clientX - startX) > TURN_TRAVEL_PX) {
-          turned = true;
-          set(dropAtEdge(live, id, 'columns', nearStart ? 'start' : 'end'));
-          return;
-        }
-        if (across && (nearTop || nearBottom) && Math.abs(next.clientY - startY) > TURN_TRAVEL_PX) {
-          turned = true;
-          set(dropAtEdge(live, id, 'rows', nearTop ? 'start' : 'end'));
-          return;
-        }
+      const begin = layout.peek();
+      const to = dropAt(next.clientX, next.clientY, id);
+      if (!to) return;
+      const from = placeOf(begin, id);
+      const alone = from && (begin.rows[from.row] as readonly string[]).length === 1;
+      if (
+        from &&
+        !to.newRow &&
+        from.row === to.row &&
+        (to.index === from.index || to.index === from.index + 1)
+      ) {
+        return;
       }
-      const others = [...container.querySelectorAll<HTMLElement>('.tile')]
-        .map((node) => ({ id: node.dataset.tile ?? '', box: node.getBoundingClientRect() }))
-        .filter((tile) => tile.id !== '' && tile.id !== id);
-      const at = across ? next.clientX : next.clientY;
-      const from = live.order.indexOf(id);
-      for (const other of others) {
-        const middle = across ? other.box.left + other.box.width / 2 : other.box.top + other.box.height / 2;
-        const index = live.order.indexOf(other.id);
-        if (index < 0) continue;
-        if (index > from && at > middle + SWAP_SLACK_PX) {
-          set(move(live, id, index));
-          return;
-        }
-        if (index < from && at < middle - SWAP_SLACK_PX) {
-          set(move(live, id, index));
-          return;
-        }
-      }
+      if (to.newRow && alone && from && (to.row === from.row || to.row === from.row + 1)) return;
+      set(moveTile(begin, id, to));
     };
     const stop = () => {
       setDragging(null);
-      handle.releasePointerCapture(event.pointerId);
-      handle.removeEventListener('pointermove', onMove);
-      handle.removeEventListener('pointerup', stop);
-      handle.removeEventListener('pointercancel', stop);
+      live.current = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
     };
-    handle.addEventListener('pointermove', onMove);
-    handle.addEventListener('pointerup', stop);
-    handle.addEventListener('pointercancel', stop);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
   };
 
-  /**
-   * Drags the line between two tiles. Side by side, the pixels become shares of the stack's width, so the
-   * columns always fill it. Stacked, the line gives the row above it a height: a row starts as tall as what
-   * is in it and can be pulled shorter, which makes it scroll, but never taller, which would only add blank
-   * space. Pulled back down to its contents it follows them again.
-   */
-  const startResize = (event: PointerEvent, before: string, after: string) => {
+  /** Drags the line between two windows of a row: the pixels become shares of the row's width. */
+  const startColumnResize = (event: PointerEvent, before: string, after: string) => {
     if (event.button !== 0) return;
     const container = stack.current;
     if (!container) return;
     event.preventDefault();
     const bar = event.currentTarget as HTMLElement;
-    const from = columns ? event.clientX : event.clientY;
+    const from = event.clientX;
     const begin = layout.peek();
-    bar.setPointerCapture(event.pointerId);
-
-    if (columns) {
-      const box = container.getBoundingClientRect();
-      const free = box.width || 1;
-      const shares = order
-        .filter((id) => !isCollapsed(begin, id))
-        .reduce((sum, id) => sum + shareOf(begin, id), 0);
-      const onMove = (next: PointerEvent) => {
-        set(resize(begin, before, after, ((next.clientX - from) / free) * shares));
-      };
-      const stop = () => {
-        bar.releasePointerCapture(event.pointerId);
-        bar.removeEventListener('pointermove', onMove);
-        bar.removeEventListener('pointerup', stop);
-        bar.removeEventListener('pointercancel', stop);
-      };
-      bar.addEventListener('pointermove', onMove);
-      bar.addEventListener('pointerup', stop);
-      bar.addEventListener('pointercancel', stop);
-      return;
-    }
-
-    const node = container.querySelector<HTMLElement>(`.tile[data-tile="${before}"]`);
-    // The ceiling is the screen, not the contents: a pane that fills its window reports only what it was
-    // given, and measuring that would stop the window being pulled open again after it had been shortened.
-    const ceiling = screenCap();
-    const startHeight = node?.getBoundingClientRect().height ?? ceiling;
-    container.classList.add('live');
+    const row = bar.closest('.tile-row');
+    const free = row?.getBoundingClientRect().width || 1;
+    const shares = [before, after].reduce((sum, id) => sum + shareOf(begin, id), 0);
+    live.current = 'resize';
+    setResizing(true);
     const onMove = (next: PointerEvent) => {
-      set(setRowHeight(begin, before, startHeight + (next.clientY - from), ceiling));
+      set(resizeColumns(begin, before, after, ((next.clientX - from) / free) * shares));
     };
     const stop = () => {
-      container.classList.remove('live');
-      bar.releasePointerCapture(event.pointerId);
-      bar.removeEventListener('pointermove', onMove);
-      bar.removeEventListener('pointerup', stop);
-      bar.removeEventListener('pointercancel', stop);
+      live.current = null;
+      setResizing(false);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
     };
-    bar.addEventListener('pointermove', onMove);
-    bar.addEventListener('pointerup', stop);
-    bar.addEventListener('pointercancel', stop);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
   };
 
-  const onHandleKey = (event: KeyboardEvent, id: string, index: number) => {
-    const back = columns ? 'ArrowLeft' : 'ArrowUp';
-    const forward = columns ? 'ArrowRight' : 'ArrowDown';
-    const step = event.key === back ? -1 : event.key === forward ? 1 : 0;
-    if (step === 0) return;
+  /**
+   * Drags the line between two rows. The pair keeps the room it had between them while the lower row has
+   * height to give, so nothing below moves; the ceiling is the screen rather than the contents, since a pane
+   * that fills its window reports only the room it was given.
+   */
+  const startRowResize = (event: PointerEvent, above: readonly string[], below: readonly string[]) => {
+    if (event.button !== 0) return;
+    const container = stack.current;
+    if (!container) return;
     event.preventDefault();
-    set(move(layout.peek(), id, index + step));
+    const from = event.clientY;
+    const begin = layout.peek();
+    const rowHeight = (ids: readonly string[]) =>
+      Math.max(
+        ...ids.map(
+          (id) =>
+            container.querySelector<HTMLElement>(`.tile[data-tile="${id}"]`)?.getBoundingClientRect()
+              .height ?? 0,
+        ),
+      );
+    const startAbove = rowHeight(above);
+    const startBelow = rowHeight(below);
+    live.current = 'resize';
+    setResizing(true);
+    const onMove = (next: PointerEvent) => {
+      set(dragRowDivider(begin, above, below, startAbove, startBelow, next.clientY - from, screenCap()));
+    };
+    const stop = () => {
+      live.current = null;
+      setResizing(false);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
   };
 
-  // One flat list of keyed nodes. A fragment around each tile would hide the keys from the diff, and a folded
-  // tile then kept its neighbour's DOM and could not be opened again.
-  const nodes: VNode[] = [];
-  order.forEach((id, index) => {
-    const tile = byId.get(id);
-    if (!tile) return;
-    const folded = isCollapsed(current, id);
-    const previous = order[index - 1];
-    if (index > 0 && previous && !folded && !isCollapsed(current, previous)) {
-      nodes.push(
-        <div
-          key={`divider-${id}`}
-          class="tile-divider"
-          title={t('tiles.resetHeight')}
-          aria-hidden="true"
-          onPointerDown={(event) => startResize(event as PointerEvent, previous, id)}
-          onDblClick={() => set(clearRowHeight(layout.peek(), previous))}
-        />,
-      );
+  /** Arrow keys move a window within its row; up and down move it to the row above or below. */
+  const onHandleKey = (event: KeyboardEvent, id: string) => {
+    const begin = layout.peek();
+    const at = placeOf(begin, id);
+    if (!at) return;
+    const row = begin.rows[at.row] as readonly string[];
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      const step = event.key === 'ArrowLeft' ? -1 : 1;
+      const index = at.index + step;
+      if (index < 0 || index > row.length - 1) return;
+      event.preventDefault();
+      set(moveTile(begin, id, { row: at.row, index: index + (step > 0 ? 1 : 0) }));
+      return;
     }
-    nodes.push(
-      <section
-        key={id}
-        data-tile={id}
-        class={`tile${folded ? ' folded' : ''}${heightOf(current, id) === null ? '' : ' sized'}${
-          dragging === id ? ' dragging' : ''
-        }`}
-        style={tileStyle(current, id, folded, columns)}
-        aria-label={tile.title}
-      >
-        <header
-          class="tile-head draggable"
-          onPointerDown={(event) => {
-            // Buttons in the bar keep their own clicks: only the bar itself starts a move.
-            if ((event.target as HTMLElement).closest('button, input, select, a, .tile-actions')) return;
-            startMove(event as PointerEvent, id);
-          }}
-        >
-          <button
-            type="button"
-            class="tile-grip"
-            aria-label={t('tiles.move', { title: tile.title })}
-            title={t('tiles.moveHint')}
-            onPointerDown={(event) => startMove(event as PointerEvent, id)}
-            onKeyDown={(event) => onHandleKey(event as KeyboardEvent, id, index)}
-          >
-            <span aria-hidden="true">⠿</span>
-          </button>
-          <h2 class="tile-title">{tile.title}</h2>
-          {tile.actions && <div class="tile-actions">{tile.actions}</div>}
-          <button
-            type="button"
-            class="tile-turn"
-            aria-label={t(columns ? 'tiles.stackRows' : 'tiles.sideBySide')}
-            title={t(columns ? 'tiles.stackRows' : 'tiles.sideBySide')}
-            aria-pressed={columns}
-            onClick={() => {
-              sfx('click');
-              set(setDirection(layout.peek(), columns ? 'rows' : 'columns'));
-            }}
-          >
-            <span aria-hidden="true">{columns ? '▤' : '▥'}</span>
-          </button>
-          <button
-            type="button"
-            class="tile-fold"
-            aria-expanded={!folded}
-            aria-label={t(folded ? 'tiles.expand' : 'tiles.collapse', { title: tile.title })}
-            onClick={() => {
-              sfx('click');
-              set(toggleCollapse(layout.peek(), id));
-            }}
-          >
-            <span aria-hidden="true">{folded ? '▸' : '▾'}</span>
-          </button>
-        </header>
-        {!folded && <div class="tile-body">{tile.children}</div>}
-      </section>,
-    );
-  });
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    const step = event.key === 'ArrowUp' ? -1 : 1;
+    const alone = row.length === 1;
+    const target = at.row + step;
+    if (alone && (target < 0 || target >= begin.rows.length)) return;
+    if (!alone) {
+      // A window beside others steps out onto a row of its own, above or below the one it was on.
+      set(moveTile(begin, id, { row: step < 0 ? at.row : at.row + 1, index: 0, newRow: true }));
+      return;
+    }
+    const into = begin.rows[target] as readonly string[] | undefined;
+    if (!into) return;
+    set(moveTile(begin, id, { row: target, index: step < 0 ? into.length : 0 }));
+  };
 
   return (
-    <section class={columns ? 'tile-stack columns' : 'tile-stack'} ref={stack} aria-label={label}>
-      {nodes}
+    <section
+      class={`tile-stack${resizing ? ' live' : ''}`}
+      ref={stack}
+      aria-label={label}
+      data-rows={current.rows.length}
+    >
+      {current.rows.map((row, rowIndex) => {
+        const previous = current.rows[rowIndex - 1];
+        const divider =
+          rowIndex > 0 && previous ? (
+            <div
+              key={`row-divider-${rowIndex}`}
+              class="tile-row-divider"
+              title={t('tiles.resize')}
+              aria-hidden="true"
+              onPointerDown={(event) => startRowResize(event as PointerEvent, previous, row)}
+              onDblClick={() => set(clearRowHeight(layout.peek(), [...previous, ...row]))}
+            />
+          ) : null;
+        return [
+          divider,
+          <div key={`row-${rowIndex}`} class="tile-row">
+            {row.map((id, index) => {
+              const tile = byId.get(id);
+              if (!tile) return null;
+              const folded = isCollapsed(current, id);
+              const before = row[index - 1];
+              return [
+                index > 0 && before ? (
+                  <div
+                    key={`col-divider-${id}`}
+                    class="tile-col-divider"
+                    title={t('tiles.resizeWidth')}
+                    aria-hidden="true"
+                    onPointerDown={(event) => startColumnResize(event as PointerEvent, before, id)}
+                  />
+                ) : null,
+                <section
+                  key={id}
+                  data-tile={id}
+                  class={`tile${folded ? ' folded' : ''}${heightOf(current, id) === null ? '' : ' sized'}${
+                    dragging === id ? ' dragging' : ''
+                  }`}
+                  style={tileStyle(current, id, folded)}
+                  aria-label={tile.title}
+                >
+                  <header
+                    class="tile-head draggable"
+                    onPointerDown={(event) => {
+                      // Buttons in the bar keep their own clicks: only the bar itself starts a move.
+                      if ((event.target as HTMLElement).closest('button, input, select, a, .tile-actions')) {
+                        return;
+                      }
+                      startMove(event as PointerEvent, id);
+                    }}
+                  >
+                    <button
+                      type="button"
+                      class="tile-grip"
+                      aria-label={t('tiles.move', { title: tile.title })}
+                      title={t('tiles.moveHint')}
+                      onPointerDown={(event) => startMove(event as PointerEvent, id)}
+                      onKeyDown={(event) => onHandleKey(event as KeyboardEvent, id)}
+                    >
+                      <span aria-hidden="true">⠿</span>
+                    </button>
+                    <h2 class="tile-title">{tile.title}</h2>
+                    {tile.actions && <div class="tile-actions">{tile.actions}</div>}
+                    <button
+                      type="button"
+                      class="tile-fold"
+                      aria-expanded={!folded}
+                      aria-label={t(folded ? 'tiles.expand' : 'tiles.collapse', { title: tile.title })}
+                      onClick={() => {
+                        sfx('click');
+                        set(toggleCollapse(layout.peek(), id));
+                      }}
+                    >
+                      <span aria-hidden="true">{folded ? '▸' : '▾'}</span>
+                    </button>
+                  </header>
+                  {!folded && <div class="tile-body">{tile.children}</div>}
+                </section>,
+              ];
+            })}
+          </div>,
+        ];
+      })}
     </section>
   );
 }

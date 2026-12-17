@@ -1,66 +1,94 @@
 import {
   clearRowHeight,
+  dragRowDivider,
   emptyLayout,
   heightOf,
+  idsOf,
   isCollapsed,
   MIN_SHARE,
   MIN_TILE_PX,
-  move,
+  moveTile,
+  placeOf,
   reconcile,
-  resize,
-  setRowHeight,
+  resizeColumns,
   shareOf,
   toggleCollapse,
 } from './model';
 
 const base = emptyLayout(['a', 'b', 'c']);
+const side = emptyLayout(['a', 'b', 'c'], 'columns');
 
-describe('tile arrangement', () => {
-  it('moves a tile and clamps the target to the stack', () => {
-    expect(move(base, 'c', 0).order).toEqual(['c', 'a', 'b']);
-    expect(move(base, 'a', 9).order).toEqual(['b', 'c', 'a']);
-    expect(move(base, 'a', 0)).toBe(base);
-    expect(move(base, 'z', 0)).toBe(base);
+describe('window arrangement', () => {
+  it('opens one window per row, or all of them on one row', () => {
+    expect(base.rows).toEqual([['a'], ['b'], ['c']]);
+    expect(side.rows).toEqual([['a', 'b', 'c']]);
+    expect(idsOf(side)).toEqual(['a', 'b', 'c']);
+    expect(placeOf(side, 'b')).toEqual({ row: 0, index: 1 });
+    expect(placeOf(base, 'nothing')).toBeNull();
   });
 
-  it('folds a tile away, and lets the whole stack be folded to its title bars', () => {
+  it('moves a window beside another, and out onto a row of its own', () => {
+    const beside = moveTile(base, 'c', { row: 0, index: 1 });
+    expect(beside.rows).toEqual([['a', 'c'], ['b']]);
+    // Out again: a row made at that place, where the window spans the width.
+    const out = moveTile(beside, 'c', { row: 2, index: 0, newRow: true });
+    expect(out.rows).toEqual([['a'], ['b'], ['c']]);
+    // The row a window leaves disappears with it rather than staying behind as a gap.
+    expect(moveTile(base, 'a', { row: 2, index: 0 }).rows).toEqual([['b'], ['a', 'c']]);
+    expect(moveTile(base, 'nothing', { row: 0, index: 0 })).toBe(base);
+  });
+
+  it('shares a row evenly when a window joins it', () => {
+    const sized = resizeColumns(side, 'a', 'b', 0.4);
+    expect(shareOf(sized, 'a')).toBeCloseTo(1.4, 9);
+    const moved = moveTile(sized, 'a', { row: 1, index: 0, newRow: true });
+    expect(shareOf(moved, 'a')).toBe(1);
+  });
+
+  it('folds a window away, and lets every window be folded at once', () => {
     const one = toggleCollapse(base, 'a');
     expect(isCollapsed(one, 'a')).toBe(true);
-    const two = toggleCollapse(one, 'b');
-    expect(isCollapsed(two, 'b')).toBe(true);
-    const all = toggleCollapse(two, 'c');
+    const all = toggleCollapse(toggleCollapse(one, 'b'), 'c');
     expect(all.collapsed).toEqual(['a', 'b', 'c']);
     expect(isCollapsed(toggleCollapse(all, 'a'), 'a')).toBe(false);
   });
 
-  it('hands height from one tile to its neighbour and keeps both visible', () => {
-    const bigger = resize(base, 'a', 'b', 0.5);
+  it('divides a row between two windows and keeps both visible', () => {
+    const bigger = resizeColumns(side, 'a', 'b', 0.5);
     expect(shareOf(bigger, 'a')).toBeCloseTo(1.5, 9);
     expect(shareOf(bigger, 'b')).toBeCloseTo(0.5, 9);
     expect(shareOf(bigger, 'c')).toBe(1);
-    const squeezed = resize(base, 'a', 'b', -10);
+    const squeezed = resizeColumns(side, 'a', 'b', -10);
     expect(shareOf(squeezed, 'a')).toBeCloseTo(2 * MIN_SHARE, 9);
     expect(shareOf(squeezed, 'a') + shareOf(squeezed, 'b')).toBeCloseTo(2, 9);
   });
 
-  it('keeps the height a row was dragged to, in both directions', () => {
-    const shorter = setRowHeight(base, 'a', 200, 900);
-    expect(heightOf(shorter, 'a')).toBe(200);
-    // Pulled open again it stays where it was put, rather than springing back to its contents.
-    expect(heightOf(setRowHeight(shorter, 'a', 420, 900), 'a')).toBe(420);
-    // The ceiling is what the screen can show, the floor MIN_TILE_PX.
-    expect(heightOf(setRowHeight(base, 'a', 4000, 900), 'a')).toBe(900);
-    expect(heightOf(setRowHeight(base, 'a', 10, 900), 'a')).toBe(MIN_TILE_PX);
+  it('moves the line between two rows, and leaves the rest of the stack where it is', () => {
+    // The pair keeps its total while the lower row has height to give: 400 + 300 either way.
+    const grown = dragRowDivider(base, ['a'], ['b'], 400, 300, 120, 2000);
+    expect(heightOf(grown, 'a')).toBe(520);
+    expect(heightOf(grown, 'b')).toBe(180);
+    expect(heightOf(grown, 'c')).toBeNull();
+    // Once the lower row is at its floor, the upper one keeps growing and the page grows with it.
+    const past = dragRowDivider(base, ['a'], ['b'], 400, 300, 400, 2000);
+    expect(heightOf(past, 'a')).toBe(800);
+    expect(heightOf(past, 'b')).toBe(MIN_TILE_PX);
+    // A row shorter than the floor to begin with is never inflated to it.
+    expect(heightOf(dragRowDivider(base, ['a'], ['b'], 400, 60, 400, 2000), 'b')).toBe(60);
+    // Every window of a row carries the row's height, since a row is one band across the page.
+    const wide = dragRowDivider(side, ['a', 'b', 'c'], [], 300, 0, 50, 2000);
+    expect([heightOf(wide, 'a'), heightOf(wide, 'b'), heightOf(wide, 'c')]).toEqual([350, 350, 350]);
     // Handed back, the row follows its contents again.
-    expect(heightOf(clearRowHeight(shorter, 'a'), 'a')).toBeNull();
+    expect(heightOf(clearRowHeight(grown, ['a']), 'a')).toBeNull();
+    expect(clearRowHeight(base, ['a'])).toBe(base);
   });
 
-  it('drops tiles a view no longer renders and appends new ones', () => {
-    const stored = toggleCollapse(move(base, 'c', 0), 'a');
+  it('drops windows a view no longer renders and adds new ones as their own row', () => {
+    const stored = toggleCollapse(moveTile(base, 'c', { row: 0, index: 0 }), 'a');
     const next = reconcile(stored, ['a', 'c', 'd']);
-    expect(next.order).toEqual(['c', 'a', 'd']);
+    expect(next.rows).toEqual([['c', 'a'], ['d']]);
     expect(next.collapsed).toEqual(['a']);
-    expect(reconcile({ ...base, sizes: { a: 2, b: 3 } }, ['a']).sizes).toEqual({ a: 2 });
-    expect(reconcile({ ...base, heights: { a: 200, b: 300 } }, ['a']).heights).toEqual({ a: 200 });
+    expect(reconcile({ ...side, sizes: { a: 2, b: 3 } }, ['a']).sizes).toEqual({ a: 2 });
+    expect(reconcile({ ...side, heights: { a: 200, b: 300 } }, ['a']).heights).toEqual({ a: 200 });
   });
 });

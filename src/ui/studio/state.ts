@@ -33,7 +33,7 @@ export function toolTilesOf(
   const { toolTiles } = studioStateOf(docId);
   let layout = toolTiles.get(tool);
   if (!layout) {
-    layout = signal<TileLayout>({ ...emptyLayout([...ids]), direction });
+    layout = signal<TileLayout>(emptyLayout([...ids], direction));
     toolTiles.set(tool, layout);
   }
   return layout;
