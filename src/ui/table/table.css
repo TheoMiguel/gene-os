@@ -153,6 +153,13 @@
   background: rgba(var(--accent-rgb), 0.24);
 }
 
+/* A row the view itself has chosen — a picked enzyme, say — reads as on without a column of its own. */
+.table-row.marked {
+  background: rgba(var(--accent-rgb), 0.16);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--fg);
+}
+
 .table-row.active {
   box-shadow: inset 2px 0 0 var(--accent);
 }

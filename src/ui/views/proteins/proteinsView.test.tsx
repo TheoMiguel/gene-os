@@ -50,7 +50,7 @@ afterEach(() => {
 });
 
 describe('Proteins view of a DNA record', () => {
-  it('lists the ORFs the search finds with their properties', async () => {
+  it('lists the ORFs the search finds, with only what picks one out', async () => {
     const doc = open(record(SEQ));
     render(<Proteins doc={doc} />);
     setMinimumCodons('10');
@@ -59,10 +59,7 @@ describe('Proteins view of a DNA record', () => {
     const first = within(bodyRows()[0] as HTMLElement)
       .getAllByRole('gridcell')
       .map((cell) => cell.textContent);
-    expect(first.slice(0, 5)).toEqual(['ORF1', '+3', '3', '41', '12']);
-    expect(first[8]).toBe('ATG');
-    expect(first[9]).toBe('TAA');
-    expect(first[10]).toBe(translate(ORF_A, { toStop: true }));
+    expect(first).toEqual(['ORF1', '+3', '3', '41', 'ATG', 'TAA']);
   });
 
   it('selecting an ORF selects its bases for every view and fills the inspector', async () => {

@@ -18,10 +18,37 @@ const ICONS: Readonly<Record<AnalysisTab, string>> = {
   export: 'M12 3v11M8 10l4 4 4-4M5 20h14',
 };
 
+/**
+ * How each glyph is placed in the 24×24 box: measured bounding boxes differ, so every one is scaled to the
+ * same 16-unit optical size and centred. The stroke does not scale with it, so the icons keep one weight.
+ */
+const FIT: Readonly<Record<AnalysisTab, string>> = {
+  summary: 'translate(0 0) scale(1)',
+  sequence: 'translate(0 0) scale(1)',
+  proteins: 'translate(0 0) scale(1)',
+  primers: 'translate(1.33 1.33) scale(0.889)',
+  digest: 'translate(0 0) scale(1)',
+  features: 'translate(-0.92 -2.77) scale(1.231)',
+  search: 'translate(0 0) scale(1)',
+  codons: 'translate(0 0) scale(1)',
+  alignment: 'translate(0 0) scale(1)',
+  cloning: 'translate(0.69 1.18) scale(0.941)',
+  libraries: 'translate(0 0) scale(1)',
+  export: 'translate(0.71 1.18) scale(0.941)',
+};
+
 function ToolIcon({ tool }: { readonly tool: AnalysisTab }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="tool-icon">
-      <path d={ICONS[tool]} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      <path
+        d={ICONS[tool]}
+        transform={FIT[tool]}
+        vector-effect="non-scaling-stroke"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
     </svg>
   );
 }

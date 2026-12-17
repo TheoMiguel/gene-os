@@ -103,7 +103,8 @@ a row of icons across the top of the map, each naming its page when the pointer 
 and the map of the molecule stays below them whatever tool is in use — a click on it selects, and every tool
 reads that selection. The bar beside the map gives it more or less of the canvas, and the column folds to the
 icons alone, behind a double-strand glyph that brings it back. The top bar is the logo, which opens the side
-menu, and then the open sequence itself: its name, its accession, its size and what is selected — the summary
+menu (the mark itself, filled with the accent), and then the open sequence itself: its name, its accession,
+its size and what is selected — the summary
 no longer repeats any of them. Every gap in the frame is 8 px, dividers included, and the map's own controls
 live on the map: two glyph buttons for its shape, and SVG and PNG in its bottom corner. The chrome uses the flat, opaque `--stage` and `--chrome-*` tokens, so the
 document is the only thing on screen with contrast.
@@ -116,6 +117,9 @@ document is the only thing on screen with contrast.
   is mounted once at the root, because a restore that ran on every open re-opened closed documents.
 - [`ui/studio/MapReader.tsx`](../src/ui/studio/MapReader.tsx) is a few lines of the sequence under the map,
   sharing the document's view, for the tools whose own page is not the sequence.
+- [`ui/studio/ToolStrip.tsx`](../src/ui/studio/ToolStrip.tsx) draws one glyph per tool on a 24×24 grid. Each
+  is scaled to the same 16-unit optical size and centred by a measured transform, with a non-scaling stroke,
+  and every button is a 32×32 box with no padding of its own, so the icons line up in a row and in a column.
 - [`ui/studio/SidePanel.tsx`](../src/ui/studio/SidePanel.tsx) is that left column — tools, map and the map's
   own actions — and owns the fold.
 - [`ui/studio/MapActions.tsx`](../src/ui/studio/MapActions.tsx) puts the two proposals a selection most often
@@ -130,7 +134,8 @@ document is the only thing on screen with contrast.
 - [`ui/studio/ProposalBar.tsx`](../src/ui/studio/ProposalBar.tsx) shows a tool only the proposals it can act
   on, so no panel has to follow the user around. The cards float over that tool's page rather than pushing it
   down: they sit in the page's top right corner, leave after five seconds — their top border filling as the
-  time runs out, held while the pointer is on them — and carry a close button. The set of proposals is the
+  time runs out, held while the pointer is on them — and carry a close button inside the card's own border.
+  They fade and lift away rather than blinking out. The set of proposals is the
   component's key, so a new set always starts its own five seconds and no stale timer can strand a card.
 - [`ui/studio/apply.ts`](../src/ui/studio/apply.ts) is the only place that turns a proposal into state: it
   fills the tool's own inputs (the design region, the chosen enzymes, the search box), switches to the tool

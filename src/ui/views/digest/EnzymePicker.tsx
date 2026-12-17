@@ -28,13 +28,6 @@ export function EnzymePicker({ scan, choices, onChoices, chosen, onToggle, onCle
 
   const columns = useMemo<TableColumn<EnzymeRow>[]>(() => {
     const base: TableColumn<EnzymeRow>[] = [
-      {
-        id: 'chosen',
-        header: t('digest.colChosen'),
-        width: 64,
-        value: (row) => picked.has(row.enzyme.name),
-        format: (value) => (value ? '✓' : ''),
-      },
       { id: 'name', header: t('digest.colEnzyme'), width: 110, value: (row) => row.enzyme.name },
       { id: 'site', header: t('digest.colSite'), width: 150, value: (row) => siteWithCut(row.enzyme) },
       {
@@ -47,8 +40,8 @@ export function EnzymePicker({ scan, choices, onChoices, chosen, onToggle, onCle
       {
         id: 'ends',
         header: t('digest.colEnds'),
-        width: 110,
-        value: (row) => t(`digest.end.${row.end}`),
+        width: 70,
+        value: (row) => t(`digest.endShort.${row.end}`),
       },
       {
         id: 'suppliers',
@@ -61,7 +54,7 @@ export function EnzymePicker({ scan, choices, onChoices, chosen, onToggle, onCle
       base.push({
         id: 'isoschizomer',
         header: t('digest.colIsoschizomer'),
-        width: 120,
+        width: 90,
         value: (row) => row.enzyme.isoschizomerOf ?? '',
       });
     return base;
@@ -151,7 +144,6 @@ export function EnzymePicker({ scan, choices, onChoices, chosen, onToggle, onCle
           </>
         )}
       </div>
-      <p class="digest-hint">{t('digest.pickHint', { count: rows.length })}</p>
       <div class="digest-table-frame">
         <Table
           label={t('digest.catalogLabel')}
@@ -159,6 +151,7 @@ export function EnzymePicker({ scan, choices, onChoices, chosen, onToggle, onCle
           rows={rows}
           exportName="enzymes"
           initialSort={{ column: 'name', direction: 'asc' }}
+          marked={(row) => picked.has(row.enzyme.name)}
           onRowClick={(row) => onToggle(row.enzyme.name)}
         />
       </div>

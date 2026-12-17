@@ -1,6 +1,8 @@
+import { MARK } from './logoMark';
+
 /**
- * Geometry of the GENE_OS mark: a "G" ring and crossbar with a double helix inside the curve, whose base
- * pairs are horizontal bars. One source for the header logo and the favicon.
+ * Geometry of the older GENE_OS "G" mark, still drawn by the PDF report, which builds its pages from vector
+ * primitives rather than path data. The app and the favicon use `MARK`.
  */
 export const LOGO = {
   viewBox: '0 0 64 64',
@@ -27,20 +29,9 @@ export interface LogoColors {
 
 /** Standalone SVG markup of the mark, for the favicon. */
 export function logoSvg(colors: LogoColors): string {
-  const stroke = (color: string, width: number, cap = 'butt') =>
-    `fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="${cap}"`;
-  const strands = LOGO.strands.map(
-    (d) => `<path d="${d}" ${stroke(colors.helix, LOGO.strandWidth, 'round')}/>`,
-  );
-  const pairs = LOGO.pairs.map(
-    ({ y, half }) =>
-      `<path d="M${LOGO.axisX - half} ${y}H${LOGO.axisX + half}" ${stroke(colors.helix, LOGO.pairWidth)}/>`,
-  );
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO.viewBox}">`,
-    `<path d="${LOGO.ring}" ${stroke(colors.ring, LOGO.ringWidth)}/>`,
-    ...strands,
-    ...pairs,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK.viewBox}">`,
+    ...MARK.paths.map((d) => `<path d="${d}" fill="${colors.ring}"/>`),
     '</svg>',
     '',
   ].join('\n');

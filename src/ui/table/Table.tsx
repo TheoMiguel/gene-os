@@ -41,6 +41,8 @@ export interface TableProps<Row> {
    * whenever this set is replaced.
    */
   readonly highlighted?: ReadonlySet<number>;
+  /** Marks rows the view itself considers on: they get the `marked` class, and nothing scrolls. */
+  readonly marked?: (row: Row) => boolean;
 }
 
 const EXPORT_LABELS = {
@@ -180,7 +182,7 @@ export function Table<Row>(props: TableProps<Row>) {
       <div
         key={index}
         id={rowId(position)}
-        class={`table-row${isSelected ? ' selected' : ''}${position === active ? ' active' : ''}${highlighted?.has(index) ? ' highlighted' : ''}`}
+        class={`table-row${isSelected ? ' selected' : ''}${position === active ? ' active' : ''}${highlighted?.has(index) ? ' highlighted' : ''}${props.marked?.(row) ? ' marked' : ''}`}
         role="row"
         aria-rowindex={position + 2}
         aria-selected={isSelected}
