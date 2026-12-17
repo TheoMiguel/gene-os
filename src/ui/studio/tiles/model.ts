@@ -11,18 +11,31 @@ export interface TileLayout {
   readonly direction: TileDirection;
   /** Ids of tiles folded to their title bar. */
   readonly collapsed: readonly string[];
-  /** Share of the free space per tile id. Missing means one share; only open tiles use it. */
+  /**
+   * Share of the stack's width per tile id, used when the tiles stand as columns, where they always fill the
+   * stack between them. Missing means one share.
+   */
   readonly sizes: Readonly<Record<string, number>>;
+  /**
+   * Height in CSS pixels per tile id, used when the tiles stack as rows. Missing means the tile is as tall as
+   * what is in it, which is how every tile starts: a stack of rows is therefore never taller than its
+   * contents, and holds no blank space the user did not ask for.
+   */
+  readonly heights: Readonly<Record<string, number>>;
 }
 
 /** Smallest and largest share one tile may hold, so a drag can never squeeze a tile out of sight. */
 export const MIN_SHARE = 0.15;
+
+/** Smallest height a dragged row may be left at, so a tile is always more than its title bar. */
+export const MIN_TILE_PX = 120;
 
 export const emptyLayout = (order: readonly string[]): TileLayout => ({
   order,
   direction: 'rows',
   collapsed: [],
   sizes: {},
+  heights: {},
 });
 
 /** Lays the tiles out as rows or as columns, keeping their order, their sizes and what is folded. */
@@ -58,6 +71,7 @@ export function reconcile(layout: TileLayout, ids: readonly string[]): TileLayou
     order: [...kept, ...added],
     collapsed: layout.collapsed.filter((id) => known.has(id)),
     sizes: Object.fromEntries(Object.entries(layout.sizes).filter(([id]) => known.has(id))),
+    heights: Object.fromEntries(Object.entries(layout.heights).filter(([id]) => known.has(id))),
   };
 }
 
@@ -86,9 +100,28 @@ export function toggleCollapse(layout: TileLayout, id: string): TileLayout {
 
 export const shareOf = (layout: TileLayout, id: string) => layout.sizes[id] ?? 1;
 
+/** The height a row was dragged to, or nothing while it still takes the height of its contents. */
+export const heightOf = (layout: TileLayout, id: string): number | null => layout.heights[id] ?? null;
+
+/**
+ * A stacked row given the height a drag left it at. A row can only be made shorter than what is in it, never
+ * taller: its full height is its contents, where it holds no blank space, and a row dragged back to that
+ * height loses its stored height and follows its contents again. The floor is `MIN_TILE_PX`, or the row's
+ * own height when its contents are shorter than that.
+ */
+export function setRowHeight(layout: TileLayout, id: string, px: number, naturalPx: number): TileLayout {
+  const floor = Math.min(MIN_TILE_PX, naturalPx);
+  const next = Math.min(Math.max(px, floor), naturalPx);
+  const heights = { ...layout.heights };
+  if (next >= naturalPx - 1) delete heights[id];
+  else heights[id] = next;
+  return { ...layout, heights };
+}
+
 /**
  * Hands `delta` shares from the tile before a divider to the one after it (negative goes the other way), with
  * both kept above `MIN_SHARE` of the pair's total. Only the two tiles the user is dragging between change.
+ * Shares are how the tiles divide the stack's width when they stand side by side, where they always fill it.
  */
 export function resize(layout: TileLayout, before: string, after: string, delta: number): TileLayout {
   const first = shareOf(layout, before);

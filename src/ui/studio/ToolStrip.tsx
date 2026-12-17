@@ -42,7 +42,7 @@ const FIT: Readonly<Record<AnalysisTab, string>> = {
   export: 'translate(0.71 1.18) scale(0.941)',
 };
 
-function ToolIcon({ tool }: { readonly tool: AnalysisTab }) {
+export function ToolIcon({ tool }: { readonly tool: AnalysisTab }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="tool-icon">
       <path
@@ -63,6 +63,8 @@ export interface ToolStripProps {
   readonly active: AnalysisTab;
   /** A folded map column has no width for a row, so its tools run down it instead. */
   readonly vertical?: boolean;
+  /** Tools shown somewhere else on the canvas, and left out of the row. */
+  readonly omit?: readonly AnalysisTab[];
 }
 
 /**
@@ -70,7 +72,7 @@ export interface ToolStripProps {
  * the map is folded. Each tool is an icon; hovering or focusing one names the page it opens, in the
  * workspace's own type rather than the browser's tooltip.
  */
-export function ToolStrip({ docId, active, vertical }: ToolStripProps) {
+export function ToolStrip({ docId, active, vertical, omit }: ToolStripProps) {
   const pick = (tool: AnalysisTab) => {
     if (tool !== active) sfx('tab');
     workspace.setActiveTab(docId, tool);
@@ -82,7 +84,7 @@ export function ToolStrip({ docId, active, vertical }: ToolStripProps) {
       aria-orientation={vertical ? 'vertical' : 'horizontal'}
       aria-label={t('studio.toolsLabel')}
     >
-      {ANALYSIS_TABS.map((tool) => {
+      {ANALYSIS_TABS.filter((tool) => !omit?.includes(tool)).map((tool) => {
         const label = t(`tab.${tool}`);
         return (
           <button

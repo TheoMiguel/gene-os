@@ -60,7 +60,7 @@ function openResultKey(reason: string): MessageKey {
 }
 
 export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCompare: () => void }) {
-  const [tableId, setTableId] = useState<(typeof TABLE_IDS)[number]>('features');
+  const [tableIds, setTableIds] = useState<readonly (typeof TABLE_IDS)[number][]>(['features']);
   const [working, setWorking] = useState(false);
   const [pictures] = useState(picturesOnScreen);
   const selection = doc ? viewOf(doc.id).selection.value : null;
@@ -73,11 +73,11 @@ export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCom
     reportSave(await downloadSequence(record, format));
   };
 
-  const copy = async (kind: CopyKind, fromSelection: boolean) => {
+  const copy = async (kind: CopyKind, fromSelection: boolean, what: string) => {
     if (!doc) return;
     const seq =
       fromSelection && selection ? doc.record.seq.slice(selection.start, selection.end) : doc.record.seq;
-    reportCopy(await copyText(copyTextOf(doc.record, seq, kind)));
+    reportCopy(await copyText(copyTextOf(doc.record, seq, kind)), what);
   };
 
   const withTables = async (use: (tables: AnalysisTable[]) => Promise<void>) => {
@@ -92,29 +92,36 @@ export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCom
     }
   };
 
-  const saveTable = (format: TableFormat) =>
-    withTables(async (tables) => {
-      const table = tables.find((candidate) => candidate.id === tableId);
-      if (!doc || !table) return;
-      reportSave(
-        await downloadText(
-          table.serialize(format),
-          `${safeFileName(doc.record.name)}-${table.id}.${TABLE_FORMATS[format].extension}`,
-          TABLE_FORMATS[format].mimeType,
-        ),
-      );
-    });
-
-  const saveAll = () =>
-    withTables(async (tables) => {
+  /**
+   * Writes every table the user ticked. JSON keeps them together in one file, as the analysis of the whole
+   * document; CSV and TSV hold one table each, so they come as one file per table.
+   */
+  const saveTables = (format: TableFormat) =>
+    withTables(async (all) => {
       if (!doc) return;
-      reportSave(
-        await downloadText(
-          analysisJson(doc.record, tables),
-          `${safeFileName(doc.record.name)}-analysis.json`,
-          'application/json',
-        ),
-      );
+      const picked = all.filter((table) => tableIds.includes(table.id as (typeof TABLE_IDS)[number]));
+      if (picked.length === 0) return;
+      const stem = safeFileName(doc.record.name);
+      if (format === 'json') {
+        const one = picked.length === 1 ? picked[0] : null;
+        reportSave(
+          await downloadText(
+            analysisJson(doc.record, picked),
+            `${stem}-${one ? one.id : 'analysis'}.json`,
+            'application/json',
+          ),
+        );
+        return;
+      }
+      for (const table of picked) {
+        reportSave(
+          await downloadText(
+            table.serialize(format),
+            `${stem}-${table.id}.${TABLE_FORMATS[format].extension}`,
+            TABLE_FORMATS[format].mimeType,
+          ),
+        );
+      }
     });
 
   const openProject = async () => {
@@ -177,46 +184,68 @@ export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCom
 
   const copyGroup = (
     <div class="export-group">
+      {/* One row: the copies are a single list of choices, and wrap only when the window is too narrow. */}
       <div class="export-row">
-        {button(t('export.copy.sequence'), () => void copy('sequence', false))}
-        {button(t('export.copy.reverseComplement'), () => void copy('reverseComplement', false), !nucleotide)}
-        {button(t('export.copy.translation'), () => void copy('translation', false), !nucleotide)}
-      </div>
-      {selection && (
-        <div class="export-row">
-          {button(t('export.copy.selection'), () => void copy('sequence', true))}
-          {button(
+        {button(t('export.copy.sequence'), () => void copy('sequence', false, t('copy.subject.sequence')))}
+        {button(
+          t('export.copy.reverseComplement'),
+          () => void copy('reverseComplement', false, t('copy.subject.reverseComplement')),
+          !nucleotide,
+        )}
+        {button(
+          t('export.copy.translation'),
+          () => void copy('translation', false, t('copy.subject.translation')),
+          !nucleotide,
+        )}
+        {selection &&
+          button(t('export.copy.selection'), () => void copy('sequence', true, t('copy.subject.selection')))}
+        {selection &&
+          button(
             t('export.copy.selectionReverseComplement'),
-            () => void copy('reverseComplement', true),
+            () => void copy('reverseComplement', true, t('copy.subject.selectionReverse')),
             !nucleotide,
           )}
-        </div>
-      )}
+      </div>
     </div>
   );
 
   const analysisGroup = (
     <div class="export-group">
+      {/* A button per table, several at a time: the format then writes whatever is ticked, so the old
+          dropdown and its separate "all tables" button are one choice instead of two. */}
+      <fieldset class="export-tables">
+        <legend class="visually-hidden">{t('export.analysis.table')}</legend>
+        {TABLE_IDS.filter((id) => nucleotide || id === 'features' || id === 'composition').map((id) => {
+          const on = tableIds.includes(id);
+          return (
+            <label key={id} class={on ? 'seg-btn toggle-btn on' : 'seg-btn toggle-btn'}>
+              <input
+                type="checkbox"
+                class="visually-hidden"
+                checked={on}
+                onChange={(event) =>
+                  setTableIds((current) =>
+                    event.currentTarget.checked
+                      ? [...current.filter((one) => one !== id), id]
+                      : current.filter((one) => one !== id),
+                  )
+                }
+              />
+              <span>{t(`export.table.${id}`)}</span>
+            </label>
+          );
+        })}
+      </fieldset>
       <div class="export-row">
-        <label class="visually-hidden" for="export-table">
-          {t('export.analysis.table')}
-        </label>
-        <select
-          id="export-table"
-          value={tableId}
-          onChange={(event) =>
-            setTableId(TABLE_IDS.find((id) => id === event.currentTarget.value) ?? 'features')
-          }
-        >
-          {TABLE_IDS.filter((id) => nucleotide || id === 'features' || id === 'composition').map((id) => (
-            <option key={id} value={id}>
-              {t(`export.table.${id}`)}
-            </option>
-          ))}
-        </select>
-        {FORMATS.map((format) => button(format.toUpperCase(), () => void saveTable(format), working))}
+        {FORMATS.map((format) =>
+          button(
+            format.toUpperCase(),
+            () => void saveTables(format),
+            working || tableIds.length === 0,
+            tableIds.length === 0 ? t('export.analysis.none') : undefined,
+          ),
+        )}
       </div>
-      <div class="export-row">{button(t('export.analysis.all'), () => void saveAll(), working)}</div>
       {working && <p class="export-hint">{t('export.analysis.working')}</p>}
     </div>
   );
@@ -292,7 +321,7 @@ export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCom
   return (
     <section class="export-panel" aria-label={t('export.menuLabel')}>
       <div class="export-doc-name">{doc ? doc.record.name : t('export.noDocument')}</div>
-      <ViewTiles docId={doc ? doc.id : 'no-document'} tool="export" tiles={tiles} fit="content" />
+      <ViewTiles docId={doc ? doc.id : 'no-document'} tool="export" tiles={tiles} />
     </section>
   );
 }

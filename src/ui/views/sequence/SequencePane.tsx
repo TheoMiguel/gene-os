@@ -131,7 +131,7 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
     [selection, record.seq, record.alphabet],
   );
 
-  const copy = async (text: string) => reportCopy(await copyText(text));
+  const copy = async (text: string, what: string) => reportCopy(await copyText(text), what);
   const stepHit = (direction: 1 | -1) => {
     if (hits.length === 0) return;
     hitIndex.current = (hitIndex.current + direction + hits.length) % hits.length;
@@ -327,7 +327,13 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
             type="button"
             class="export-button"
             disabled={!selection}
-            onClick={() => selection && void copy(selectedStrandText(record.seq, selection, record.alphabet))}
+            onClick={() =>
+              selection &&
+              void copy(
+                selectedStrandText(record.seq, selection, record.alphabet),
+                t('copy.subject.selection'),
+              )
+            }
             {...action('sv.seq.copy', 'sv.seq.copyShort')}
           />
           {!protein && (
@@ -337,7 +343,11 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
                 class="export-button"
                 disabled={!selection}
                 onClick={() =>
-                  selection && void copy(oppositeStrandText(record.seq, selection, record.alphabet))
+                  selection &&
+                  void copy(
+                    oppositeStrandText(record.seq, selection, record.alphabet),
+                    t('copy.subject.reverseComplement'),
+                  )
                 }
                 {...action('sv.seq.copyReverse', 'sv.seq.copyReverseShort')}
               />
@@ -346,7 +356,11 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
                 class="export-button"
                 disabled={!selection || selection.end - selection.start < 3}
                 onClick={() =>
-                  selection && void copy(selectionTranslation(record.seq, selection, record.alphabet, codeId))
+                  selection &&
+                  void copy(
+                    selectionTranslation(record.seq, selection, record.alphabet, codeId),
+                    t('copy.subject.translation'),
+                  )
                 }
                 {...action('sv.seq.copyTranslation', 'sv.seq.copyTranslationShort')}
               />

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { SeqRecord } from '../../../engine/types';
 import type { ViewState } from '../../../state/view';
-import { ImageExportButtons } from '../../export/ImageExportButtons';
 import { t } from '../../i18n';
 import { useElementSize } from '../../viz/useContainerSize';
 import { CircularOverlay, CircularStatic } from './CircularContent';
@@ -330,6 +329,7 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
           <svg
             ref={svgRef}
             class="map-svg"
+            data-export-name={`${record.name}-map`}
             width={stage.width}
             height={stage.height}
             viewBox={
@@ -381,11 +381,6 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
         <span class="visually-hidden" role="status" aria-live="polite">
           {focusedItem ? `${focusedItem.title}, ${focusedItem.detail}, ${focusedItem.span}` : ''}
         </span>
-        {/* Saving the picture belongs to the picture, so the buttons sit in its bottom corner rather than
-            in a toolbar above it. */}
-        <div class="map-exports">
-          <ImageExportButtons name={`${record.name}-map`} getSvg={() => svgRef.current} />
-        </div>
       </div>
       {/* How the map works stays for a screen reader, which has no pointer to try it with; on screen it was a
           line of instructions under every map, read once and then in the way. */}

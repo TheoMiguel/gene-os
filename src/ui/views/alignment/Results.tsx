@@ -34,7 +34,11 @@ function TextExports({ display }: { readonly display: AlignmentDisplay }) {
   return (
     <fieldset class="aln-actions aln-fieldset">
       <legend class="visually-hidden">{t('align.export.title')}</legend>
-      <button type="button" class="export-button" onClick={async () => reportCopy(await copyText(fasta()))}>
+      <button
+        type="button"
+        class="export-button"
+        onClick={async () => reportCopy(await copyText(fasta()), t('copy.subject.fasta'))}
+      >
         {t('align.export.copyFasta')}
       </button>
       <button

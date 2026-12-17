@@ -3,9 +3,8 @@
 .search-view {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  height: 100%;
-  min-height: 0;
+  gap: 8px;
+  min-width: 0;
 }
 
 .search-controls,

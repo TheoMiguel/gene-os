@@ -1,20 +1,17 @@
 /* A stack of tiles the user reorders, folds and resizes. One tile owns its scrolling, never the page. */
 
-/* A stack inside a tool's page rather than one filling the frame: tall enough to work in, with whatever the
-   tool keeps below it on the page under it. */
+/* A stack inside a tool's page rather than one filling the frame: as tall as the windows in it, with
+   whatever the tool keeps below it on the page under it. */
 .view-tiles {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: min(74vh, 880px);
-  min-height: 380px;
 }
 
 .tile-stack {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  height: 100%;
 }
 
 .tile {
@@ -24,14 +21,24 @@
   border: 1px solid var(--border);
   background: var(--bg-card);
 }
+.tile.dragging {
+  border-color: var(--accent);
+  box-shadow: 0 10px 26px var(--shadow);
+}
 .tile + .tile {
   margin-top: 8px;
 }
 .tile-stack.columns {
   flex-direction: row;
+  /* Each column is as tall as what is in it, rather than stretched to the tallest: no window is padded out
+     with space it has nothing to put in. */
+  align-items: flex-start;
 }
 .tile-stack.columns .tile {
   min-width: 0;
+}
+.tile-stack.columns .tile:not(.folded) {
+  min-width: 220px;
 }
 .tile-stack.columns .tile + .tile {
   margin-top: 0;
@@ -55,7 +62,8 @@
   border-bottom: none;
 }
 .tile-title {
-  flex: 1;
+  /* The title keeps its own width: what a window is called matters more than the controls beside it. */
+  flex: 0 0 auto;
   min-width: 0;
   /* A window's title is a section title: the same serif role the pages inside them use. */
   font: var(--font-title-2);
@@ -68,9 +76,12 @@
 }
 .tile-actions {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
+  overflow: hidden;
   align-items: center;
   gap: 6px;
-  flex: 0 0 auto;
 }
 .tile-grip,
 .tile-fold {
@@ -101,7 +112,15 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* Visible, so a hint or a menu that opens over the edge of a window is not cut off. A window the user has
+     dragged to a height clips and scrolls instead; see .tile.sized above. */
+  overflow: visible;
+}
+
+/* A window has no height of its own: it is as tall as what is in it, and a long table scrolls inside its
+   own frame rather than stretching the window. A drag cannot leave one below MIN_TILE_PX. */
+.tile.sized .tile-body {
+  overflow: auto;
 }
 
 /* The line between two tiles: a hairline, with the whole 8 px band as its hit area, so every gap in the
@@ -111,6 +130,9 @@
   position: relative;
   cursor: row-resize;
   touch-action: none;
+}
+.tile-stack.columns > .tile-divider {
+  align-self: stretch;
 }
 .tile-divider::after {
   content: "";
@@ -137,14 +159,4 @@
   bottom: 35%;
   width: 1px;
   height: auto;
-}
-
-/* A stack that grows with its windows, for tools whose panes are short lists of controls. */
-.view-tiles.content,
-.view-tiles.content .tile-stack {
-  height: auto;
-  min-height: 0;
-}
-.view-tiles.content .tile-body {
-  overflow: visible;
 }

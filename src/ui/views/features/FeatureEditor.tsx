@@ -293,17 +293,21 @@ export function FeatureCopyButtons({
   readonly feature: Feature;
 }) {
   const { record } = doc;
-  const copy = async (text: string) => reportCopy(await copyText(text));
+  const copy = async (text: string, what: string) => reportCopy(await copyText(text), what);
   return (
     <>
-      <button type="button" class="secondary" onClick={() => void copy(featureSequence(record, feature))}>
+      <button
+        type="button"
+        class="secondary"
+        onClick={() => void copy(featureSequence(record, feature), t('copy.subject.featureSequence'))}
+      >
         {t('features.copySequence')}
       </button>
       {record.alphabet !== 'protein' && (
         <button
           type="button"
           class="secondary"
-          onClick={() => void copy(featureTranslation(record, feature))}
+          onClick={() => void copy(featureTranslation(record, feature), t('copy.subject.featureTranslation'))}
         >
           {t('features.copyTranslation')}
         </button>

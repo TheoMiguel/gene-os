@@ -171,14 +171,26 @@ document is the only thing on screen with contrast.
   pane keeps the order the user chose. A stack can be fixed (`fixedOrder`), which drops the grip and leaves
   folding and resizing: the Sequence view's two panes are fixed, since there is nothing to gain by swapping
   them. Every tile may be folded, including the last one, so a tab can be put away to its title bars alone.
+  A window is as tall as what is in it: a row stores no height until a drag gives it one, and a drag can only
+  make it shorter, so a stack never holds blank space and a long table scrolls in its own frame
+  ([`table.css`](../src/ui/table/table.css) caps the scroller). Side by side the windows divide the width by
+  shares, so they always fill it. Dragging a title bar swaps a window with a neighbour only once the pointer
+  is clearly past that neighbour's middle, with the dragged window left out of the comparison, and carrying
+  one into the band at an end of the stack — after a long enough travel — turns the stack over at most once
+  per drag. Both rules exist because a band inside the stack, and a swap on every crossing, made a drag
+  flutter under the user's hand.
 - [`ui/studio/tiles/ViewTiles.tsx`](../src/ui/studio/tiles/ViewTiles.tsx) is how a tool gets that stack: it
   looks the layout up by document and tool (`toolTilesOf`), names the stack after the tab and renders the
-  panes as windows. Every tab goes through it, so a window behaves the same wherever the user is. `fit`
-  chooses the frame: `frame`, the default, gives the stack a tall fixed box and each window a share of it, for
-  panes holding a map, a chart or a long table; `fit="content"` lets the stack grow with what is in it, which
-  the Export tab uses because its windows are short rows of buttons. The Summary's sections render through a
+  panes as windows. Every tab goes through it, so a window behaves the same wherever the user is. A view that
+  wraps it keeps no grid of its own, or the two layouts fight and the windows end up in one column of it.
+  The Summary's sections render through a
   `BareSections` context ([`views/summary/Section.tsx`](../src/ui/views/summary/Section.tsx)): inside a window
   a section drops its own bracket and heading, since the title bar carries them.
+
+- [`ui/studio/MapCorner.tsx`](../src/ui/studio/MapCorner.tsx) holds Libraries and Export in the map's bottom
+  corner: they are about the file rather than the sequence, so they sit apart from the row of analyses. The
+  corner was the map's own SVG and PNG buttons; the map now carries `data-export-name` instead, which puts it
+  in the Export page's list of pictures with everything else the workspace writes out.
 
 ## Phases
 

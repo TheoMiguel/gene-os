@@ -240,7 +240,7 @@ export function Table<Row>(props: TableProps<Row>) {
               class="export-button"
               onClick={async () => {
                 closeExportMenu();
-                reportCopy(await copyText(toTsv(columns, exportRows())));
+                reportCopy(await copyText(toTsv(columns, exportRows())), t('copy.subject.tsv'));
               }}
             >
               {t('table.copyTsv')}

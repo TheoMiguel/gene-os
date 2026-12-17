@@ -35,7 +35,13 @@ function FrameCard({
           </p>
         </div>
         <div class="pv-actions">
-          <button type="button" class="chip-btn" onClick={async () => reportCopy(await copyText(protein))}>
+          <button
+            type="button"
+            class="chip-btn"
+            onClick={async () =>
+              reportCopy(await copyText(protein), t('copy.subject.frame', { frame: label }))
+            }
+          >
             {t('proteins.frames.copy', { frame: label })}
           </button>
           <button

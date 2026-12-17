@@ -44,6 +44,8 @@
 
 .table-scroll {
   flex: 1;
+  /* A long table scrolls in its own frame rather than making its window taller than the screen. */
+  max-height: 56vh;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;

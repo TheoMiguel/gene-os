@@ -1,26 +1,10 @@
 /* Features view. */
 
+/* The view is the stack of windows: the two columns it used to hold are the windows themselves. */
 .features-view {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
-  gap: 14px;
-  height: 100%;
-  min-height: 0;
-}
-
-.features-main,
-.features-side {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-width: 0;
-  min-height: 0;
-  padding: 14px 16px;
-}
-
-.features-side {
-  overflow-y: auto;
 }
 
 .features-bar {

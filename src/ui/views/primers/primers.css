@@ -3,7 +3,7 @@
 .primers-view {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
   min-width: 0;
 }
 .primers-card {
@@ -13,7 +13,7 @@
 .primers-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 14px;
+  gap: 8px;
   align-items: start;
 }
 /* The conditions and the two primers share one row where the card is wide enough for three columns. */

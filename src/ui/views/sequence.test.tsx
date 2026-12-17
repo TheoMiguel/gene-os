@@ -307,11 +307,12 @@ describe('the map', () => {
     expect(fit.disabled).toBe(true);
   });
 
-  it('offers SVG and PNG export', () => {
+  it('names the picture for the Export page to find, instead of carrying its own save buttons', () => {
     render(<Workspace doc={open()} />);
     const map = screen.getByRole('heading', { name: 'Map' }).closest('section') as HTMLElement;
-    expect(within(map).getByRole('button', { name: 'Save SVG' })).toBeTruthy();
-    expect(within(map).getByRole('button', { name: 'Save PNG' })).toBeTruthy();
+    // Saving a picture lives on the Export page now, with everything else the workspace writes out.
+    expect(within(map).queryByRole('button', { name: 'Save SVG' })).toBeNull();
+    expect(map.querySelector('svg[data-export-name]')?.getAttribute('data-export-name')).toContain('map');
   });
 });
 
