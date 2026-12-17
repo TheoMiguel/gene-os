@@ -17,21 +17,25 @@ import { SixFrame } from './SixFrame';
 type Mode = 'orfs' | 'frames';
 
 const grouped = (value: unknown) => Number(value).toLocaleString();
+/** The table's own furniture (filter row, header, borders) and one row, in px; see `ui/table`. */
+const TABLE_CHROME_PX = 78;
+const TABLE_ROW_PX = 28;
+const TABLE_MAX_PX = 340;
 
 function useColumns(): readonly TableColumn<OrfRow>[] {
   const language = appSettings.value.language;
   // Only what picks an ORF out of the list: everything about the protein itself is in the summary below.
   return useMemo(
     () => [
-      { id: 'id', header: t('proteins.col.id'), value: (row) => row.id, width: 64 },
-      { id: 'frame', header: t('proteins.col.frame'), value: (row) => frameLabel(row.frame), width: 54 },
+      { id: 'id', header: t('proteins.col.id'), value: (row) => row.id, width: 62 },
+      { id: 'frame', header: t('proteins.col.frame'), value: (row) => frameLabel(row.frame), width: 52 },
       {
         id: 'start',
         header: t('proteins.col.start'),
         type: 'number',
         value: (row) => row.start,
         format: grouped,
-        width: 72,
+        width: 64,
       },
       {
         id: 'end',
@@ -39,19 +43,19 @@ function useColumns(): readonly TableColumn<OrfRow>[] {
         type: 'number',
         value: (row) => row.end,
         format: grouped,
-        width: 72,
+        width: 64,
       },
       {
         id: 'startCodon',
         header: t('proteins.col.startCodon'),
         value: (row) => row.orf.startCodon,
-        width: 78,
+        width: 62,
       },
       {
         id: 'stopCodon',
         header: t('proteins.col.stopCodon'),
         value: (row) => row.orf.stopCodon ?? '',
-        width: 78,
+        width: 62,
       },
     ],
     [language],
@@ -148,7 +152,13 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
               {rows.length === 0 ? (
                 <p class="pv-status">{t('proteins.empty.hint', { count: settings.minCodons })}</p>
               ) : (
-                <div class="pv-table">
+                // The table is as tall as its rows, up to a cap: three ORFs should not leave a field of nothing.
+                <div
+                  class="pv-table"
+                  style={{
+                    height: `${Math.min(TABLE_MAX_PX, TABLE_CHROME_PX + rows.length * TABLE_ROW_PX)}px`,
+                  }}
+                >
                   <Table
                     label={t('proteins.table.label')}
                     columns={columns}

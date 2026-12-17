@@ -176,8 +176,42 @@
 /* Table */
 
 .pv-table {
+  /* The height comes from the row count, so a short list leaves no empty field. */
   height: 340px;
   min-width: 0;
+}
+
+/* What a link does, in the workspace's own type, under the link it belongs to. */
+.pv-link {
+  position: relative;
+}
+.pv-link-hint {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  width: max-content;
+  max-width: 280px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-solid-header);
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition:
+    opacity var(--ease-fast),
+    transform var(--ease-fast);
+}
+.pv-link:hover .pv-link-hint,
+.pv-link:focus-visible .pv-link-hint {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Translation and residue strip */

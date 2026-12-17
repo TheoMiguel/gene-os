@@ -116,7 +116,12 @@ document is the only thing on screen with contrast.
   Nothing that restores or saves state lives inside it: [`SessionPersistence`](../src/project/SessionPersistence.tsx)
   is mounted once at the root, because a restore that ran on every open re-opened closed documents.
 - [`ui/studio/MapReader.tsx`](../src/ui/studio/MapReader.tsx) is a few lines of the sequence under the map,
-  sharing the document's view, for the tools whose own page is not the sequence.
+  sharing the document's view, for the tools whose own page is not the sequence. It is always plain text and
+  sizes its lines to its own width (`lineLength` and `translations` on the renderer), because the reading
+  modes belong to the Sequence tool and a longer line would only be cut off in that column.
+- [`ui/views/sequence/LayerChips.tsx`](../src/ui/views/sequence/LayerChips.tsx) switches what the views paint
+  over the sequence. It sits on the map, which is the picture those layers are drawn on; a protein record,
+  which has no map, keeps the chips in its sequence pane.
 - [`ui/studio/ToolStrip.tsx`](../src/ui/studio/ToolStrip.tsx) draws one glyph per tool on a 24×24 grid. Each
   is scaled to the same 16-unit optical size and centred by a measured transform, with a non-scaling stroke,
   and every button is a 32×32 box with no padding of its own, so the icons line up in a row and in a column.

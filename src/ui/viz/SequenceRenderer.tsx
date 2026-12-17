@@ -42,6 +42,10 @@ export interface SequenceRendererProps {
   readonly label?: string;
   /** Character width in px to use where the browser reports no layout. Default 8. */
   readonly fallbackCharWidth?: number;
+  /** Bases per line, in place of the document's own setting: a preview sizes its lines to its own width. */
+  readonly lineLength?: number;
+  /** Draw the translation rows of `view.frames`. Default true. */
+  readonly translations?: boolean;
 }
 
 const STANDARD_CODE = getGeneticCode(1);
@@ -75,8 +79,8 @@ export function SequenceRenderer(props: SequenceRendererProps) {
   const { seq, view, blockSize = 0, geneticCode = STANDARD_CODE } = props;
   const alphabet = props.alphabet ?? 'dna';
   const nucleotide = alphabet !== 'protein';
-  const lineLength = Math.max(1, view.lineLength.value);
-  const frames = nucleotide ? view.frames.value : [];
+  const lineLength = Math.max(1, props.lineLength ?? view.lineLength.value);
+  const frames = nucleotide && (props.translations ?? true) ? view.frames.value : [];
   const selection = view.selection.value;
   const caret = view.caret.value;
   const enabled = view.overlays.value;
