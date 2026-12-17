@@ -152,6 +152,40 @@ export function HydropathyBlock({
   );
 }
 
+/**
+ * The head of a chain's card: what it is, and the two things the user does with it. It belongs above the
+ * peptide it copies, not under the charts, so `OrfsView` places it at the top of the ORF card itself.
+ */
+export function ProteinHeader({
+  title,
+  subtitle,
+  protein,
+}: {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly protein: string;
+}) {
+  const copy = async () => reportCopy(await copyText(protein));
+  const save = async () =>
+    reportSave(await downloadSequence(proteinRecord(title, subtitle, protein), 'fasta'));
+  return (
+    <div class="pv-detail-head">
+      <div>
+        <h3 class="pv-detail-title">{title}</h3>
+        <p class="pv-detail-sub">{subtitle}</p>
+      </div>
+      <div class="pv-actions">
+        <button type="button" class="chip-btn" onClick={() => void copy()}>
+          {t('proteins.copyPeptide')}
+        </button>
+        <button type="button" class="chip-btn" onClick={() => void save()}>
+          {t('proteins.exportFasta')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 interface ProteinInspectorProps {
   /** Heading: the ORF's id, or the record's name. */
   readonly title: string;
@@ -161,6 +195,8 @@ interface ProteinInspectorProps {
   /** Name that identifies the protein for a UniProt or AlphaFold search; absent for an ORF. */
   readonly searchName?: string;
   readonly exportName: string;
+  /** Set false where the card already carries the head above its own content. */
+  readonly header?: boolean;
 }
 
 /**
@@ -173,40 +209,26 @@ export function ProteinInspector({
   protein,
   searchName,
   exportName,
+  header = true,
 }: ProteinInspectorProps) {
   const properties = useMemo(() => proteinProperties(protein), [protein]);
   const links = externalLinks(protein, searchName);
   const tooLong = links.some((link) => link.id === 'blastp' && !link.carriesSequence);
 
-  const copy = async () => reportCopy(await copyText(protein));
-  const save = async () =>
-    reportSave(await downloadSequence(proteinRecord(title, subtitle, protein), 'fasta'));
-
   return (
     <div class="pv-inspector">
-      <div class="pv-detail-head">
-        <div>
-          <h3 class="pv-detail-title">{title}</h3>
-          <p class="pv-detail-sub">{subtitle}</p>
-        </div>
-        <div class="pv-actions">
-          <button type="button" class="chip-btn" onClick={() => void copy()}>
-            {t('proteins.copyPeptide')}
-          </button>
-          <button type="button" class="chip-btn" onClick={() => void save()}>
-            {t('proteins.exportFasta')}
-          </button>
-        </div>
-      </div>
+      {header && <ProteinHeader title={title} subtitle={subtitle} protein={protein} />}
       <ClassStrip protein={protein} />
-      <Properties p={properties} />
-      {/* One letter needs no wide column, so the composition keeps to a readable width. */}
-      <div class="pv-composition">
-        <AminoAcidCompositionChart
-          counts={properties.composition}
-          exportName={`${exportName}-composition`}
-          height={200}
-        />
+      {/* The figures are narrow enough to sit beside the composition rather than above it. */}
+      <div class="pv-inspector-split">
+        <Properties p={properties} />
+        <div class="pv-composition">
+          <AminoAcidCompositionChart
+            counts={properties.composition}
+            exportName={`${exportName}-composition`}
+            height={200}
+          />
+        </div>
       </div>
       <div class="pv-links">
         <span class="field-label">{t('proteins.links.title')}</span>

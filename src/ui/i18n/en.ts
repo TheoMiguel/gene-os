@@ -84,6 +84,7 @@ export const en = {
   'table.filter': 'Filter rows',
   'table.rowCount': '{shown} of {total} rows',
   'table.selected': '{count} selected',
+  'table.export': 'Export',
   'table.copyTsv': 'Copy TSV',
   'table.exportCsv': 'Export CSV',
   'table.exportTsv': 'Export TSV',
@@ -465,7 +466,6 @@ export const en = {
   'proteins.stage.protein': 'Protein and hydropathy profile',
   'proteins.bridge.frames': '6 FRAMES',
   'proteins.bridge.translate': 'TRANSLATE',
-  'proteins.caption': 'frame {frame} · {aa} aa · {kda} kDa · pI {pI}',
   'proteins.empty.none': 'No ORF matches these parameters.',
   'proteins.empty.select': 'Click an ORF on the map or in the table to translate it.',
   'proteins.empty.hint':

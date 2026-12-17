@@ -232,6 +232,19 @@ describe('Table', () => {
       expect(await saved?.blob.text()).toBe(content);
     });
 
+    it('keeps the export choices behind one Export button, and closes the menu after a choice', () => {
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      URL.createObjectURL = vi.fn(() => 'blob:x');
+      URL.revokeObjectURL = vi.fn();
+      render(<Table label="Sites" columns={columns} rows={sites(2)} />);
+      const menu = document.querySelector('details.table-export') as HTMLDetailsElement;
+      expect(menu.open).toBe(false);
+      fireEvent.click(screen.getByText('Export'));
+      expect(menu.open).toBe(true);
+      fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+      expect(menu.open).toBe(false);
+    });
+
     it('exports JSON with raw typed values', async () => {
       let blob: Blob | undefined;
       URL.createObjectURL = vi.fn((b: Blob) => {

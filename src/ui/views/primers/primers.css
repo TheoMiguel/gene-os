@@ -175,43 +175,9 @@
 .card-head .stage-title {
   margin: 0;
 }
-.pop-menu {
-  position: relative;
+/* The examples menu sits at the end of the card's head; the rest of its look is in `styles/app.css`. */
+.card-head .pop-menu {
   margin-left: auto;
-}
-.pop-menu > summary {
-  display: inline-block;
-  padding: 3px 10px;
-  border: 1px solid var(--border);
-  color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  list-style: none;
-  cursor: pointer;
-  transition:
-    color var(--ease-fast),
-    border-color var(--ease-fast);
-}
-.pop-menu > summary::-webkit-details-marker {
-  display: none;
-}
-.pop-menu > summary:hover,
-.pop-menu[open] > summary {
-  color: var(--accent);
-  border-color: rgba(var(--accent-rgb), 0.5);
-}
-.pop-menu-body {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 30;
-  display: grid;
-  gap: 4px;
-  padding: 6px;
-  border: 1px solid var(--border-bright);
-  background: var(--bg-solid-header);
-  white-space: nowrap;
 }
 .primers-result {
   display: flex;

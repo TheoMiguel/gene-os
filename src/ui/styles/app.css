@@ -935,6 +935,63 @@ input[type="number"]::-webkit-inner-spin-button {
   color: var(--accent);
   font-weight: 500;
 }
+/* A button that folds a short list of actions away until it is asked for. */
+.pop-menu {
+  position: relative;
+}
+.pop-menu > summary {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  list-style: none;
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+.pop-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.pop-menu > summary:hover,
+.pop-menu[open] > summary {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+.pop-menu-body {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-solid-header);
+  white-space: nowrap;
+}
+
+/* Boxes that are on or off on their own, drawn like the segmented buttons. */
+.toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.toggle-group.column {
+  flex-direction: column;
+  align-items: stretch;
+}
+.toggle-btn {
+  min-width: 34px;
+  padding: 5px 8px;
+}
+.toggle-group.column .toggle-btn {
+  text-align: left;
+}
+
 .swatch-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -1060,7 +1117,8 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 .spec-row {
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  /* The value keeps its own width and the label gives way, so a number never breaks across lines. */
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: 12px;
   padding: 9px 0;
@@ -1077,9 +1135,9 @@ input[type="number"]::-webkit-inner-spin-button {
 .spec-value {
   justify-self: end;
   text-align: right;
+  white-space: nowrap;
   font: 500 1.05rem var(--mono);
   color: var(--fg);
-  overflow-wrap: anywhere;
 }
 .spec-unit {
   white-space: pre;

@@ -38,13 +38,6 @@
   color: var(--fg-muted);
 }
 
-.table-actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-left: auto;
-}
-
 .table-scroll {
   flex: 1;
   min-height: 0;
@@ -185,4 +178,12 @@
 .table-empty {
   padding: 16px;
   color: var(--fg-muted);
+}
+
+/* The export menu sits at the end of the toolbar, where the four buttons used to be. */
+.table-export {
+  margin-left: auto;
+}
+.table-export .pop-menu-body .export-button {
+  text-align: left;
 }
