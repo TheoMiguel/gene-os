@@ -118,9 +118,9 @@
 .pane-label {
   flex-shrink: 0;
   margin: 0 0 4px;
-  font-weight: 400;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .pane-tools {
@@ -194,8 +194,9 @@
   border: 1px solid var(--border);
   background: none;
   color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 0.66rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   cursor: pointer;
   transition:
     color var(--ease-fast),
@@ -226,7 +227,9 @@
 .pane-tools input,
 .pane-tools button {
   padding: 4px 7px;
-  font-size: 0.7rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
 }
 
 .pane-tools .icon-btn {
@@ -255,15 +258,15 @@
 
 .options {
   margin-left: auto;
-  font: 400 0.68rem var(--mono);
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
 .options summary {
   cursor: pointer;
   padding: 4px 2px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .options summary:focus-visible {
@@ -289,7 +292,9 @@
 }
 
 .tool-status {
-  font: 400 11px var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
   min-width: 4ch;
 }
@@ -325,14 +330,18 @@
 .pane-empty {
   padding: 16px;
   color: var(--fg-muted);
-  font: 400 0.76rem / 1.5 var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
 }
 
 .pane-note {
   flex-shrink: 0;
   padding-top: 4px;
   color: var(--fg-muted);
-  font: 400 0.68rem / 1.4 var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
 }
 
 .empty-hint {
@@ -350,7 +359,9 @@
 }
 .map-exports .export-button {
   padding: 3px 8px;
-  font-size: 0.66rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   background: var(--bg-solid-header);
 }
 
@@ -500,7 +511,9 @@
   min-width: 120px;
   max-width: 240px;
   padding: 6px 8px;
-  font: 400 11px / 1.45 var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg);
   background: var(--bg-solid-header);
   border: 1px solid var(--border-bright);
@@ -546,7 +559,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2px 12px;
-  font: 400 0.7rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 

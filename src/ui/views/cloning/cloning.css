@@ -28,7 +28,9 @@
 }
 
 .clone-hint {
-  font: 400 0.72rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -39,7 +41,9 @@
 }
 
 .clone-warning {
-  font: 500 0.74rem var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--danger);
 }
 
@@ -58,7 +62,9 @@
   border: 1px solid var(--border-bright);
   background: var(--bg-card);
   cursor: pointer;
-  font: 400 0.74rem var(--mono);
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
 }
 
 .clone-choice strong {
@@ -76,9 +82,9 @@
   border: 1px solid var(--border-bright);
   background: var(--bg-solid-header);
   color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  line-height: 1.45;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   opacity: 0;
   transform: translateY(-3px);
   pointer-events: none;
@@ -179,7 +185,9 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font: 400 0.76rem var(--mono);
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   cursor: pointer;
 }
 
@@ -237,7 +245,9 @@
   border: 1px solid var(--border-bright);
   border-left-width: 4px;
   background: var(--bg-card);
-  font: 400 0.76rem / 1.45 var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
 }
 
 .clone-problem {
@@ -255,10 +265,9 @@
 .clone-tag {
   display: inline-block;
   margin-right: 8px;
-  font-weight: 700;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.68rem;
 }
 
 .clone-problem .clone-tag {
@@ -280,7 +289,9 @@
 .clone-orientation {
   padding: 5px 10px;
   border: 1px solid var(--border-bright);
-  font: 500 0.72rem var(--mono);
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   cursor: pointer;
 }
 

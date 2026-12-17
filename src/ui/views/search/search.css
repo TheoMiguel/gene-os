@@ -46,7 +46,9 @@
 }
 
 .search-box input {
-  font-size: 0.9rem;
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
 }
 
 .search-options {
@@ -63,12 +65,16 @@
 }
 
 .search-view :is(.note, .empty-state) {
-  font: 400 0.72rem / 1.45 var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
 .search-view .form-error {
-  font: 500 0.74rem var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--danger);
 }
 
@@ -93,7 +99,9 @@
   align-items: center;
   gap: 8px 16px;
   min-height: 24px;
-  font: 400 0.76rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg);
 }
 

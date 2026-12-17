@@ -24,14 +24,15 @@
   gap: 10px;
 }
 .preset-name {
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   color: var(--accent);
 }
 .preset-meta {
-  font-family: var(--mono);
-  font-size: 0.66rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 .preset-rows {
@@ -77,20 +78,22 @@
 }
 .preset-detail-name {
   margin: 0;
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font: var(--font-title-3);
+  letter-spacing: var(--track-title-3);
+  text-transform: none;
   color: var(--accent);
 }
 .preset-desc {
   margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.35;
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
 }
 .preset-source {
   margin: 0;
-  font-family: var(--mono);
-  font-size: 0.64rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
   overflow-wrap: anywhere;
 }

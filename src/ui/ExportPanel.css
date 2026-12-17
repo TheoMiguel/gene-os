@@ -12,10 +12,9 @@
   background: var(--bg-card);
   border: 1px solid var(--border-bright);
   color: var(--fg);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   cursor: pointer;
 }
 .export-menu-btn:hover,
@@ -48,8 +47,9 @@
   box-shadow: 0 16px 38px var(--shadow);
 }
 .export-doc-name {
-  font-family: var(--mono);
-  font-size: 0.74rem;
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   color: var(--accent);
   overflow-wrap: anywhere;
 }
@@ -82,10 +82,14 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 0.78rem;
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
 }
 .export-hint {
-  font-size: 0.72rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 .export-panel .export-button:disabled {

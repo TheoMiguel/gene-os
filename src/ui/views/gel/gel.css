@@ -15,10 +15,9 @@
   flex-wrap: wrap;
 }
 .gel-title {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: var(--font-title-3);
+  letter-spacing: var(--track-title-3);
+  text-transform: none;
   color: var(--accent);
 }
 .gel-controls {
@@ -47,14 +46,16 @@
   accent-color: var(--accent);
 }
 .gel-agarose output {
-  font-family: var(--mono);
-  font-size: 0.76rem;
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   min-width: 4.5em;
 }
 .gel-suggested {
-  font-size: 0.65rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
-  font-family: var(--mono);
 }
 .gel-figure {
   display: flex;
@@ -135,22 +136,25 @@
   border: 1px solid var(--warn);
   background: rgba(217, 167, 91, 0.1);
   color: var(--fg);
-  font-size: 0.74rem;
-  line-height: 1.45;
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
 }
 .gel-warning strong {
   color: var(--warn);
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
 }
 .gel-warning button {
   padding: 3px 8px;
-  font-size: 0.68rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
 }
 .gel-empty {
-  font-family: var(--mono);
-  font-size: 0.72rem;
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--fg-muted);
 }

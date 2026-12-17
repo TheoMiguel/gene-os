@@ -19,8 +19,9 @@
 
 /* The same chip the rest of the workspace uses, so an export button is not its own kind of button. */
 .export-button {
-  font: 500 0.67rem / 1 var(--mono);
-  letter-spacing: 0.04em;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   padding: 5px 8px;
   color: var(--fg-muted);
   background: var(--bg-card);
@@ -58,9 +59,9 @@
 }
 
 .chart-title {
-  font: 600 13px / 1.2 var(--sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: var(--font-title-3);
+  letter-spacing: var(--track-title-3);
+  text-transform: none;
   color: var(--fg);
 }
 
@@ -146,7 +147,9 @@
   z-index: 3;
   min-width: 120px;
   padding: 6px 8px;
-  font: 400 11px / 1.5 var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg);
   background: var(--bg-solid-header);
   border: 1px solid var(--border-bright);

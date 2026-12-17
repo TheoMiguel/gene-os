@@ -62,9 +62,9 @@
   border: 1px solid var(--border-bright);
   background: var(--bg-solid-header);
   color: var(--fg);
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   white-space: nowrap;
   opacity: 0;
   transform: translateY(-3px);
@@ -182,9 +182,8 @@
   border: 0;
   background: var(--chrome-1);
   color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   text-align: left;
   cursor: pointer;
@@ -225,10 +224,9 @@
   border: 1px solid var(--accent);
   background: var(--bg-solid-header);
   color: var(--accent);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   cursor: pointer;
   animation: map-action-pulse 2.6s ease-in-out infinite;
 }
@@ -275,14 +273,15 @@
 }
 .map-action-title {
   color: var(--fg);
-  font-family: var(--sans);
-  font-size: 0.78rem;
+  font: var(--font-title-3);
+  letter-spacing: var(--track-title-3);
+  text-transform: none;
 }
 .map-action-detail {
   color: var(--fg-muted);
-  font-family: var(--sans);
-  font-size: 0.7rem;
-  line-height: 1.3;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
 }
 
 /* --------------------------------------------------------------- canvas */
@@ -438,13 +437,15 @@
 
 .proposal-title {
   color: var(--fg);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font: var(--font-title-3);
+  letter-spacing: var(--track-title-3);
+  text-transform: none;
 }
 .proposal-detail {
   color: var(--fg-muted);
-  font-size: 0.7rem;
-  line-height: 1.3;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
 }
 
 /* ------------------------------------------------------------ status bar */
@@ -457,8 +458,9 @@
   padding: 0 14px;
   border-top: 1px solid var(--border);
   background: var(--chrome-1);
-  font-family: var(--mono);
-  font-size: 0.68rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 .status-doc {
