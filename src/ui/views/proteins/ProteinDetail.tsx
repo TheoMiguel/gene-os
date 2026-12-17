@@ -232,9 +232,12 @@ export function ProteinInspector({
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              title={t(link.carriesSequence ? 'proteins.link.hintPeptide' : 'proteins.link.hint')}
             >
               {t(LINK_LABELS[link.id])}
+              {/* The app's own note rather than the browser's tooltip, which arrives late and in another type. */}
+              <span class="pv-link-hint" aria-hidden="true">
+                {t(link.carriesSequence ? 'proteins.link.hintPeptide' : 'proteins.link.hint')}
+              </span>
             </a>
           ))}
         </div>

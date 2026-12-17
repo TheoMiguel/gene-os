@@ -5,16 +5,16 @@ import type { PrimerBinding, Span } from '../../../engine/types';
 import { useAnalysis } from '../../../state/analysis';
 import type { SeqDocument } from '../../../state/documents';
 import { useAdvanced } from '../../../state/settings';
-import { OVERLAY_KINDS, type OverlayKind, viewOf } from '../../../state/view';
+import { viewOf } from '../../../state/view';
 import { copyText } from '../../export/clipboard';
 import { reportCopy, reportSave } from '../../export/feedback';
 import { downloadSequence } from '../../export/sequence';
 import { type MessageKey, t } from '../../i18n';
 import { shortcuts } from '../../shortcuts';
-import { OVERLAY_COLORS } from '../../viz/colors';
 import { featureOverlays, primerOverlays, restrictionOverlays, searchOverlays } from '../../viz/overlays';
 import { SequenceRenderer } from '../../viz/SequenceRenderer';
 import { useElementSize } from '../../viz/useContainerSize';
+import { LayerChips } from './LayerChips';
 import { longestSpan } from './mapModel';
 import { Segmented } from './Segmented';
 import {
@@ -36,12 +36,6 @@ const MODE_KEYS = {
   blocks: 'sv.seq.modeBlocks',
   sixFrame: 'sv.seq.modeSix',
   singleFrame: 'sv.seq.modeOne',
-} as const;
-const OVERLAY_KEYS = {
-  feature: 'sv.seq.showFeatures',
-  restriction: 'sv.seq.showSites',
-  search: 'sv.seq.showHits',
-  primer: 'sv.seq.showPrimers',
 } as const;
 const FRAMES = ALL_FRAMES;
 
@@ -78,7 +72,6 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
   const caret = view.caret.value;
   const search = view.search.value;
   const hits = view.hits.value;
-  const enabled = view.overlays.value;
   const protein = record.alphabet === 'protein';
   const advanced = useAdvanced();
   const codeId = prefs.geneticCode.value;
@@ -260,23 +253,8 @@ export function SequencePane({ doc, scan, shown }: SequencePaneProps) {
                 : t('sv.seq.hits', { count: hits.length.toLocaleString() })}
           </span>
         </div>
-        <fieldset class="highlights">
-          <legend class="field-label">{t('sv.seq.layers')}</legend>
-          {OVERLAY_KINDS.filter((kind) => !protein || kind === 'search').map((kind: OverlayKind) => (
-            <button
-              key={kind}
-              type="button"
-              class={enabled[kind] ? 'highlight-chip on' : 'highlight-chip'}
-              aria-pressed={enabled[kind]}
-              onClick={() => {
-                view.overlays.value = { ...enabled, [kind]: !enabled[kind] };
-              }}
-            >
-              <span class="highlight-dot" style={{ background: OVERLAY_COLORS[kind] }} aria-hidden="true" />
-              {t(OVERLAY_KEYS[kind])}
-            </button>
-          ))}
-        </fieldset>
+        {/* A record with no map keeps the layer chips here; otherwise they live on the map. */}
+        {protein && <LayerChips view={view} protein />}
         <details class="options">
           <summary>{t('sv.seq.options')}</summary>
           <div class="options-body">

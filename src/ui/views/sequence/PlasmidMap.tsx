@@ -6,6 +6,7 @@ import { t } from '../../i18n';
 import { useElementSize } from '../../viz/useContainerSize';
 import { CircularOverlay, CircularStatic } from './CircularContent';
 import { buildCircularScene } from './circularMap';
+import { LayerChips } from './LayerChips';
 import { LinearOverlay, LinearStatic } from './LinearContent';
 import { buildLinearScene } from './linearMap';
 import type { MapItem } from './mapItems';
@@ -305,6 +306,8 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
         <button type="button" class="export-button" disabled={!isZoomed} onClick={resetZoom}>
           {t('sv.map.zoomReset')}
         </button>
+        {/* What is painted over the sequence is switched here, on the picture it is painted on. */}
+        <LayerChips view={view} />
       </div>
       <div
         class="map-stage"
