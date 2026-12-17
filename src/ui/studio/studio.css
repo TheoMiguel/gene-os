@@ -23,10 +23,13 @@
 .tool-btn {
   position: relative;
   flex: 0 0 auto;
-  width: 36px;
+  /* Square, so the box around the active tool is the same shape everywhere, including the map's own button. */
+  width: 32px;
   height: 32px;
   display: grid;
   place-items: center;
+  /* The app's buttons carry padding; here the box is the whole button, so the glyph sits in its middle. */
+  padding: 0;
   border: 1px solid transparent;
   background: none;
   color: var(--fg-muted);
@@ -129,7 +132,11 @@
 }
 .map-fold {
   flex: 0 0 auto;
-  padding: 4px 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   border: 1px solid transparent;
   background: none;
   color: var(--fg-dim);
@@ -141,10 +148,10 @@
   color: var(--accent);
   border-color: var(--border);
 }
-/* Folded, it is the way back to the map, so it is bigger and brighter than the tools under it. */
+/* Folded, it is the way back to the map: the same box as a tool, but brighter. */
 .side-panel.folded .map-fold {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   margin-bottom: 4px;
   display: grid;
   place-items: center;
@@ -336,49 +343,72 @@
   gap: 6px;
   max-width: min(560px, calc(100% - 12px));
 }
-.proposal-close {
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  background: var(--bg-solid-header);
-  color: var(--fg-muted);
-  font-size: 0.85rem;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    color var(--ease-fast),
-    border-color var(--ease-fast);
-}
-.proposal-close:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-}
 .proposal {
   position: relative;
-  display: grid;
-  gap: 1px;
+  display: flex;
+  align-items: stretch;
   animation: panel-in 0.16s ease both;
   box-shadow: 0 6px 18px rgb(0 0 0 / 35%);
-  flex: 0 1 300px;
+  flex: 0 1 320px;
   max-width: 420px;
-  padding: 6px 10px;
   border: 1px solid var(--border);
   border-left: 2px solid rgba(var(--accent-rgb), 0.55);
   /* It floats over the page, so it needs a solid back, not the card's translucent one. */
   background: var(--bg-solid-header);
-  text-align: left;
-  cursor: pointer;
   transition:
-    background 0.12s ease,
-    border-color 0.12s ease;
+    background var(--ease-fast),
+    border-color var(--ease-fast);
 }
 .proposal:hover {
   background: var(--bg-hover);
   border-left-color: var(--accent);
 }
+.proposal-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+/* The × is part of the card: its own button, inside the card's border. */
+.proposal-close {
+  flex: 0 0 auto;
+  width: 22px;
+  align-self: flex-start;
+  padding: 4px 0 0;
+  border: 0;
+  background: none;
+  color: var(--fg-dim);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--ease-fast);
+}
+.proposal-close:hover {
+  color: var(--accent);
+}
+
+/* The cards fade and lift away rather than blinking out. */
+.proposal-bar.leaving {
+  pointer-events: none;
+  animation: proposal-out 0.22s ease forwards;
+}
+@keyframes proposal-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proposal-bar.leaving {
+    animation-duration: 0.01s;
+  }
+}
+
 /* The top border fills over the five seconds the card is staying, and holds while the pointer is on it. */
 .proposal-timer {
   position: absolute;
@@ -405,6 +435,7 @@
     width: calc(100% + 2px);
   }
 }
+
 .proposal-title {
   color: var(--fg);
   font-size: 0.8rem;

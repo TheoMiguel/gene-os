@@ -144,7 +144,7 @@
 .icon-btn {
   display: grid;
   place-items: center;
-  width: 28px;
+  width: 26px;
   height: 26px;
   padding: 0;
   border: 1px solid var(--border);

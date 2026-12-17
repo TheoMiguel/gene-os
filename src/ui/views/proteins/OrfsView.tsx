@@ -16,23 +16,22 @@ import { SixFrame } from './SixFrame';
 
 type Mode = 'orfs' | 'frames';
 
-const PEPTIDE_PREVIEW = 36;
 const grouped = (value: unknown) => Number(value).toLocaleString();
-const fixed = (digits: number) => (value: unknown) => Number(value).toFixed(digits);
 
 function useColumns(): readonly TableColumn<OrfRow>[] {
   const language = appSettings.value.language;
+  // Only what picks an ORF out of the list: everything about the protein itself is in the summary below.
   return useMemo(
     () => [
-      { id: 'id', header: t('proteins.col.id'), value: (row) => row.id, width: 84 },
-      { id: 'frame', header: t('proteins.col.frame'), value: (row) => frameLabel(row.frame), width: 72 },
+      { id: 'id', header: t('proteins.col.id'), value: (row) => row.id, width: 64 },
+      { id: 'frame', header: t('proteins.col.frame'), value: (row) => frameLabel(row.frame), width: 54 },
       {
         id: 'start',
         header: t('proteins.col.start'),
         type: 'number',
         value: (row) => row.start,
         format: grouped,
-        width: 100,
+        width: 72,
       },
       {
         id: 'end',
@@ -40,62 +39,19 @@ function useColumns(): readonly TableColumn<OrfRow>[] {
         type: 'number',
         value: (row) => row.end,
         format: grouped,
-        width: 100,
-      },
-      {
-        id: 'aa',
-        header: t('proteins.col.length'),
-        type: 'number',
-        value: (row) => row.lengthAa,
-        format: grouped,
-        width: 100,
-      },
-      {
-        id: 'weight',
-        header: t('proteins.col.weight'),
-        type: 'number',
-        value: (row) => row.weight,
-        format: (value) => Math.round(Number(value)).toLocaleString(),
-        width: 160,
-      },
-      {
-        id: 'pI',
-        header: t('proteins.col.pI'),
-        type: 'number',
-        value: (row) => row.pI,
-        format: fixed(2),
         width: 72,
-      },
-      {
-        id: 'gravy',
-        header: t('proteins.col.gravy'),
-        type: 'number',
-        value: (row) => row.gravy,
-        format: fixed(3),
-        width: 84,
       },
       {
         id: 'startCodon',
         header: t('proteins.col.startCodon'),
         value: (row) => row.orf.startCodon,
-        width: 100,
+        width: 78,
       },
       {
         id: 'stopCodon',
         header: t('proteins.col.stopCodon'),
         value: (row) => row.orf.stopCodon ?? '',
-        width: 100,
-      },
-      {
-        id: 'peptide',
-        header: t('proteins.col.peptide'),
-        value: (row) => row.orf.protein,
-        format: (value) => {
-          const text = String(value);
-          return text.length > PEPTIDE_PREVIEW ? `${text.slice(0, PEPTIDE_PREVIEW)}…` : text;
-        },
-        width: 300,
-        align: 'start',
+        width: 78,
       },
     ],
     [language],
@@ -186,56 +142,43 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
                 exportName={`${record.name}-orf-map`}
               />
             </div>
-            <div class="pv-bridge" aria-hidden="true">
-              <span>{t('proteins.bridge.frames')}</span>
-              <div class="pv-bridge-pill">{t('proteins.bridge.translate')}</div>
-              <span>→</span>
-            </div>
+            {/* The list of ORFs belongs beside the map it picks from, not under everything else. */}
             <div class="pv-stage-col">
-              <h2 class="stage-title">{t('proteins.stage.protein')}</h2>
-              {selected ? (
-                <>
-                  <p class="pv-caption">
-                    <strong>{selected.id}</strong> ·{' '}
-                    {t('proteins.caption', {
-                      frame: frameLabel(selected.frame),
-                      aa: selected.lengthAa.toLocaleString(),
-                      kda: (selected.weight / 1000).toFixed(1),
-                      pI: selected.pI.toFixed(2),
-                    })}
-                  </p>
-                  <Translation protein={selected.orf.protein} />
-                  <HydropathyBlock
-                    protein={selected.orf.protein}
-                    window={settings.hydropathyWindow}
-                    exportName={`${record.name}-${selected.id}`}
-                  />
-                </>
+              <h2 class="stage-title">{t('proteins.stage.list')}</h2>
+              {rows.length === 0 ? (
+                <p class="pv-status">{t('proteins.empty.hint', { count: settings.minCodons })}</p>
               ) : (
-                <p class="pv-note">
-                  {rows.length === 0 ? t('proteins.empty.none') : t('proteins.empty.select')}
-                </p>
+                <div class="pv-table">
+                  <Table
+                    label={t('proteins.table.label')}
+                    columns={columns}
+                    rows={rows}
+                    exportName={`${record.name}-orfs`}
+                    onRowClick={(row) => selectOrf(doc.id, row.orf)}
+                  />
+                </div>
               )}
             </div>
           </div>
 
-          {rows.length === 0 ? (
-            <p class="pv-status">{t('proteins.empty.hint', { count: settings.minCodons })}</p>
-          ) : (
-            <div class="pv-table">
-              <Table
-                label={t('proteins.table.label')}
-                columns={columns}
-                rows={rows}
-                exportName={`${record.name}-orfs`}
-                onRowClick={(row) => selectOrf(doc.id, row.orf)}
-              />
-            </div>
-          )}
-
-          {selected && (
+          {selected ? (
             <div class="bracket-box pv-card">
               <div class="bracket-inner" />
+              <p class="pv-caption">
+                <strong>{selected.id}</strong> ·{' '}
+                {t('proteins.caption', {
+                  frame: frameLabel(selected.frame),
+                  aa: selected.lengthAa.toLocaleString(),
+                  kda: (selected.weight / 1000).toFixed(1),
+                  pI: selected.pI.toFixed(2),
+                })}
+              </p>
+              <Translation protein={selected.orf.protein} />
+              <HydropathyBlock
+                protein={selected.orf.protein}
+                window={settings.hydropathyWindow}
+                exportName={`${record.name}-${selected.id}`}
+              />
               <ProteinInspector
                 title={selected.id}
                 subtitle={t('proteins.subtitle', {
@@ -248,6 +191,8 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
                 exportName={`${record.name}-${selected.id}`}
               />
             </div>
+          ) : (
+            rows.length > 0 && <p class="pv-note">{t('proteins.empty.select')}</p>
           )}
         </>
       )}

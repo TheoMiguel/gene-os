@@ -214,11 +214,14 @@ export function ProteinInspector({
       </div>
       <ClassStrip protein={protein} />
       <Properties p={properties} />
-      <AminoAcidCompositionChart
-        counts={properties.composition}
-        exportName={`${exportName}-composition`}
-        height={200}
-      />
+      {/* One letter needs no wide column, so the composition keeps to a readable width. */}
+      <div class="pv-composition">
+        <AminoAcidCompositionChart
+          counts={properties.composition}
+          exportName={`${exportName}-composition`}
+          height={200}
+        />
+      </div>
       <div class="pv-links">
         <span class="field-label">{t('proteins.links.title')}</span>
         <div class="pv-link-row">
@@ -229,12 +232,14 @@ export function ProteinInspector({
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
+              title={t(link.carriesSequence ? 'proteins.link.hintPeptide' : 'proteins.link.hint')}
             >
               {t(LINK_LABELS[link.id])}
             </a>
           ))}
         </div>
-        <p class="pv-note">{tooLong ? t('proteins.links.tooLong') : t('proteins.links.privacy')}</p>
+        {/* What a link does on click is on the link itself now, so the row needs no paragraph under it. */}
+        {tooLong && <p class="pv-note">{t('proteins.links.tooLong')}</p>}
       </div>
     </div>
   );

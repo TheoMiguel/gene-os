@@ -14,59 +14,72 @@ const keyOf = (list: readonly Suggestion[]) => list.map((suggestion) => suggesti
 
 /** How long a set of proposals stays on screen before it gets out of the way. */
 export const PROPOSAL_MS = 5000;
+/** How long the cards take to fade out once their time is up. */
+export const PROPOSAL_FADE_MS = 220;
 
 function Cards({ doc, list }: { readonly doc: SeqDocument; readonly list: readonly Suggestion[] }) {
-  const [hidden, setHidden] = useState(false);
+  const [state, setState] = useState<'on' | 'leaving' | 'gone'>('on');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const stop = () => {
+  const fade = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clear = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   };
-  const start = () => {
-    stop();
-    timer.current = setTimeout(() => setHidden(true), PROPOSAL_MS);
+  // Leaving is a state of its own, so the cards fade and slide out instead of vanishing between two frames.
+  const leave = () => {
+    clear();
+    setState('leaving');
+    fade.current = setTimeout(() => setState('gone'), PROPOSAL_FADE_MS);
   };
-  // One timer for the life of this set of proposals: the parent gives the component a new key when the set
-  // changes, so there is no stale timer to leave a card on screen.
+  const start = () => {
+    clear();
+    timer.current = setTimeout(leave, PROPOSAL_MS);
+  };
   useEffect(() => {
     start();
-    return stop;
+    return () => {
+      clear();
+      if (fade.current) clearTimeout(fade.current);
+    };
   }, []);
 
-  if (list.length === 0 || hidden) return null;
+  if (list.length === 0 || state === 'gone') return null;
   return (
     <section
-      class="proposal-bar"
+      class={state === 'leaving' ? 'proposal-bar leaving' : 'proposal-bar'}
       aria-label={t('studio.actions')}
-      onPointerEnter={stop}
-      onPointerLeave={start}
+      onPointerEnter={clear}
+      onPointerLeave={() => state === 'on' && start()}
     >
       {list.map((suggestion) => (
-        <button
-          key={suggestion.id}
-          type="button"
-          class="proposal"
-          onClick={() => {
-            sfx('click');
-            setHidden(true);
-            applySuggestion(doc, suggestion);
-          }}
-        >
+        // The card is a frame around two buttons: the proposal itself and the × that sends it away, so the
+        // close button sits inside the card's own border.
+        <div key={suggestion.id} class="proposal">
           {/* The top border fills as the five seconds run out, so the card says how long it is staying. */}
           <span class="proposal-timer" aria-hidden="true" />
-          <span class="proposal-title">{t(suggestion.titleKey, suggestion.titleParams)}</span>
-          <span class="proposal-detail">{t(suggestion.detailKey, suggestion.detailParams)}</span>
-        </button>
+          <button
+            type="button"
+            class="proposal-main"
+            onClick={() => {
+              sfx('click');
+              leave();
+              applySuggestion(doc, suggestion);
+            }}
+          >
+            <span class="proposal-title">{t(suggestion.titleKey, suggestion.titleParams)}</span>
+            <span class="proposal-detail">{t(suggestion.detailKey, suggestion.detailParams)}</span>
+          </button>
+          <button
+            type="button"
+            class="proposal-close"
+            aria-label={t('studio.dismiss')}
+            title={t('studio.dismiss')}
+            onClick={leave}
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
       ))}
-      <button
-        type="button"
-        class="proposal-close"
-        aria-label={t('studio.dismiss')}
-        title={t('studio.dismiss')}
-        onClick={() => setHidden(true)}
-      >
-        <span aria-hidden="true">×</span>
-      </button>
     </section>
   );
 }
