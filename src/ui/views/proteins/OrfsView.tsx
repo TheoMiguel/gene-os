@@ -18,9 +18,8 @@ type Mode = 'orfs' | 'frames';
 
 const grouped = (value: unknown) => Number(value).toLocaleString();
 /** The table's own furniture (filter row, header, borders) and one row, in px; see `ui/table`. */
-const TABLE_CHROME_PX = 78;
-const TABLE_ROW_PX = 28;
-const TABLE_MAX_PX = 340;
+/** Rows the ORF table shows before it starts scrolling. Fewer rows than this make it shorter, not emptier. */
+const TABLE_ROWS = 10;
 
 function useColumns(): readonly TableColumn<OrfRow>[] {
   const language = appSettings.value.language;
@@ -152,19 +151,16 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
               {rows.length === 0 ? (
                 <p class="pv-status">{t('proteins.empty.hint', { count: settings.minCodons })}</p>
               ) : (
-                // The table is as tall as its rows, up to a cap: three ORFs should not leave a field of nothing.
-                <div
-                  class="pv-table"
-                  style={{
-                    height: `${Math.min(TABLE_MAX_PX, TABLE_CHROME_PX + rows.length * TABLE_ROW_PX)}px`,
-                  }}
-                >
+                // The table takes the height of its own rows, up to `TABLE_ROWS`: three ORFs neither leave a
+                // field of nothing nor get cut off, whatever the toolbar above them measures.
+                <div class="pv-table">
                   <Table
                     label={t('proteins.table.label')}
                     columns={columns}
                     rows={rows}
                     exportName={`${record.name}-orfs`}
                     onRowClick={(row) => selectOrf(doc.id, row.orf)}
+                    fitRows={TABLE_ROWS}
                   />
                 </div>
               )}

@@ -346,6 +346,7 @@ export const en = {
   'summary.org.why.unknownShort': 'Only {length} bases: too short to place by composition.',
   'summary.org.why.unknown':
     '{length} bases with few long genes: the composition does not point to one source.',
+  'summary.kpi.panel': 'Sequence figures',
   'summary.kpi.length': 'Length',
   'summary.kpi.type': 'Sequence type',
   'summary.kpi.topology': 'Topology',
@@ -495,6 +496,7 @@ export const en = {
   'proteins.class.polar': 'Polar',
   'proteins.class.basic': 'Basic',
   'proteins.class.acidic': 'Acidic',
+  'proteins.prop.panel': 'Protein properties',
   'proteins.prop.length': 'Length',
   'proteins.prop.weight': 'Molecular weight',
   'proteins.prop.pI': 'Isoelectric point',

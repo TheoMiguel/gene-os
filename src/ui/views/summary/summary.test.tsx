@@ -50,7 +50,7 @@ function failing(kind: AnalysisJob['kind'], reason: string): AnalysisBackend {
 }
 
 const card = (id: string) => document.querySelector(`[data-kpi="${id}"]`) as HTMLElement;
-const cardValue = (id: string) => card(id).querySelector('.kpi-val')?.textContent?.trim();
+const cardValue = (id: string) => card(id).querySelector('.spec-value')?.textContent?.trim();
 
 function deferredBackend() {
   const jobs: { job: AnalysisJob; done: (o: AnalysisOutcome) => void }[] = [];

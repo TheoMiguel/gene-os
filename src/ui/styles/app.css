@@ -1038,3 +1038,81 @@ input[type="number"]::-webkit-inner-spin-button {
     transition: none;
   }
 }
+
+/* ---------------------------------------------------------------- spec sheet */
+
+/* One panel of figures, label left and value right, as a datasheet reads. Shared by the summary and the ORF card. */
+.spec-sheet {
+  padding: 2px 0;
+  min-width: 0;
+}
+.spec-columns {
+  display: flex;
+  align-items: flex-start;
+}
+.spec-column {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 14px;
+}
+.spec-column + .spec-column {
+  border-left: 1px solid var(--border);
+}
+.spec-row {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 9px 0;
+}
+.spec-row + .spec-row {
+  border-top: 1px dashed var(--border);
+}
+.spec-label {
+  font: 400 0.62rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--fg-muted);
+}
+.spec-value {
+  justify-self: end;
+  text-align: right;
+  font: 500 1.05rem var(--mono);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.spec-unit {
+  white-space: pre;
+  font-size: 0.66rem;
+  color: var(--fg-muted);
+}
+.spec-sub {
+  /* The whole width of the column, so a long note wraps over fewer lines than the value's column allows. */
+  grid-column: 1 / -1;
+  justify-self: end;
+  text-align: right;
+  font: 400 0.65rem / 1.35 var(--mono);
+  color: var(--accent);
+}
+.spec-skeleton {
+  display: inline-block;
+  width: 72px;
+  height: 0.95rem;
+  background: var(--bg-hover);
+  border-radius: 2px;
+  animation: spec-pulse 1.4s ease-in-out infinite;
+}
+.spec-skeleton.small {
+  width: 54px;
+  height: 0.7rem;
+}
+@keyframes spec-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spec-skeleton {
+    animation: none;
+  }
+}

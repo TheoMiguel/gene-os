@@ -143,7 +143,8 @@ describe('Proteins view of a protein record', () => {
     render(<Proteins doc={doc} />);
     expect(screen.queryByRole('grid')).toBeNull();
     expect(await screen.findByRole('heading', { name: 'P69905' })).toBeTruthy();
-    expect(screen.getByText(`${chain.length} aa`)).toBeTruthy();
+    // The row sets the unit in its own smaller type, so the length and `aa` are two nodes of one line.
+    expect(screen.getByText('Length').parentElement?.textContent).toContain(`${chain.length} aa`);
     const uniprot = screen.getByRole('link', { name: 'UniProt' }) as HTMLAnchorElement;
     expect(new URL(uniprot.href).searchParams.get('query')).toBe('P69905');
   });

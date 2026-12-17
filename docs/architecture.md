@@ -146,6 +146,14 @@ document is the only thing on screen with contrast.
   fills the tool's own inputs (the design region, the chosen enzymes, the search box), switches to the tool
   and scrolls to the section that answers it. The primer design a proposal runs is the design the Design
   button runs, because both call [`runDesign`](../src/ui/views/primers/runDesign.ts).
+- [`ui/SpecSheet.tsx`](../src/ui/SpecSheet.tsx) is the one way a view states its figures: a single panel of
+  label-left, value-right lines, the unit set smaller than the number and the note under it, in as many
+  columns as the panel's measured width allows (the summary takes two, the ORF card three). A separate tile
+  per figure wasted the height; one datasheet reads top to bottom. A row whose value has not arrived keeps
+  its line and shows a placeholder, so nothing moves when the scan answers.
+- [`ui/table/Table.tsx`](../src/ui/table/Table.tsx) takes `fitRows` where a view wants the table to be as
+  tall as its own rows: the scroller shrinks to its content and stops at that many rows. The toolbar and the
+  header are measured by the browser, never estimated, because an estimate cut the last rows off.
 - [`ui/studio/tiles`](../src/ui/studio/tiles/Tiles.tsx) is the stack of panes a view hands the user: drag a
   title bar to reorder, drag the line between two tiles to share their height, fold one to its title bar. The
   stack runs down the page or across it: dragging a tile to the left or right edge turns it into columns, and
