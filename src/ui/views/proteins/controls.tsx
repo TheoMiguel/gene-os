@@ -129,6 +129,48 @@ export function NumberField({
   );
 }
 
+/** One box of a `ToggleGroup`. */
+export interface ToggleOption<T> {
+  readonly value: T;
+  readonly label: string;
+  readonly on: boolean;
+}
+
+/**
+ * A set of boxes that light up when they are on: the same furniture as the segmented buttons, but each box
+ * stands on its own. `column` stacks them instead of laying them in a row.
+ */
+export function ToggleGroup<T extends string | number>({
+  legend,
+  options,
+  onToggle,
+  column,
+}: {
+  readonly legend: string;
+  readonly options: readonly ToggleOption<T>[];
+  readonly onToggle: (value: T, on: boolean) => void;
+  readonly column?: boolean;
+}) {
+  return (
+    <fieldset class="settings-field view-field">
+      <legend class="field-label">{legend}</legend>
+      <div class={column ? 'toggle-group column' : 'toggle-group'}>
+        {options.map((option) => (
+          <label key={String(option.value)} class="seg-btn toggle-btn">
+            <input
+              type="checkbox"
+              class="visually-hidden"
+              checked={option.on}
+              onChange={(event) => onToggle(option.value, event.currentTarget.checked)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 /** A labelled checkbox. */
 export function CheckField({
   label,

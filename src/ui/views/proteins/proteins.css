@@ -12,18 +12,16 @@
   min-width: 0;
 }
 
+/* Every control of the scan in one wrapping row, so the panel costs as few rows as the width allows. */
 .pv-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 22px;
+  gap: 10px 18px;
   align-items: flex-start;
 }
 
 .pv-params {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 22px;
-  align-items: flex-start;
+  display: contents;
 }
 
 .view-field {
@@ -31,13 +29,12 @@
 }
 
 .pv-controls input[type="number"] {
-  width: 110px;
+  width: 84px;
 }
 
-.pv-check-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
+/* The genetic code names are long: the box keeps to a readable width and the name is cut, not the row. */
+.pv-controls select {
+  max-width: 230px;
 }
 
 .view-check:focus-within {
@@ -74,8 +71,22 @@
   align-items: start;
   padding: 16px 18px;
 }
+/* The figures and the composition chart side by side; they stack when the card is too narrow for both. */
+.pv-inspector-split {
+  display: grid;
+  /* The figures take a little more than half, which is what two columns of them need. */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+@media (max-width: 1100px) {
+  .pv-inspector-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .pv-composition {
-  max-width: 560px;
+  min-width: 0;
 }
 
 @media (max-width: 920px) {
@@ -88,12 +99,6 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-
-.pv-caption {
-  margin: 0 0 6px;
-  font: 400 0.7rem var(--mono);
-  color: var(--cyan);
 }
 
 /* Map */
@@ -310,11 +315,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-/* The properties panel of the ORF card, above the composition chart. */
-.pv-inspector .spec-sheet {
-  margin-bottom: 14px;
 }
 
 .pv-kpi-grid {

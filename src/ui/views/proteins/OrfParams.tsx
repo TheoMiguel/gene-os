@@ -1,7 +1,7 @@
 import { ALL_FRAMES, type Frame, GENETIC_CODES } from '../../../engine/translate';
 import type { Topology } from '../../../engine/types';
 import { t } from '../../i18n';
-import { CheckField, NumberField, SegmentedField, SelectField } from './controls';
+import { NumberField, SegmentedField, SelectField, ToggleGroup } from './controls';
 import { frameLabel } from './orfRows';
 import type { OrfSettings } from './orfSession';
 
@@ -46,19 +46,15 @@ export function OrfParams({ docId, settings, topology, advanced, onChange }: Orf
       />
       {advanced && (
         <>
-          <fieldset class="settings-field view-field">
-            <legend class="field-label">{t('proteins.param.frames')}</legend>
-            <div class="pv-check-row">
-              {ALL_FRAMES.map((frame) => (
-                <CheckField
-                  key={frame}
-                  label={frameLabel(frame)}
-                  checked={settings.frames.includes(frame)}
-                  onChange={(on) => toggleFrame(frame, on)}
-                />
-              ))}
-            </div>
-          </fieldset>
+          <ToggleGroup
+            legend={t('proteins.param.frames')}
+            options={ALL_FRAMES.map((frame) => ({
+              value: frame,
+              label: frameLabel(frame),
+              on: settings.frames.includes(frame),
+            }))}
+            onToggle={(frame, on) => toggleFrame(frame, on)}
+          />
           <SelectField
             id={`${docId}-orf-code`}
             label={t('proteins.param.table')}
@@ -74,23 +70,26 @@ export function OrfParams({ docId, settings, topology, advanced, onChange }: Orf
             max={51}
             onCommit={(hydropathyWindow) => onChange({ hydropathyWindow })}
           />
-          <fieldset class="settings-field view-field">
-            <legend class="field-label">{t('proteins.param.report')}</legend>
-            <div class="pv-check-row">
-              <CheckField
-                label={t('proteins.param.allStarts')}
-                checked={!settings.longestOnly}
-                onChange={(on) => onChange({ longestOnly: !on })}
-              />
-              {topology === 'linear' && (
-                <CheckField
-                  label={t('proteins.param.openEnded')}
-                  checked={settings.openEnded}
-                  onChange={(openEnded) => onChange({ openEnded })}
-                />
-              )}
-            </div>
-          </fieldset>
+          {/* Two long labels: stacked, they take one column of the row instead of two. */}
+          <ToggleGroup
+            legend={t('proteins.param.report')}
+            column
+            options={[
+              { value: 'allStarts', label: t('proteins.param.allStarts'), on: !settings.longestOnly },
+              ...(topology === 'linear'
+                ? [
+                    {
+                      value: 'openEnded',
+                      label: t('proteins.param.openEnded'),
+                      on: settings.openEnded,
+                    },
+                  ]
+                : []),
+            ]}
+            onToggle={(option, on) =>
+              onChange(option === 'allStarts' ? { longestOnly: !on } : { openEnded: on })
+            }
+          />
         </>
       )}
     </div>

@@ -73,6 +73,10 @@ export function Table<Row>(props: TableProps<Row>) {
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
   const [active, setActive] = useState(0);
   const anchor = useRef(0);
+  const exportMenu = useRef<HTMLDetailsElement | null>(null);
+  const closeExportMenu = () => {
+    if (exportMenu.current) exportMenu.current.open = false;
+  };
 
   const order = useMemo(() => visibleRowIndexes(rows, columns, filter, sort), [rows, columns, filter, sort]);
   const scroll = useVirtualScroll({ count: order.length, itemHeight: ROW_HEIGHT, inset: HEADER_HEIGHT });
@@ -227,20 +231,35 @@ export function Table<Row>(props: TableProps<Row>) {
           {t('table.rowCount', { shown: order.length.toLocaleString(), total: rows.length.toLocaleString() })}
           {selected.size > 0 && ` · ${t('table.selected', { count: selected.size.toLocaleString() })}`}
         </span>
-        <span class="table-actions">
-          <button
-            type="button"
-            class="export-button"
-            onClick={async () => reportCopy(await copyText(toTsv(columns, exportRows())))}
-          >
-            {t('table.copyTsv')}
-          </button>
-          {(Object.keys(EXPORT_LABELS) as TableFormat[]).map((format) => (
-            <button key={format} type="button" class="export-button" onClick={() => void saveAs(format)}>
-              {t(EXPORT_LABELS[format])}
+        {/* Four export buttons took a row of their own on a narrow panel; they fold into one menu. */}
+        <details class="pop-menu table-export" ref={exportMenu}>
+          <summary>{t('table.export')}</summary>
+          <div class="pop-menu-body">
+            <button
+              type="button"
+              class="export-button"
+              onClick={async () => {
+                closeExportMenu();
+                reportCopy(await copyText(toTsv(columns, exportRows())));
+              }}
+            >
+              {t('table.copyTsv')}
             </button>
-          ))}
-        </span>
+            {(Object.keys(EXPORT_LABELS) as TableFormat[]).map((format) => (
+              <button
+                key={format}
+                type="button"
+                class="export-button"
+                onClick={() => {
+                  closeExportMenu();
+                  void saveAs(format);
+                }}
+              >
+                {t(EXPORT_LABELS[format])}
+              </button>
+            ))}
+          </div>
+        </details>
       </div>
       <div
         class={props.fitRows === undefined ? 'table-scroll' : 'table-scroll fit'}

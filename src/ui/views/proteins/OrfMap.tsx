@@ -108,7 +108,7 @@ export function OrfMap({ rows, seqLength, features, selected, onSelect, exportNa
     <div class="pv-map">
       <div class="pv-map-head">
         <span class="field-label">{t('proteins.map.title')}</span>
-        <ImageExportButtons name={exportName} getSvg={() => svgRef.current} />
+        <ImageExportButtons name={exportName} getSvg={() => svgRef.current} short />
       </div>
       <div
         ref={ref}

@@ -151,7 +151,11 @@ document is the only thing on screen with contrast.
   columns as the panel's measured width allows (the summary takes two, the ORF card three). A separate tile
   per figure wasted the height; one datasheet reads top to bottom. A row whose value has not arrived keeps
   its line and shows a placeholder, so nothing moves when the scan answers.
-- [`ui/table/Table.tsx`](../src/ui/table/Table.tsx) takes `fitRows` where a view wants the table to be as
+- The Proteins view states a chain the way the user reads it: the head that copies the peptide sits above the
+  peptide, the figures sit beside the composition chart rather than above it, and the scan's controls — the
+  frames and the reporting options among them, each a box that lights up when it is on — wrap in one row.
+- [`ui/table/Table.tsx`](../src/ui/table/Table.tsx) folds Copy TSV and the three exports into one `Export`
+  menu, so a table costs one toolbar row whatever the panel's width, and takes `fitRows` where a view wants the table to be as
   tall as its own rows: the scroller shrinks to its content and stops at that many rows. The toolbar and the
   header are measured by the browser, never estimated, because an estimate cut the last rows off.
 - [`ui/studio/tiles`](../src/ui/studio/tiles/Tiles.tsx) is the stack of panes a view hands the user: drag a

@@ -11,7 +11,7 @@ import { OrfMap } from './OrfMap';
 import { OrfParams } from './OrfParams';
 import { frameLabel, type OrfRow, orfRows } from './orfRows';
 import { type OrfSettings, orfSessionOf, resolveSelectedOrf, scanParams, selectOrf } from './orfSession';
-import { HydropathyBlock, ProteinInspector, Translation } from './ProteinDetail';
+import { HydropathyBlock, ProteinHeader, ProteinInspector, Translation } from './ProteinDetail';
 import { SixFrame } from './SixFrame';
 
 type Mode = 'orfs' | 'frames';
@@ -170,15 +170,17 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
           {selected ? (
             <div class="bracket-box pv-card">
               <div class="bracket-inner" />
-              <p class="pv-caption">
-                <strong>{selected.id}</strong> ·{' '}
-                {t('proteins.caption', {
+              {/* The head belongs above the peptide its Copy button copies, not under the charts. */}
+              <ProteinHeader
+                title={selected.id}
+                subtitle={t('proteins.subtitle', {
+                  name: record.name,
                   frame: frameLabel(selected.frame),
-                  aa: selected.lengthAa.toLocaleString(),
-                  kda: (selected.weight / 1000).toFixed(1),
-                  pI: selected.pI.toFixed(2),
+                  start: selected.start.toLocaleString(),
+                  end: selected.end.toLocaleString(),
                 })}
-              </p>
+                protein={selected.orf.protein}
+              />
               <Translation protein={selected.orf.protein} />
               <HydropathyBlock
                 protein={selected.orf.protein}
@@ -195,6 +197,7 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
                 })}
                 protein={selected.orf.protein}
                 exportName={`${record.name}-${selected.id}`}
+                header={false}
               />
             </div>
           ) : (

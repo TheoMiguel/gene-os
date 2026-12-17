@@ -88,6 +88,7 @@ export const pt: Dictionary = {
   'table.filter': 'Filtrar linhas',
   'table.rowCount': '{shown} de {total} linhas',
   'table.selected': '{count} selecionadas',
+  'table.export': 'Exportar',
   'table.copyTsv': 'Copiar TSV',
   'table.exportCsv': 'Exportar CSV',
   'table.exportTsv': 'Exportar TSV',
@@ -471,7 +472,6 @@ export const pt: Dictionary = {
   'proteins.stage.protein': 'Proteína e perfil de hidropatia',
   'proteins.bridge.frames': '6 QUADROS',
   'proteins.bridge.translate': 'TRADUZIR',
-  'proteins.caption': 'quadro {frame} · {aa} aa · {kda} kDa · pI {pI}',
   'proteins.empty.none': 'Nenhum ORF atende a esses parâmetros.',
   'proteins.empty.select': 'Clique em um ORF no mapa ou na tabela para traduzi-lo.',
   'proteins.empty.hint':
