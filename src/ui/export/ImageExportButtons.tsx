@@ -7,12 +7,13 @@ interface ImageExportButtonsProps {
   readonly name: string;
   /** Returns the rendered `<svg>` to save, read when a button is clicked. */
   readonly getSvg: () => SVGSVGElement | null;
-  /** Show only "SVG" and "PNG" on the buttons, for a corner of a picture rather than a toolbar. */
-  readonly short?: boolean;
 }
 
-/** "Save SVG" and "Save PNG" buttons for any rendered `<svg>`: a chart, the plasmid map, the gel. */
-export function ImageExportButtons({ name, getSvg, short }: ImageExportButtonsProps) {
+/**
+ * The two export buttons of any rendered `<svg>` — a chart, a map, the gel. They read `SVG` and `PNG`,
+ * which is what the user is choosing between; the longer "Save SVG" stays as the accessible name.
+ */
+export function ImageExportButtons({ name, getSvg }: ImageExportButtonsProps) {
   const save = async (kind: 'svg' | 'png') => {
     const svg = getSvg();
     if (!svg) return;
@@ -26,7 +27,7 @@ export function ImageExportButtons({ name, getSvg, short }: ImageExportButtonsPr
         aria-label={t('export.svg')}
         onClick={() => void save('svg')}
       >
-        {short ? t('export.svgShort') : t('export.svg')}
+        {t('export.svgShort')}
       </button>
       <button
         type="button"
@@ -34,7 +35,7 @@ export function ImageExportButtons({ name, getSvg, short }: ImageExportButtonsPr
         aria-label={t('export.png')}
         onClick={() => void save('png')}
       >
-        {short ? t('export.pngShort') : t('export.png')}
+        {t('export.pngShort')}
       </button>
     </span>
   );

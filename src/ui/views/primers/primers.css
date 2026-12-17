@@ -16,10 +16,11 @@
   gap: 14px;
   align-items: start;
 }
-/* The entry columns stop at a readable width instead of stretching across the card. */
+/* The conditions and the two primers share one row where the card is wide enough for three columns. */
 .primers-entries {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 340px));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   justify-content: start;
+  max-width: 1060px;
 }
 
 .primers-analysis,
@@ -98,7 +99,6 @@
   text-transform: none;
   color: var(--danger);
 }
-.primers-advanced,
 .primers-conditions,
 .primers-constraints {
   display: flex;
@@ -109,7 +109,13 @@
   padding: 10px 12px;
 }
 .primers-advanced {
-  border-style: dashed;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px dashed var(--border);
+  padding: 10px 12px;
+  min-width: 0;
 }
 .primers-advanced .primers-conditions {
   border: 0;

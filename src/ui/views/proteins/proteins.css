@@ -12,6 +12,14 @@
   min-width: 0;
 }
 
+/* One gap everywhere down the card: the head, the chain, the charts, the figures and the links. */
+.pv-detail-card,
+.pv-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 /* Every control of the scan in one wrapping row, so the panel costs as few rows as the width allows. */
 .pv-controls {
   display: flex;
@@ -28,6 +36,22 @@
   min-width: 0;
 }
 
+/* Every control of this row is the same height, so the row does not look ragged. */
+.pv-controls input,
+.pv-controls select,
+.pv-controls .seg-btn,
+.pv-controls .toggle-btn {
+  box-sizing: border-box;
+  height: 30px;
+  padding-block: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pv-controls select {
+  display: block;
+  padding-block: 0;
+}
 .pv-controls input[type="number"] {
   width: 84px;
 }
@@ -81,12 +105,9 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 14px;
   align-items: start;
-  margin-bottom: 14px;
 }
-@media (max-width: 1100px) {
-  .pv-inspector-split {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.pv-inspector-split.stack {
+  grid-template-columns: minmax(0, 1fr);
 }
 .pv-composition {
   min-width: 0;
@@ -241,7 +262,7 @@
 }
 
 .pv-strip-block {
-  margin: 12px 0;
+  margin: 0;
 }
 
 .pv-strip {
@@ -284,7 +305,6 @@
   align-items: flex-start;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 6px;
 }
 
 .pv-detail-title {
@@ -319,11 +339,14 @@
   text-decoration: none;
 }
 
+/* Somewhere else to go next, so it is its own tile rather than a row at the foot of the card. */
 .pv-links {
-  margin-top: 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-solid-header);
 }
 
 .pv-kpi-grid {

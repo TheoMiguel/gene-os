@@ -6,12 +6,17 @@ import { t } from '../i18n';
 const ICONS: Readonly<Record<AnalysisTab, string>> = {
   summary: 'M4 19h16M7 16V9m4 7V5m4 11v-5m4 5v-8',
   sequence: 'M4 8h16M4 12h16M4 16h10M6 5v3M10 5v3M14 16v3M18 8v4',
-  proteins: 'M6 4c0 4 12 4 12 8s-12 4-12 8M6 7h12M6 17h12M8 11h8',
+  // A pleated beta sheet: two strands, the upper one ending in the arrowhead these are always drawn with.
+  proteins: 'M3 7l3 3 3-3 3 3 3-3h2m0-3 3 3-3 3M3 15l3 3 3-3 3 3 3-3h5',
   primers: 'M3 9h12l-3-3M21 15H9l3 3M3 9v0M21 15v0',
-  digest: 'M4 12h16M8 6l4 6-4 6M16 6l-1.5 2.2M16 18l-1.5-2.2',
+  // Scissors, nothing else: two handles and the blades that cross above them.
+  digest:
+    'M7 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M17 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M8.9 15.4 18 4M15.1 15.4 6 4',
   features: 'M4 7h9l4 5-4 5H4zM8 12h.01',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4',
-  codons: 'M4 5h16v14H4zM4 10h16M4 15h16M9 5v14M15 5v14',
+  // The cloverleaf of a tRNA: three loops around the junction, with the acceptor stem below it.
+  codons:
+    'M12 21v-7M12 14l-2.6-.7M12 14l2.6-.7M12 5a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4M6.4 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6M17.6 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
   alignment: 'M4 7h16M4 12h11M4 17h16M18 12h2',
   cloning: 'M12 4a8 8 0 1 1-5.6 2.3M6 3v4h4M12 9v6M9 12h6',
   libraries: 'M5 4h6v16H5zM13 4h6v16h-6M8 8h0M16 8h0',
@@ -25,12 +30,12 @@ const ICONS: Readonly<Record<AnalysisTab, string>> = {
 const FIT: Readonly<Record<AnalysisTab, string>> = {
   summary: 'translate(0 0) scale(1)',
   sequence: 'translate(0 0) scale(1)',
-  proteins: 'translate(0 0) scale(1)',
+  proteins: 'translate(1.18 1.65) scale(0.941)',
   primers: 'translate(1.33 1.33) scale(0.889)',
-  digest: 'translate(0 0) scale(1)',
+  digest: 'translate(-0.39 -0.13) scale(1.032)',
   features: 'translate(-0.92 -2.77) scale(1.231)',
   search: 'translate(0 0) scale(1)',
-  codons: 'translate(0 0) scale(1)',
+  codons: 'translate(0.84 -0.09) scale(0.93)',
   alignment: 'translate(0 0) scale(1)',
   cloning: 'translate(0.69 1.18) scale(0.941)',
   libraries: 'translate(0 0) scale(1)',

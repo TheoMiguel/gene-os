@@ -17,15 +17,15 @@
   gap: 6px;
 }
 
+/* The same chip the rest of the workspace uses, so an export button is not its own kind of button. */
 .export-button {
   font: var(--font-control);
   letter-spacing: var(--track-control);
   text-transform: none;
   padding: 5px 8px;
   color: var(--fg-muted);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 3px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-bright);
   cursor: pointer;
 }
 
