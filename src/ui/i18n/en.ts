@@ -44,6 +44,8 @@ export const en = {
   'export.saveFailed': 'The file could not be saved.',
   'export.svg': 'Save SVG',
   'export.png': 'Save PNG',
+  'export.svgShort': 'SVG',
+  'export.pngShort': 'PNG',
 
   'chart.resetZoom': 'Reset zoom',
   'chart.hint': 'Use the left and right arrow keys to read values.',
@@ -368,6 +370,7 @@ export const en = {
   'summary.topology.vector': 'Inferred: vector parts found',
   'summary.topology.assumed': 'Inferred: no sign of a circle',
   'summary.topology.unavailable': 'Could not be inferred',
+  'summary.topology.unknown': 'Unknown',
   'summary.topology.unapplied':
     'The record is still {topology}. Choose a button to apply the inferred value.',
   'summary.strip.title': 'Base composition',

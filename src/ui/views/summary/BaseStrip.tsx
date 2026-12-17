@@ -1,7 +1,5 @@
 import { useRef } from 'preact/hooks';
-import type { Alphabet } from '../../../engine/types';
 import type { Language } from '../../../state/settings';
-import { ImageExportButtons } from '../../export/ImageExportButtons';
 import { t } from '../../i18n';
 import { useContainerWidth } from '../../viz/useContainerSize';
 import { type CompositionRow, formatInt, formatPercent, OTHER_LETTER, stripSegments } from './model';
@@ -21,15 +19,13 @@ const BASE_CLASS: Readonly<Record<string, string>> = {
 
 /**
  * The original's base-composition strip: one horizontal bar split by base, with a legend of counts and shares.
- * It is an SVG, so it saves as SVG and PNG with the legend in the file.
+ * It is an SVG, so the legend lines up with the bar at any width.
  */
 export function BaseStrip({
   rows,
-  alphabet,
   language,
 }: {
   readonly rows: readonly CompositionRow[];
-  readonly alphabet: Alphabet;
   readonly language: Language;
 }) {
   const { ref, width } = useContainerWidth();
@@ -77,10 +73,6 @@ export function BaseStrip({
           </g>
         ))}
       </svg>
-      <ImageExportButtons
-        name={alphabet === 'protein' ? 'residue-composition' : 'base-composition'}
-        getSvg={() => svgRef.current}
-      />
     </div>
   );
 }

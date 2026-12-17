@@ -27,9 +27,14 @@ function DocumentLine() {
   const { record } = doc;
   const protein = record.alphabet === 'protein';
   const selection = viewOf(doc.id).selection.value;
+  // The accession is how a record is cited, so it belongs with the name rather than buried in the summary.
+  const accession = (record.metadata.accession ?? '').trim();
   return (
     <>
-      <h1 class="doc-title">{record.name}</h1>
+      <h1 class="doc-title">
+        {record.name}
+        {accession !== '' && <span class="doc-accession">{accession}</span>}
+      </h1>
       <span class="doc-meta">
         {t(protein ? 'align.what.residues' : 'doc.length', { length: record.seq.length.toLocaleString() })}
         {protein ? '' : ` · ${t(`topology.${record.topology}`)}`} · {t(`alphabet.${record.alphabet}`)}

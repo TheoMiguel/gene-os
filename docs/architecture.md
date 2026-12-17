@@ -102,8 +102,10 @@ The UI is laid out like an image editor. The left column is the picture every to
 a row of icons across the top of the map, each naming its page when the pointer or the keyboard reaches it,
 and the map of the molecule stays below them whatever tool is in use — a click on it selects, and every tool
 reads that selection. The bar beside the map gives it more or less of the canvas, and the column folds to the
-icons alone. The top bar is the logo, which opens the side menu, and then the open sequence itself: its name,
-its size and what is selected. The chrome uses the flat, opaque `--stage` and `--chrome-*` tokens, so the
+icons alone, behind a double-strand glyph that brings it back. The top bar is the logo, which opens the side
+menu, and then the open sequence itself: its name, its accession, its size and what is selected — the summary
+no longer repeats any of them. Every gap in the frame is 8 px, dividers included, and the map's own controls
+live on the map: two glyph buttons for its shape, and SVG and PNG in its bottom corner. The chrome uses the flat, opaque `--stage` and `--chrome-*` tokens, so the
 document is the only thing on screen with contrast.
 
 - [`ui/SideMenu.tsx`](../src/ui/SideMenu.tsx) is the drawer behind the logo: the open sequences and the button
@@ -126,7 +128,9 @@ document is the only thing on screen with contrast.
   fragment"). An excision pair is two unique cutters, so the digest leaves two fragments and the one holding
   the selection is unambiguous; on a circular molecule the upstream cut may be across the origin.
 - [`ui/studio/ProposalBar.tsx`](../src/ui/studio/ProposalBar.tsx) shows a tool only the proposals it can act
-  on, at the top of that tool's own page, so no panel has to follow the user around.
+  on, so no panel has to follow the user around. The cards float over that tool's page rather than pushing it
+  down, and leave after five seconds, their top border filling as the time runs out and holding while the
+  pointer is on them.
 - [`ui/studio/apply.ts`](../src/ui/studio/apply.ts) is the only place that turns a proposal into state: it
   fills the tool's own inputs (the design region, the chosen enzymes, the search box), switches to the tool
   and scrolls to the section that answers it. The primer design a proposal runs is the design the Design

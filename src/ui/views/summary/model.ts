@@ -225,11 +225,9 @@ export function endsOverlap(seq: string): number {
  */
 export function readTopology(
   record: SeqRecord,
-  chosen: boolean,
   organism: 'pending' | 'failed' | OrganismInference,
 ): TopologyReading {
   if (statesTopology(record)) return { topology: record.topology, basis: 'stated' };
-  if (chosen) return { topology: record.topology, basis: 'chosen' };
   if (endsOverlap(record.seq) > 0) return { topology: 'circular', basis: 'overlap' };
   if (organism === 'pending') return { topology: record.topology, basis: 'pending' };
   if (organism === 'failed') return { topology: record.topology, basis: 'unavailable' };

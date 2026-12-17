@@ -2,7 +2,6 @@ import { useRef } from 'preact/hooks';
 import type { OrganismInference } from '../../../engine/organism';
 import type { AnalysisState } from '../../../state/analysis';
 import type { Language } from '../../../state/settings';
-import { ImageExportButtons } from '../../export/ImageExportButtons';
 import { t } from '../../i18n';
 import { formatFixed, formatInt, formatPercent } from './model';
 import { OrganismArt } from './organismArt';
@@ -101,9 +100,6 @@ export function OrganismCard({
       </p>
       {ready && advanced && <Metrics inference={ready} language={language} />}
       <p class="organism-disclaimer">{t('summary.org.disclaimer')}</p>
-      <div class="organism-actions">
-        {ready && <ImageExportButtons name="organism-inference" getSvg={() => svgRef.current} />}
-      </div>
     </section>
   );
 }
