@@ -6,6 +6,7 @@ import { downloadSequence } from '../../export/sequence';
 import { t } from '../../i18n';
 import { type SpecRow, SpecSheet } from '../../SpecSheet';
 import { AminoAcidCompositionChart, HydropathyChart } from '../../viz';
+import { useContainerWidth } from '../../viz/useContainerSize';
 import { ScrollRegion } from './controls';
 import { externalLinks } from './externalLinks';
 import { type ProteinProperties, proteinProperties, UNSTABLE_ABOVE } from './proteinProperties';
@@ -20,6 +21,12 @@ import {
 
 /** Residues of the translation drawn on screen. Copy and export always carry the whole chain. */
 export const PREVIEW_RESIDUES = 6000;
+
+/**
+ * Narrowest the split may be before the chart moves below the figures: under this the figures lose their
+ * second column and the chart is squeezed, which is worse than one above the other.
+ */
+const SPLIT_MIN_PX = 800;
 
 const LINK_LABELS = {
   blastp: 'proteins.link.blastp',
@@ -214,13 +221,17 @@ export function ProteinInspector({
   const properties = useMemo(() => proteinProperties(protein), [protein]);
   const links = externalLinks(protein, searchName);
   const tooLong = links.some((link) => link.id === 'blastp' && !link.carriesSequence);
+  const split = useContainerWidth();
 
   return (
     <div class="pv-inspector">
       {header && <ProteinHeader title={title} subtitle={subtitle} protein={protein} />}
       <ClassStrip protein={protein} />
-      {/* The figures are narrow enough to sit beside the composition rather than above it. */}
-      <div class="pv-inspector-split">
+      {/* Side by side while the card is wide enough for both; under that the chart goes below the figures. */}
+      <div
+        class={split.width < SPLIT_MIN_PX ? 'pv-inspector-split stack' : 'pv-inspector-split'}
+        ref={split.ref}
+      >
         <Properties p={properties} />
         <div class="pv-composition">
           <AminoAcidCompositionChart

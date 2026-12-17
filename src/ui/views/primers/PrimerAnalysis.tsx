@@ -270,22 +270,23 @@ export function PrimerAnalysisSection(props: PrimerAnalysisSectionProps) {
   return (
     <div class="primers-analysis">
       <div class="primers-grid primers-entries">
+        {/* The conditions are a column of the same row where the width allows, not a band under it. */}
+        {advanced && (
+          <div class="primers-advanced">
+            <ConditionsEditor conditions={conditions} onChange={props.onConditions} />
+            <NumberField
+              label={t('primers.mismatches')}
+              value={props.mismatches}
+              min={0}
+              max={6}
+              step={1}
+              onChange={props.onMismatches}
+            />
+          </div>
+        )}
         <PrimerEntry side={forward} />
         <PrimerEntry side={reverse} />
       </div>
-      {advanced && (
-        <div class="primers-advanced">
-          <ConditionsEditor conditions={conditions} onChange={props.onConditions} />
-          <NumberField
-            label={t('primers.mismatches')}
-            value={props.mismatches}
-            min={0}
-            max={6}
-            step={1}
-            onChange={props.onMismatches}
-          />
-        </div>
-      )}
       {entered && (
         <div class="primers-overall" aria-live="polite">
           <span class="field-label">{t('primers.overall')}</span>

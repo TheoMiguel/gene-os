@@ -132,6 +132,12 @@ export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCom
       {label}
     </button>
   );
+  /** An image button: the format on the face of it, the whole action as its accessible name. */
+  const imageButton = (label: string, name: string, onClick: () => void) => (
+    <button type="button" class="export-button" aria-label={name} onClick={onClick}>
+      {label}
+    </button>
+  );
 
   return (
     <div class="export-panel bracket-box" role="dialog" aria-label={t('export.menuLabel')}>
@@ -231,14 +237,13 @@ export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCom
               <div key={picture.name} class="export-image">
                 <span>{picture.name}</span>
                 <span class="export-buttons">
-                  {button(
-                    t('export.svg'),
-                    () => void downloadSvg(picture.svg, slug(picture.name)).then(reportSave),
-                  )}
-                  {button(
-                    t('export.png'),
-                    () => void downloadPng(picture.svg, slug(picture.name)).then(reportSave),
-                  )}
+                  {/* The row already names the picture, so the buttons name only the format. */}
+                  {imageButton(t('export.svgShort'), t('export.svg'), () => {
+                    void downloadSvg(picture.svg, slug(picture.name)).then(reportSave);
+                  })}
+                  {imageButton(t('export.pngShort'), t('export.png'), () => {
+                    void downloadPng(picture.svg, slug(picture.name)).then(reportSave);
+                  })}
                 </span>
               </div>
             ))}

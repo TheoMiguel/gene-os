@@ -168,7 +168,7 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
           </div>
 
           {selected ? (
-            <div class="bracket-box pv-card">
+            <div class="bracket-box pv-card pv-detail-card">
               <div class="bracket-inner" />
               {/* The head belongs above the peptide its Copy button copies, not under the charts. */}
               <ProteinHeader

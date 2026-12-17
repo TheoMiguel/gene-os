@@ -384,7 +384,7 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
         {/* Saving the picture belongs to the picture, so the buttons sit in its bottom corner rather than
             in a toolbar above it. */}
         <div class="map-exports">
-          <ImageExportButtons name={`${record.name}-map`} getSvg={() => svgRef.current} short />
+          <ImageExportButtons name={`${record.name}-map`} getSvg={() => svgRef.current} />
         </div>
       </div>
       {/* How the map works stays for a screen reader, which has no pointer to try it with; on screen it was a
