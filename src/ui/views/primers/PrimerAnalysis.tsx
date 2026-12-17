@@ -269,7 +269,7 @@ export function PrimerAnalysisSection(props: PrimerAnalysisSectionProps) {
 
   return (
     <div class="primers-analysis">
-      <div class="primers-grid">
+      <div class="primers-grid primers-entries">
         <PrimerEntry side={forward} />
         <PrimerEntry side={reverse} />
       </div>
@@ -286,7 +286,6 @@ export function PrimerAnalysisSection(props: PrimerAnalysisSectionProps) {
           />
         </div>
       )}
-      {!entered && <p class="primers-hint">{t('primers.emptyAnalysis')}</p>}
       {entered && (
         <div class="primers-overall" aria-live="polite">
           <span class="field-label">{t('primers.overall')}</span>

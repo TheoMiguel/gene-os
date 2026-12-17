@@ -333,7 +333,7 @@ export const en = {
   'summary.org.art.unknown':
     'A dashed circle with a question mark: the source cannot be told from composition.',
   'summary.org.why.synthetic-vector':
-    'An origin of replication with a resistance marker is what a cloning plasmid carries; the parts found are in the card beside this one.',
+    'An origin of replication with a resistance marker is what a cloning plasmid carries.',
   'summary.org.why.high-gc-bacterium':
     '{gc} GC and {density} of the bases in long genes over {length} bases: a gene-dense genome rich in GC.',
   'summary.org.why.low-gc-bacterium':
@@ -645,6 +645,21 @@ export const en = {
   'digest.sequenceLabel': 'Fragment sequence',
   'primers.analysisTitle': 'Primers and analysis',
   'primers.exampleM13': 'Example: colony PCR pair (M13)',
+  'primers.examples': 'Examples',
+  'primers.groupTm': 'Tm (°C)',
+  'primers.groupLength': 'Length (nt)',
+  'primers.groupGc': 'GC (%)',
+  'primers.groupProduct': 'Product (bp)',
+  'primers.groupPair': 'Pair',
+  'primers.cLowest': 'Lowest',
+  'primers.cHighest': 'Highest',
+  'primers.cBest': 'Best',
+  'primers.cShortest': 'Shortest',
+  'primers.cLongest': 'Longest',
+  'primers.cSmallest': 'Smallest',
+  'primers.cLargest': 'Largest',
+  'primers.cDeltaTm': 'Largest Tm difference (°C)',
+  'primers.cStructure': 'Strongest hairpin or dimer (kcal/mol)',
   'primers.exampleHairpin': 'Example: primer with a hairpin',
   'primers.clear': 'Clear',
   'primers.forward': 'Forward',
@@ -1670,6 +1685,7 @@ export const en = {
   // Workspace frame: the tool rail, the canvas, the dock and the proposals it offers.
   'studio.toolsLabel': 'Tools',
   'studio.actions': 'Proposals',
+  'studio.dismiss': 'Dismiss these suggestions',
   'studio.reader': 'Sequence preview',
   'studio.foldMap': 'Fold the map away',
   'studio.unfoldMap': 'Open the map',

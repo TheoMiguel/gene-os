@@ -338,7 +338,7 @@ export const pt: Dictionary = {
   'summary.org.art.unknown':
     'Um círculo tracejado com um ponto de interrogação: a composição não permite decidir a origem.',
   'summary.org.why.synthetic-vector':
-    'Uma origem de replicação com um marcador de resistência é o que um plasmídeo de clonagem carrega; as partes encontradas estão no cartão ao lado.',
+    'Uma origem de replicação com um marcador de resistência é o que um plasmídeo de clonagem carrega.',
   'summary.org.why.high-gc-bacterium':
     '{gc} de GC e {density} das bases em genes longos em {length} bases: um genoma denso em genes e rico em GC.',
   'summary.org.why.low-gc-bacterium':
@@ -653,6 +653,21 @@ export const pt: Dictionary = {
   'digest.sequenceLabel': 'Sequência do fragmento',
   'primers.analysisTitle': 'Primers e análise',
   'primers.exampleM13': 'Exemplo: par para PCR de colônia (M13)',
+  'primers.examples': 'Exemplos',
+  'primers.groupTm': 'Tm (°C)',
+  'primers.groupLength': 'Comprimento (nt)',
+  'primers.groupGc': 'GC (%)',
+  'primers.groupProduct': 'Produto (pb)',
+  'primers.groupPair': 'Par',
+  'primers.cLowest': 'Mínimo',
+  'primers.cHighest': 'Máximo',
+  'primers.cBest': 'Ótimo',
+  'primers.cShortest': 'Mínimo',
+  'primers.cLongest': 'Máximo',
+  'primers.cSmallest': 'Mínimo',
+  'primers.cLargest': 'Máximo',
+  'primers.cDeltaTm': 'Maior diferença de Tm (°C)',
+  'primers.cStructure': 'Grampo ou dímero mais forte (kcal/mol)',
   'primers.exampleHairpin': 'Exemplo: primer com grampo',
   'primers.clear': 'Limpar',
   'primers.forward': 'Direto',
@@ -1688,6 +1703,7 @@ export const pt: Dictionary = {
   // Moldura da bancada: a barra de ferramentas, a tela, o painel e as suas propostas.
   'studio.toolsLabel': 'Ferramentas',
   'studio.actions': 'Propostas',
+  'studio.dismiss': 'Dispensar estas sugestões',
   'studio.reader': 'Prévia da sequência',
   'studio.foldMap': 'Dobrar o mapa',
   'studio.unfoldMap': 'Abrir o mapa',

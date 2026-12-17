@@ -815,7 +815,16 @@ input:disabled {
 .tab-panel {
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 18px;
+}
+
+/* Numbers are typed here, not nudged: the browser's little arrows only crowd the box. */
+input[type="number"] {
+  appearance: textfield;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
 }
 .stage-label {
   font-family: var(--mono);
