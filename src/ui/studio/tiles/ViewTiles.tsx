@@ -15,7 +15,6 @@ export function ViewTiles({
   tiles,
   fixedOrder,
   direction,
-  fit,
 }: {
   readonly docId: string;
   /** Which tool this stack belongs to: its layout is kept under this name, which also names the stack. */
@@ -24,12 +23,6 @@ export function ViewTiles({
   readonly fixedOrder?: boolean;
   /** How the stack runs before the user drags a window to an edge. Rows by default. */
   readonly direction?: TileDirection;
-  /**
-   * `frame` (the default) gives the stack a tall, fixed frame and each window a share of it, for tools whose
-   * panes hold a map, a chart or a long table. `content` lets the stack grow with what is in it, for tools
-   * whose panes are a handful of controls and would otherwise be clipped or float in dead space.
-   */
-  readonly fit?: 'frame' | 'content';
 }) {
   const layout = toolTilesOf(
     docId,
@@ -39,7 +32,7 @@ export function ViewTiles({
   );
   const label = t('studio.tilesOf', { tool: t(`tab.${tool}`) });
   return (
-    <div class={fit === 'content' ? 'view-tiles content' : 'view-tiles'}>
+    <div class="view-tiles">
       <Tiles layout={layout} tiles={tiles} label={label} {...(fixedOrder ? { fixedOrder } : {})} />
     </div>
   );

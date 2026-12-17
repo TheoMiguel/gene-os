@@ -107,14 +107,32 @@ describe('export tool', () => {
     expect((screen.getByRole('button', { name: 'GenBank' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('exports a document table as CSV', async () => {
+  it('exports the tables that are ticked, one file each', async () => {
     open('>pTest\nACGTACGTACGT');
     renderPanel();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Table' }), { target: { value: 'composition' } });
+    // Features is ticked to begin with; untick it and ask for the composition instead.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Features' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Composition' }));
     fireEvent.click(screen.getByRole('button', { name: 'CSV' }));
     await waitFor(() => expect(downloads).toHaveLength(1));
     expect(downloads[0]?.name).toBe('pTest-composition.csv');
     expect(downloads[0]?.text).toContain('Letter,Count,Fraction');
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Features' }));
+    fireEvent.click(screen.getByRole('button', { name: 'TSV' }));
+    await waitFor(() => expect(downloads).toHaveLength(3));
+    expect(downloads.map((one) => one.name)).toContain('pTest-features.tsv');
+  });
+
+  it('keeps every ticked table together in one JSON file', async () => {
+    open('>pTest\nACGTACGTACGT');
+    renderPanel();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Composition' }));
+    fireEvent.click(screen.getByRole('button', { name: 'JSON' }));
+    await waitFor(() => expect(downloads).toHaveLength(1));
+    expect(downloads[0]?.name).toBe('pTest-analysis.json');
+    const written = JSON.parse(downloads[0]?.text ?? '{}');
+    expect(Object.keys(written.tables).sort()).toEqual(['composition', 'features']);
   });
 
   it('lists the charts on screen with their own image buttons, and says so when there are none', () => {

@@ -130,7 +130,9 @@ function PrimerSection({ primers }: { readonly primers: readonly PlannedPrimer[]
             <button
               type="button"
               class="export-button"
-              onClick={async () => reportCopy(await copyText(orderList(primers)))}
+              onClick={async () =>
+                reportCopy(await copyText(orderList(primers)), t('copy.subject.orderList'))
+              }
             >
               {t('clone.primers.copyOrder')}
             </button>

@@ -9,7 +9,7 @@ export function SequenceActions({ record }: { readonly record: SeqRecord }) {
       <button
         type="button"
         class="export-button"
-        onClick={async () => reportCopy(await copyText(record.seq))}
+        onClick={async () => reportCopy(await copyText(record.seq), t('copy.subject.sequence'))}
       >
         {t('seqActions.copy')}
       </button>

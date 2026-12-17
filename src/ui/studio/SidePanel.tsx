@@ -2,6 +2,7 @@ import type { SeqDocument } from '../../state/documents';
 import { sfx } from '../actions';
 import { t } from '../i18n';
 import { MapActions } from './MapActions';
+import { CORNER_TOOLS, MapCorner } from './MapCorner';
 import { hasMap, MapPane } from './MapPane';
 import { MapReader } from './MapReader';
 import { studioStateOf } from './state';
@@ -54,12 +55,18 @@ export function SidePanel({ doc }: { readonly doc: SeqDocument }) {
     <section class={open ? 'side-panel' : 'side-panel folded'} aria-label={t('sv.map.title')}>
       <header class="side-head">
         {!open && fold}
-        <ToolStrip docId={doc.id} active={doc.activeTab} vertical={!open} />
+        <ToolStrip
+          docId={doc.id}
+          active={doc.activeTab}
+          vertical={!open}
+          {...(open ? { omit: CORNER_TOOLS } : {})}
+        />
         {open && fold}
       </header>
       {open && (
         <div class="side-map">
           <MapPane doc={doc} />
+          <MapCorner doc={doc} />
           <MapActions doc={doc} />
         </div>
       )}

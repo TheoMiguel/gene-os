@@ -1,10 +1,8 @@
 /* Digest & Gel view. The page never scrolls; the panel scrolls inside itself. */
 
 .digest-view {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
-  gap: 14px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 .digest-card {

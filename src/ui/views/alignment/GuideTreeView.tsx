@@ -40,7 +40,11 @@ export function GuideTreeView(props: { readonly tree: GuideTree; readonly labels
       </div>
       <div class="aln-actions">
         <ImageExportButtons name="guide-tree" getSvg={() => svgRef.current} />
-        <button type="button" class="export-button" onClick={async () => reportCopy(await copyText(newick))}>
+        <button
+          type="button"
+          class="export-button"
+          onClick={async () => reportCopy(await copyText(newick), t('copy.subject.newick'))}
+        >
           {t('align.tree.copyNewick')}
         </button>
         <button

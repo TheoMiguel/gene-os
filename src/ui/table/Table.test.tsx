@@ -180,7 +180,8 @@ describe('Table', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Copy TSV' }));
       await vi.waitFor(() => expect(writeText).toHaveBeenCalled());
       expect(copied()).toBe('Enzyme\tPosition\nEnz0\t0\nEnz1\t389\nEnz2\t778\n');
-      await vi.waitFor(() => expect(notice.value?.key).toBe('export.copied'));
+      await vi.waitFor(() => expect(notice.value?.key).toBe('export.copiedWhat'));
+      expect(notice.value?.params?.what).toBe('the table as TSV');
     });
 
     it('copies only the selected rows, in display order', async () => {

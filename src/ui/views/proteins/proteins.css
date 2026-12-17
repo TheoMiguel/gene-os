@@ -3,7 +3,7 @@
 .pv {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -17,7 +17,7 @@
 .pv-inspector {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 
 /* Every control of the scan in one wrapping row, so the panel costs as few rows as the width allows. */
@@ -103,7 +103,7 @@
   display: grid;
   /* The figures take a little more than half, which is what two columns of them need. */
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 14px;
+  gap: 8px;
   align-items: start;
 }
 .pv-inspector-split.stack {

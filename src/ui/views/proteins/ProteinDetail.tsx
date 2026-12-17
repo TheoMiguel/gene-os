@@ -172,7 +172,7 @@ export function ProteinHeader({
   readonly subtitle: string;
   readonly protein: string;
 }) {
-  const copy = async () => reportCopy(await copyText(protein));
+  const copy = async () => reportCopy(await copyText(protein), t('copy.subject.peptide'));
   const save = async () =>
     reportSave(await downloadSequence(proteinRecord(title, subtitle, protein), 'fasta'));
   return (

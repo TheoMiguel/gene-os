@@ -130,3 +130,13 @@
 .export-view {
   min-height: 0;
 }
+
+/* The tables to write out: a button each, several at a time, in one wrapping row. */
+.export-tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
