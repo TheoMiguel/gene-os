@@ -1,7 +1,7 @@
-/* A stack of tiles the user reorders, folds and resizes. One tile owns its scrolling, never the page. */
+/* Rows of windows the user arranges, folds and resizes. One window owns its scrolling, never the page. */
 
-/* A stack inside a tool's page rather than one filling the frame: as tall as the windows in it, with
-   whatever the tool keeps below it on the page under it. */
+/* A stack inside a tool's page rather than one filling the frame: as tall as the rows in it, with whatever
+   the tool keeps below it on the page under it. */
 .view-tiles {
   display: flex;
   flex-direction: column;
@@ -11,25 +11,37 @@
 .tile-stack {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
+}
+
+/* A band across the page holding one window or several side by side. Its members keep their own heights
+   rather than being stretched to the tallest: a short table beside a long one stops at its last row, which is
+   the blank space the user kept finding under one. */
+.tile-row {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
 }
 
 .tile {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
   border: 1px solid var(--border);
   background: var(--bg-card);
 }
+/* Every open window keeps a workable width, so a row can be divided but never collapsed to a sliver. */
+.tile:not(.folded) {
+  min-width: 220px;
+}
 /* A window the user has not sized opens at the height of its contents, up to this cap: a long sequence or a
    long table opens at a workable size and scrolls inside, rather than running down the page. Dragging the
-   line under its title bar gives it a height of its own, which it keeps; a double click there hands it back
-   to its contents. */
-.tile + .tile {
-  margin-top: 8px;
-}
+   line between two rows gives them a height of their own, which they keep; a double click there hands them
+   back to their contents. */
 .tile:not(.folded) {
-  transition: height 150ms cubic-bezier(0.2, 0, 0, 1);
+  transition: max-height 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 .tile:not(.folded):not(.sized) {
   max-height: min(62vh, 620px);
@@ -38,28 +50,10 @@
   border-color: var(--accent);
   box-shadow: 0 10px 26px var(--shadow);
 }
+/* While a line is being dragged the windows follow the pointer frame by frame, so the easing above would set
+   the whole stack sliding under the user's hand. */
 .tile-stack.live .tile {
   transition: none;
-}
-.tile-stack.columns {
-  flex-direction: row;
-  /* Each column is as tall as what is in it, rather than stretched to the tallest: no window is padded out
-     with space it has nothing to put in. */
-  align-items: flex-start;
-}
-.tile-stack.columns .tile {
-  min-width: 0;
-}
-.tile-stack.columns .tile:not(.folded) {
-  min-width: 220px;
-}
-.tile-stack.columns .tile + .tile {
-  margin-top: 0;
-  margin-left: 8px;
-}
-.tile.folded {
-  /* A folded tile is exactly its title bar, so it never takes room from the tiles that are open. */
-  flex: 0 0 auto;
 }
 
 .tile-head {
@@ -83,9 +77,12 @@
   border-bottom: none;
 }
 .tile-title {
-  /* The title keeps its own width: what a window is called matters more than the controls beside it. */
+  /* The title keeps its own width: what a window is called matters more than the controls beside it. The
+     controls are all pushed to the far end, so what lies between them and the title is bar the user can take
+     hold of, whether the window carries a row of buttons or none. */
   flex: 0 0 auto;
   min-width: 0;
+  margin-right: auto;
   /* A window's title is a section title: the same serif role the pages inside them use. */
   font: var(--font-title-2);
   letter-spacing: var(--track-title-2);
@@ -95,9 +92,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The controls hug the right of the bar rather than filling it, so the space between the title and them is
+   bar the user can take hold of: a window with a row of export buttons is dragged as easily as a bare one. */
 .tile-actions {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   justify-content: flex-end;
   overflow: hidden;
@@ -105,7 +104,6 @@
   gap: 6px;
 }
 .tile-grip,
-.tile-turn,
 .tile-fold {
   flex: 0 0 auto;
   padding: 1px 5px;
@@ -124,7 +122,6 @@
   cursor: grabbing;
 }
 .tile-grip:hover,
-.tile-turn:hover,
 .tile-fold:hover {
   color: var(--accent);
   border-color: var(--border);
@@ -144,42 +141,48 @@
   min-width: 0;
 }
 
-/* The line between two tiles: a hairline, with the whole 8 px band as its hit area, so every gap in the
-   workspace is the same width. */
-.tile-divider {
-  flex: 0 0 8px;
+/* The lines between windows: a hairline each, with the whole 8 px band as its hit area, so every gap in the
+   workspace is the same width and the gap itself is what the user grabs. */
+.tile-row-divider,
+.tile-col-divider {
   position: relative;
-  cursor: row-resize;
   touch-action: none;
 }
-.tile-stack.columns > .tile-divider {
-  align-self: stretch;
-}
-.tile-divider::after {
+.tile-row-divider::after,
+.tile-col-divider::after {
   content: "";
   position: absolute;
-  left: 35%;
-  right: 35%;
-  top: 50%;
-  height: 1px;
   background: var(--border-bright);
   opacity: 0.45;
   transition: opacity 0.15s ease;
 }
-.tile-divider:hover::after {
-  background: var(--accent);
-  opacity: 1;
+.tile-row-divider {
+  flex: 0 0 8px;
+  cursor: row-resize;
 }
-.tile-stack.columns .tile-divider {
+.tile-row-divider::after {
+  left: 35%;
+  right: 35%;
+  top: 50%;
+  height: 1px;
+}
+.tile-col-divider {
+  flex: 0 0 8px;
+  /* The line between two windows of a row runs the height of the taller one, so there is always something to
+     take hold of however short its neighbour is. */
+  align-self: stretch;
   cursor: col-resize;
 }
-.tile-stack.columns .tile-divider::after {
+.tile-col-divider::after {
   left: 50%;
-  right: auto;
   top: 35%;
   bottom: 35%;
   width: 1px;
-  height: auto;
+}
+.tile-row-divider:hover::after,
+.tile-col-divider:hover::after {
+  background: var(--accent);
+  opacity: 1;
 }
 
 /* A window is already a frame, so a card put straight into one drops its own: one border and one inset

@@ -131,7 +131,7 @@ describe('the sequence view layout', () => {
     expect(screen.getByRole('button', { name: 'Move Restriction sites' })).toBeTruthy();
     const titles = [...document.querySelectorAll('.tile-title')].map((node) => node.textContent);
     expect(titles).toEqual(['Sequence', 'Restriction sites']);
-    expect(studioStateOf(doc.id).sequenceTiles.value.order).toEqual(['sequence', 'sites']);
+    expect(studioStateOf(doc.id).sequenceTiles.value.rows).toEqual([['sequence'], ['sites']]);
   });
 });
 
