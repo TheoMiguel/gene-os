@@ -131,7 +131,7 @@ describe('topology', () => {
   it('trusts a file that states it', () => {
     const genbank = record({ topology: 'circular', metadata: { sourceFormat: 'genbank' } });
     expect(statesTopology(genbank)).toBe(true);
-    expect(readTopology(genbank, false, 'pending')).toEqual({ topology: 'circular', basis: 'stated' });
+    expect(readTopology(genbank, 'pending')).toEqual({ topology: 'circular', basis: 'stated' });
     expect(statesTopology(record())).toBe(false);
     expect(statesTopology(record({ metadata: {} }))).toBe(false);
   });
@@ -146,31 +146,23 @@ describe('topology', () => {
   it('infers circular from overlapping ends before the organism scan finishes', () => {
     const body = randomDna(400, 7);
     const seq = body + body.slice(0, 30);
-    expect(readTopology(record({ seq }), false, 'pending')).toEqual({
+    expect(readTopology(record({ seq }), 'pending')).toEqual({
       topology: 'circular',
       basis: 'overlap',
     });
   });
 
   it('waits for the organism scan when nothing else decides, then follows its vector call', () => {
-    expect(readTopology(record(), false, 'pending').basis).toBe('pending');
-    expect(readTopology(record(), false, inference('synthetic-vector'))).toEqual({
+    expect(readTopology(record(), 'pending').basis).toBe('pending');
+    expect(readTopology(record(), inference('synthetic-vector'))).toEqual({
       topology: 'circular',
       basis: 'vector',
     });
-    expect(readTopology(record(), false, inference('eukaryote'))).toEqual({
+    expect(readTopology(record(), inference('eukaryote'))).toEqual({
       topology: 'linear',
       basis: 'assumed',
     });
-    expect(readTopology(record(), false, 'failed').basis).toBe('unavailable');
-  });
-
-  it('lets the user override everything but a file that states it', () => {
-    const chosen = record({ topology: 'linear' });
-    expect(readTopology(chosen, true, inference('synthetic-vector'))).toEqual({
-      topology: 'linear',
-      basis: 'chosen',
-    });
+    expect(readTopology(record(), 'failed').basis).toBe('unavailable');
   });
 
   it('finds no overlapping ends in pUC19, so only its vector parts can call it circular', () => {

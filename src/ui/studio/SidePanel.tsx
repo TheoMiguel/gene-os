@@ -7,6 +7,21 @@ import { MapReader } from './MapReader';
 import { studioStateOf } from './state';
 import { ToolStrip } from './ToolStrip';
 
+/** Two strands crossing, with their base pairs: the map of the molecule, as a glyph. */
+function DnaIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="dna-icon">
+      <path
+        d="M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9M9.2 7h5.6M8.6 17h6.8"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+    </svg>
+  );
+}
+
 /**
  * The left column of the canvas: the tools across the top of the map, the map itself, and the shortcuts that
  * appear on it while a region is selected. Folding the map leaves the tools, now a column of icons, so the
@@ -29,7 +44,7 @@ export function SidePanel({ doc }: { readonly doc: SeqDocument }) {
         studio.mapOpen.value = !open;
       }}
     >
-      <span aria-hidden="true">{open ? '◀' : '▶'}</span>
+      {open ? <span aria-hidden="true">◀</span> : <DnaIcon />}
     </button>
   );
 

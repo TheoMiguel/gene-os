@@ -8,12 +8,9 @@ import { BaseStrip } from './BaseStrip';
 import { NucleotideCharts } from './ChartsSection';
 import { FeaturesSection } from './FeaturesSection';
 import { buildKpis, KpiGrid, type PiSource } from './Kpis';
-import { compositionRows, formatInt, longestOrfs, minOrfCodons, readTopology, statesTopology } from './model';
+import { compositionRows, formatInt, longestOrfs, minOrfCodons, readTopology } from './model';
 import { OrganismCard } from './OrganismCard';
 import { ProteinSection, type ProteinSource } from './ProteinSection';
-import { RecordHeader } from './RecordHeader';
-import { TopologyControl } from './TopologyControl';
-import { topologyChosen } from './topology';
 
 const PICKABLE_ORFS = 10;
 
@@ -30,11 +27,7 @@ export function NucleotideSummary({ doc }: { readonly doc: SeqDocument }) {
   const orfs = useAnalysis(doc, 'orfs', { minCodons });
   const [picked, setPicked] = useState(0);
 
-  const reading = readTopology(
-    record,
-    topologyChosen(doc.id),
-    organism.status === 'ready' ? organism.value : organism.status,
-  );
+  const reading = readTopology(record, organism.status === 'ready' ? organism.value : organism.status);
 
   const orfList = orfs.status === 'ready' ? orfs.value : null;
   const choices = useMemo(() => (orfList ? longestOrfs(orfList, PICKABLE_ORFS) : []), [orfList]);
@@ -64,7 +57,6 @@ export function NucleotideSummary({ doc }: { readonly doc: SeqDocument }) {
           ? { kind: 'ready', properties, picker: { orfs: choices, index, onPick: setPicked } }
           : { kind: 'none' };
 
-  const showControl = !statesTopology(record) || advanced;
   const cards = buildKpis({
     record,
     language,
@@ -72,15 +64,11 @@ export function NucleotideSummary({ doc }: { readonly doc: SeqDocument }) {
     reading,
     pi,
     vectorParts: organism.status === 'ready' ? organism.value.metrics.vectorParts : null,
-    topologyControl: showControl ? (
-      <TopologyControl docId={doc.id} current={record.topology} reading={reading} />
-    ) : null,
   });
   const rows = stats.status === 'ready' ? compositionRows(stats.value.counts, record.alphabet, length) : null;
 
   return (
     <div class="summary" data-testid="summary">
-      <RecordHeader record={record} cards={cards} />
       <div class="summary-hero">
         <OrganismCard state={organism} language={language} advanced={advanced} />
         <div class="summary-hero-side">
@@ -92,7 +80,7 @@ export function NucleotideSummary({ doc }: { readonly doc: SeqDocument }) {
             <div class="bracket-inner" />
             <div class="field-label">{t('summary.strip.title')}</div>
             {rows ? (
-              <BaseStrip rows={rows} alphabet={record.alphabet} language={language} />
+              <BaseStrip rows={rows} language={language} />
             ) : (
               <div class="strip-placeholder" aria-hidden="true" />
             )}

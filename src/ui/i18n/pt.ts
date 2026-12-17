@@ -48,6 +48,8 @@ export const pt: Dictionary = {
   'export.saveFailed': 'Não foi possível salvar o arquivo.',
   'export.svg': 'Salvar SVG',
   'export.png': 'Salvar PNG',
+  'export.svgShort': 'SVG',
+  'export.pngShort': 'PNG',
 
   'chart.resetZoom': 'Redefinir zoom',
   'chart.hint': 'Use as setas esquerda e direita para ler os valores.',
@@ -373,6 +375,7 @@ export const pt: Dictionary = {
   'summary.topology.vector': 'Inferida: há partes de vetor',
   'summary.topology.assumed': 'Inferida: sem sinais de círculo',
   'summary.topology.unavailable': 'Não foi possível inferir',
+  'summary.topology.unknown': 'Desconhecida',
   'summary.topology.unapplied':
     'O registro continua {topology}. Escolha um botão para aplicar o valor inferido.',
   'summary.strip.title': 'Composição de bases',

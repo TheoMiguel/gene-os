@@ -23,16 +23,15 @@ import {
 } from './mapZoom';
 import { PaneFrame } from './PaneFrame';
 import { activePick, pickItem } from './pick';
-import type { MapKind, SequencePrefs } from './state';
+import type { SequencePrefs } from './state';
 
 const DRAG_THRESHOLD = 4;
 const ZOOM_STEP = 1.6;
-const MAP_KINDS: readonly MapKind[] = ['auto', 'circular', 'linear'];
 const SITE_DISPLAYS: readonly SiteDisplay[] = ['none', 'unique', 'few', 'all'];
-const KIND_KEYS = {
-  auto: 'sv.map.kindAuto',
-  circular: 'sv.map.kindCircular',
-  linear: 'sv.map.kindLinear',
+/* The two shapes, as glyphs: two parallel strands for a linear molecule, a ring for a circular one. */
+const SHAPE_ICONS = {
+  linear: 'M3 9h18M3 15h18',
+  circular: 'M12 3a9 9 0 1 0 0.001 0z',
 } as const;
 const DISPLAY_KEYS = {
   none: 'sv.map.sitesNone',
@@ -257,24 +256,35 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
     t(item.strand === -1 ? 'sv.map.strandReverse' : 'sv.map.strandForward');
 
   return (
-    <PaneFrame title={t('sv.map.title')} class="map-pane">
+    <PaneFrame title={t('sv.map.title')} hideLabel class="map-pane">
       <div class="pane-tools">
-        <label class="tool inline">
-          <span class="field-label">{t('sv.map.shape')}</span>
-          <select
-            value={shape}
-            onChange={(event) => {
-              prefs.mapKind.value = (event.currentTarget as HTMLSelectElement).value as MapKind;
-              resetZoom();
-            }}
-          >
-            {MAP_KINDS.map((kind) => (
-              <option key={kind} value={kind}>
-                {t(KIND_KEYS[kind])}
-              </option>
-            ))}
-          </select>
-        </label>
+        <fieldset class="shape-switch">
+          <legend class="visually-hidden">{t('sv.map.shape')}</legend>
+          {(['linear', 'circular'] as const).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              class={(kind === 'circular') === circular ? 'icon-btn on' : 'icon-btn'}
+              aria-pressed={(kind === 'circular') === circular}
+              aria-label={t(kind === 'circular' ? 'sv.map.kindCircular' : 'sv.map.kindLinear')}
+              title={t(kind === 'circular' ? 'sv.map.kindCircular' : 'sv.map.kindLinear')}
+              onClick={() => {
+                prefs.mapKind.value = kind;
+                resetZoom();
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="btn-icon">
+                <path
+                  d={SHAPE_ICONS[kind]}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          ))}
+        </fieldset>
         {sites && (
           <label class="tool inline">
             <span class="field-label">{t('sv.map.sites')}</span>
@@ -292,28 +302,9 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
             </select>
           </label>
         )}
-        <span class="tool-group">
-          <button
-            type="button"
-            class="export-button"
-            aria-label={t('sv.map.zoomIn')}
-            onClick={() => zoomBy(ZOOM_STEP)}
-          >
-            +
-          </button>
-          <button
-            type="button"
-            class="export-button"
-            aria-label={t('sv.map.zoomOut')}
-            onClick={() => zoomBy(1 / ZOOM_STEP)}
-          >
-            −
-          </button>
-          <button type="button" class="export-button" disabled={!isZoomed} onClick={resetZoom}>
-            {t('sv.map.zoomReset')}
-          </button>
-        </span>
-        <ImageExportButtons name={`${record.name}-map`} getSvg={() => svgRef.current} />
+        <button type="button" class="export-button" disabled={!isZoomed} onClick={resetZoom}>
+          {t('sv.map.zoomReset')}
+        </button>
       </div>
       <div
         class="map-stage"
@@ -387,6 +378,11 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
         <span class="visually-hidden" role="status" aria-live="polite">
           {focusedItem ? `${focusedItem.title}, ${focusedItem.detail}, ${focusedItem.span}` : ''}
         </span>
+        {/* Saving the picture belongs to the picture, so the buttons sit in its bottom corner rather than
+            in a toolbar above it. */}
+        <div class="map-exports">
+          <ImageExportButtons name={`${record.name}-map`} getSvg={() => svgRef.current} short />
+        </div>
       </div>
       {/* How the map works stays for a screen reader, which has no pointer to try it with; on screen it was a
           line of instructions under every map, read once and then in the way. */}

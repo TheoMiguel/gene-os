@@ -758,6 +758,16 @@ input:disabled {
   font-size: 0.72rem;
   color: var(--fg-muted);
 }
+/* The accession rides with the name, quieter than it. */
+.doc-accession {
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+}
+
 /* In the top bar the name sits on one line with the rest of the document's details. */
 .bar-doc .doc-title {
   font-size: 1.05rem;

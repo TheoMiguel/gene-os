@@ -8,7 +8,6 @@ import { buildKpis, KpiGrid, type PiSource } from './Kpis';
 import { formatFixed } from './model';
 import { OrganismCard } from './OrganismCard';
 import { ProteinSection, type ProteinSource } from './ProteinSection';
-import { RecordHeader } from './RecordHeader';
 
 /** The Summary of a protein record: its own properties and a hydropathy curve in place of the nucleotide scans. */
 export function ProteinSummary({ doc }: { readonly doc: SeqDocument }) {
@@ -42,12 +41,10 @@ export function ProteinSummary({ doc }: { readonly doc: SeqDocument }) {
     stats,
     reading: { topology: record.topology, basis: 'stated' },
     pi,
-    topologyControl: null,
   });
 
   return (
     <div class="summary" data-testid="summary">
-      <RecordHeader record={record} cards={cards} />
       <div class="summary-hero">
         <OrganismCard state={organism} language={language} advanced={advanced} />
         <div class="summary-hero-side">

@@ -258,13 +258,13 @@ describe('the map', () => {
   it('draws the circular map for a circular molecule and the linear map for a linear one, with a manual override', () => {
     const { unmount } = render(<Workspace doc={open()} />);
     expect(document.querySelector('.map-center-name')).not.toBeNull();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Shape' }), { target: { value: 'linear' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Linear' }));
     expect(document.querySelector('.map-center-name')).toBeNull();
     expect(document.querySelectorAll('.map-scale text').length).toBeGreaterThan(1);
     unmount();
     render(<Workspace doc={open(record({ topology: 'linear', name: 'lin' }))} />);
     expect(document.querySelector('.map-center-name')).toBeNull();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Shape' }), { target: { value: 'circular' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Circular' }));
     expect(document.querySelector('.map-center-name')).not.toBeNull();
   });
 
@@ -295,13 +295,13 @@ describe('the map', () => {
     expect(document.querySelectorAll('.map-tick')).toHaveLength(0);
   });
 
-  it('zooms with the buttons and fits again', () => {
+  it('zooms from the keyboard and fits again', () => {
     render(<Workspace doc={open()} />);
     const svg = document.querySelector('svg.map-svg') as SVGSVGElement;
     const fit = screen.getByRole('button', { name: 'Fit' }) as HTMLButtonElement;
     expect(fit.disabled).toBe(true);
     const before = svg.getAttribute('viewBox');
-    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    fireEvent.keyDown(document.querySelector('.map-stage') as HTMLElement, { key: '+' });
     expect(svg.getAttribute('viewBox')).not.toBe(before);
     expect(fit.disabled).toBe(false);
     fireEvent.click(fit);

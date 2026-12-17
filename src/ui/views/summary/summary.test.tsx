@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { PUC19, randomDna } from '../../../../tests/fixtures/restriction/fixtures';
 import type { SeqRecord } from '../../../engine/types';
 import { clearAnalysisCache, setAnalysisBackend } from '../../../state/analysis';
 import { type SeqDocument, workspace } from '../../../state/documents';
 import { updateSettings } from '../../../state/settings';
-import { historyOf, viewOf } from '../../../state/view';
+import { viewOf } from '../../../state/view';
 import type { AnalysisBackend, AnalysisJob, AnalysisOutcome } from '../../../workers/client';
 import { createInlineBackend } from '../../../workers/client';
 import { notice } from '../../actions';
@@ -96,57 +96,33 @@ describe('Summary of a DNA record', () => {
     expect(card('pi').textContent).toContain('Longest ORF');
   });
 
-  it('describes the record and says the organism call is an inference', () => {
+  it('leaves the name and accession to the top bar and says the organism call is an inference', () => {
     open(
       dna(PUC19, {
         description: 'pUC19 cloning vector',
         metadata: { sourceFormat: 'fasta', accession: 'L09137.2' },
       }),
     );
-    expect(screen.getByText('pUC19 cloning vector')).toBeTruthy();
-    expect(screen.getByText('L09137.2')).toBeTruthy();
+    expect(screen.queryByText('pUC19 cloning vector')).toBeNull();
+    expect(screen.queryByText('L09137.2')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy summary' })).toBeNull();
     expect(screen.getByText(/not an identification/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Synthetic vector or plasmid' })).toBeTruthy();
     expect(screen.getByRole('img', { name: /circular plasmid/ })).toBeTruthy();
   });
 
-  it('infers a circular topology for a FASTA plasmid, labels it, and writes the choice to the record undoably', () => {
-    const id = open(dna(PUC19));
+  it('states the topology it infers for a FASTA plasmid, without asking the user to choose', () => {
+    open(dna(PUC19));
     expect(cardValue('topology')).toBe('Circular');
     expect(card('topology').textContent).toContain('Inferred: vector parts found');
-    expect(workspace.sequences.value[0]?.record.topology).toBe('linear');
-    expect(screen.getByText(/still Linear/)).toBeTruthy();
-
-    fireEvent.click(within(card('topology')).getByRole('button', { name: 'Circular' }));
-    expect(workspace.sequences.value[0]?.record.topology).toBe('circular');
-    expect(card('topology').textContent).toContain('Set by you');
-
-    fireEvent.click(within(card('topology')).getByRole('button', { name: 'Linear' }));
-    expect(workspace.sequences.value[0]?.record.topology).toBe('linear');
-    expect(cardValue('topology')).toBe('Linear');
-
-    act(() => {
-      expect(historyOf(id).undo()).toBe(true);
-    });
-    expect(workspace.sequences.value[0]?.record.topology).toBe('circular');
-    act(() => {
-      expect(historyOf(id).undo()).toBe(true);
-    });
-    expect(workspace.sequences.value[0]?.record.topology).toBe('linear');
-    expect(card('topology').textContent).toContain('Inferred');
+    expect(within(card('topology')).queryByRole('button')).toBeNull();
   });
 
-  it('shows the topology a GenBank file states and offers no override outside advanced mode', () => {
+  it('shows the topology a GenBank file states', () => {
     open(dna(PUC19, { topology: 'circular', metadata: { sourceFormat: 'genbank' } }));
     expect(cardValue('topology')).toBe('Circular');
     expect(card('topology').textContent).toContain('Stated by the file');
     expect(within(card('topology')).queryByRole('button')).toBeNull();
-  });
-
-  it('offers the override for a stated topology in advanced mode', () => {
-    updateSettings({ mode: 'advanced' });
-    open(dna(PUC19, { topology: 'circular', metadata: { sourceFormat: 'genbank' } }));
-    expect(within(card('topology')).getAllByRole('button')).toHaveLength(2);
   });
 
   it('gives the composition as the strip alone, the table having moved out of the summary', () => {

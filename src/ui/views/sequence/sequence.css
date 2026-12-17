@@ -66,14 +66,14 @@
 .splitter.vertical::after {
   top: 35%;
   bottom: 35%;
-  left: 2px;
+  left: 50%;
   width: 1px;
 }
 
 .splitter.horizontal::after {
   left: 35%;
   right: 35%;
-  top: 2px;
+  top: 50%;
   height: 1px;
 }
 
@@ -132,6 +132,45 @@
   padding-bottom: 5px;
 }
 
+/* The two shapes of a molecule, as glyphs: parallel strands and a ring. */
+.shape-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast),
+    background-color var(--ease-fast);
+}
+.icon-btn:hover {
+  color: var(--fg);
+  border-color: var(--border-bright);
+}
+.icon-btn.on {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: var(--accent-soft);
+}
+.btn-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
 /* What the text paints over itself, switched where it is painted. */
 .highlights {
   display: flex;
@@ -188,6 +227,10 @@
 .pane-tools button {
   padding: 4px 7px;
   font-size: 0.7rem;
+}
+
+.pane-tools .icon-btn {
+  padding: 0;
 }
 
 .pane-tools select:focus-visible,
@@ -297,6 +340,19 @@
 }
 
 /* Map */
+
+/* Saving the picture belongs in its own corner, out of the toolbar. */
+.map-exports {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 5;
+}
+.map-exports .export-button {
+  padding: 3px 8px;
+  font-size: 0.66rem;
+  background: var(--bg-solid-header);
+}
 
 .map-stage {
   position: relative;

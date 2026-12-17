@@ -1,4 +1,3 @@
-import type { ComponentChildren } from 'preact';
 import type { SequenceSummary } from '../../../engine/summary';
 import type { Alphabet, SeqRecord } from '../../../engine/types';
 import type { AnalysisState } from '../../../state/analysis';
@@ -26,7 +25,6 @@ export interface KpiCardData {
   readonly label: string;
   readonly value: string | null;
   readonly sub: string | null;
-  readonly extra?: ComponentChildren;
 }
 
 interface KpiInputs {
@@ -35,7 +33,6 @@ interface KpiInputs {
   readonly stats: AnalysisState<SequenceSummary>;
   readonly reading: TopologyReading;
   readonly pi: PiSource;
-  readonly topologyControl: ComponentChildren;
   /** Vector elements the organism scan recognised; `null` while it runs. Empty: no card. */
   readonly vectorParts?: readonly string[] | null;
 }
@@ -80,7 +77,7 @@ function piCard(pi: PiSource, language: Language): Pick<KpiCardData, 'value' | '
 
 /** The KPI cards of the summary, in display order. A nucleotide record gets six, a protein four. */
 export function buildKpis(inputs: KpiInputs): KpiCardData[] {
-  const { record, language, stats, reading, pi, topologyControl } = inputs;
+  const { record, language, stats, reading, pi } = inputs;
   const parts = inputs.vectorParts ?? [];
   // While the scan runs the card is there and empty, so the grid does not jump when the answer arrives.
   const partsCard: KpiCardData | null =
@@ -140,9 +137,13 @@ export function buildKpis(inputs: KpiInputs): KpiCardData[] {
     {
       id: 'topology',
       label: t('summary.kpi.topology'),
-      value: topologyReady ? t(`topology.${reading.topology}`) : null,
+      // Nothing to choose here: the card says what the shape is taken to be, and "unknown" when nothing says.
+      value: !topologyReady
+        ? null
+        : reading.basis === 'unavailable'
+          ? t('summary.topology.unknown')
+          : t(`topology.${reading.topology}`),
       sub: topologyReady ? t(TOPOLOGY_NOTE[reading.basis as Exclude<TopologyBasis, 'pending'>]) : null,
-      extra: topologyControl,
     },
     {
       id: 'gc',
@@ -194,18 +195,9 @@ export function KpiGrid({ cards }: { readonly cards: readonly KpiCardData[] }) {
             <div class="kpi-sub">
               {card.sub === null ? <span class="kpi-skeleton small" aria-hidden="true" /> : card.sub}
             </div>
-            {card.extra}
           </div>
         );
       })}
     </div>
   );
-}
-
-/** The cards as tab-separated text, one `label<TAB>value<TAB>note` line each, for the clipboard. Pending cards are left out. */
-export function kpiText(cards: readonly KpiCardData[]): string {
-  return cards
-    .filter((card) => card.value !== null)
-    .map((card) => [card.label, card.value, (card.sub ?? '').trim()].join('\t'))
-    .join('\n');
 }
