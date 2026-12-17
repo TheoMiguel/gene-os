@@ -21,6 +21,7 @@ import { downloadSequence } from './export/sequence';
 import { downloadPng, downloadSvg } from './export/svg';
 import { TABLE_FORMATS, type TableFormat } from './export/tabular';
 import { type MessageKey, t } from './i18n';
+import { ViewTiles } from './studio/tiles/ViewTiles';
 import './ExportPanel.css';
 import './viz/viz.css';
 
@@ -139,150 +140,159 @@ export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCom
     </button>
   );
 
-  return (
-    <div class="export-panel bracket-box" role="dialog" aria-label={t('export.menuLabel')}>
-      <div class="bracket-inner" />
-      <div class="export-doc-name">{doc ? doc.record.name : t('export.noDocument')}</div>
-
-      {doc && (
-        <>
-          <fieldset class="export-group">
-            <legend class="field-label">{t('export.group.sequence')}</legend>
-            {selection && (
-              <div class="seg-group" role="radiogroup">
-                {(['document', 'selection'] as const).map((option) => (
-                  <label key={option} class="seg-btn">
-                    <input
-                      type="radio"
-                      class="visually-hidden"
-                      name="export-scope"
-                      checked={scope === option}
-                      onChange={() => setScope(option)}
-                    />
-                    <span>
-                      {option === 'document'
-                        ? t('export.scope.document')
-                        : t('export.scope.selection', { start: selection.start + 1, end: selection.end })}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            )}
-            <div class="export-row">
-              {SEQUENCE_FORMATS.map((format) =>
-                button(
-                  t(`export.fmt.${format}`),
-                  () => void saveSequence(format),
-                  !canWrite(doc.record, format),
-                  canWrite(doc.record, format) ? undefined : t('export.fmt.disabled'),
-                ),
-              )}
-            </div>
-          </fieldset>
-
-          <fieldset class="export-group">
-            <legend class="field-label">{t('export.group.copy')}</legend>
-            <div class="export-row">
-              {button(t('export.copy.sequence'), () => void copy('sequence', false))}
-              {button(
-                t('export.copy.reverseComplement'),
-                () => void copy('reverseComplement', false),
-                !nucleotide,
-              )}
-              {button(t('export.copy.translation'), () => void copy('translation', false), !nucleotide)}
-            </div>
-            {selection && (
-              <div class="export-row">
-                {button(t('export.copy.selection'), () => void copy('sequence', true))}
-                {button(
-                  t('export.copy.selectionReverseComplement'),
-                  () => void copy('reverseComplement', true),
-                  !nucleotide,
-                )}
-              </div>
-            )}
-          </fieldset>
-
-          <fieldset class="export-group">
-            <legend class="field-label">{t('export.group.analysis')}</legend>
-            <div class="export-row">
-              <label class="visually-hidden" for="export-table">
-                {t('export.analysis.table')}
-              </label>
-              <select
-                id="export-table"
-                value={tableId}
-                onChange={(event) =>
-                  setTableId(TABLE_IDS.find((id) => id === event.currentTarget.value) ?? 'features')
-                }
-              >
-                {TABLE_IDS.filter((id) => nucleotide || id === 'features' || id === 'composition').map(
-                  (id) => (
-                    <option key={id} value={id}>
-                      {t(`export.table.${id}`)}
-                    </option>
-                  ),
-                )}
-              </select>
-              {FORMATS.map((format) => button(format.toUpperCase(), () => void saveTable(format), working))}
-            </div>
-            <div class="export-row">{button(t('export.analysis.all'), () => void saveAll(), working)}</div>
-            {working && <p class="export-hint">{t('export.analysis.working')}</p>}
-          </fieldset>
-
-          <fieldset class="export-group">
-            <legend class="field-label">{t('export.group.images')}</legend>
-            {pictures.length === 0 && <p class="export-hint">{t('export.images.none')}</p>}
-            {pictures.map((picture) => (
-              <div key={picture.name} class="export-image">
-                <span>{picture.name}</span>
-                <span class="export-buttons">
-                  {/* The row already names the picture, so the buttons name only the format. */}
-                  {imageButton(t('export.svgShort'), t('export.svg'), () => {
-                    void downloadSvg(picture.svg, slug(picture.name)).then(reportSave);
-                  })}
-                  {imageButton(t('export.pngShort'), t('export.png'), () => {
-                    void downloadPng(picture.svg, slug(picture.name)).then(reportSave);
-                  })}
-                </span>
-              </div>
-            ))}
-          </fieldset>
-        </>
+  const sequenceGroup = doc && (
+    <div class="export-group">
+      {selection && (
+        <div class="seg-group" role="radiogroup">
+          {(['document', 'selection'] as const).map((option) => (
+            <label key={option} class="seg-btn">
+              <input
+                type="radio"
+                class="visually-hidden"
+                name="export-scope"
+                checked={scope === option}
+                onChange={() => setScope(option)}
+              />
+              <span>
+                {option === 'document'
+                  ? t('export.scope.document')
+                  : t('export.scope.selection', { start: selection.start + 1, end: selection.end })}
+              </span>
+            </label>
+          ))}
+        </div>
       )}
-
-      <fieldset class="export-group">
-        <legend class="field-label">{t('export.group.project')}</legend>
-        <label class="field-label" for="export-project-name">
-          {t('export.project.name')}
-        </label>
-        <div class="export-row">
-          <input
-            id="export-project-name"
-            type="text"
-            value={projectName.value}
-            autocomplete="off"
-            onInput={(event) => {
-              projectName.value = event.currentTarget.value;
-            }}
-          />
-        </div>
-        <div class="export-row">
-          {button(
-            t('export.project.save'),
-            () => void saveProject().then(reportSave),
-            workspace.sequences.value.length === 0,
-          )}
-          {button(t('export.project.open'), () => void openProject())}
-        </div>
-      </fieldset>
-
-      <fieldset class="export-group">
-        <legend class="field-label">{t('export.group.report')}</legend>
-        <div class="export-row">
-          {button(t('export.report.open'), onCompare, workspace.sequences.value.length < 2)}
-        </div>
-      </fieldset>
+      <div class="export-row">
+        {SEQUENCE_FORMATS.map((format) =>
+          button(
+            t(`export.fmt.${format}`),
+            () => void saveSequence(format),
+            !canWrite(doc.record, format),
+            canWrite(doc.record, format) ? undefined : t('export.fmt.disabled'),
+          ),
+        )}
+      </div>
     </div>
+  );
+
+  const copyGroup = (
+    <div class="export-group">
+      <div class="export-row">
+        {button(t('export.copy.sequence'), () => void copy('sequence', false))}
+        {button(t('export.copy.reverseComplement'), () => void copy('reverseComplement', false), !nucleotide)}
+        {button(t('export.copy.translation'), () => void copy('translation', false), !nucleotide)}
+      </div>
+      {selection && (
+        <div class="export-row">
+          {button(t('export.copy.selection'), () => void copy('sequence', true))}
+          {button(
+            t('export.copy.selectionReverseComplement'),
+            () => void copy('reverseComplement', true),
+            !nucleotide,
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  const analysisGroup = (
+    <div class="export-group">
+      <div class="export-row">
+        <label class="visually-hidden" for="export-table">
+          {t('export.analysis.table')}
+        </label>
+        <select
+          id="export-table"
+          value={tableId}
+          onChange={(event) =>
+            setTableId(TABLE_IDS.find((id) => id === event.currentTarget.value) ?? 'features')
+          }
+        >
+          {TABLE_IDS.filter((id) => nucleotide || id === 'features' || id === 'composition').map((id) => (
+            <option key={id} value={id}>
+              {t(`export.table.${id}`)}
+            </option>
+          ))}
+        </select>
+        {FORMATS.map((format) => button(format.toUpperCase(), () => void saveTable(format), working))}
+      </div>
+      <div class="export-row">{button(t('export.analysis.all'), () => void saveAll(), working)}</div>
+      {working && <p class="export-hint">{t('export.analysis.working')}</p>}
+    </div>
+  );
+
+  const imagesGroup = (
+    <div class="export-group">
+      {pictures.length === 0 && <p class="export-hint">{t('export.images.none')}</p>}
+      {pictures.map((picture) => (
+        <div key={picture.name} class="export-image">
+          <span>{picture.name}</span>
+          <span class="export-buttons">
+            {/* The row already names the picture, so the buttons name only the format. */}
+            {imageButton(t('export.svgShort'), t('export.svg'), () => {
+              void downloadSvg(picture.svg, slug(picture.name)).then(reportSave);
+            })}
+            {imageButton(t('export.pngShort'), t('export.png'), () => {
+              void downloadPng(picture.svg, slug(picture.name)).then(reportSave);
+            })}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const projectGroup = (
+    <div class="export-group">
+      <label class="field-label" for="export-project-name">
+        {t('export.project.name')}
+      </label>
+      <div class="export-row">
+        <input
+          id="export-project-name"
+          type="text"
+          value={projectName.value}
+          autocomplete="off"
+          onInput={(event) => {
+            projectName.value = event.currentTarget.value;
+          }}
+        />
+      </div>
+      <div class="export-row">
+        {button(
+          t('export.project.save'),
+          () => void saveProject().then(reportSave),
+          workspace.sequences.value.length === 0,
+        )}
+        {button(t('export.project.open'), () => void openProject())}
+      </div>
+    </div>
+  );
+
+  const reportGroup = (
+    <div class="export-group">
+      <div class="export-row">
+        {button(t('export.report.open'), onCompare, workspace.sequences.value.length < 2)}
+      </div>
+    </div>
+  );
+
+  const tiles = [
+    ...(doc
+      ? [
+          { id: 'sequence', title: t('export.group.sequence'), children: sequenceGroup },
+          { id: 'copy', title: t('export.group.copy'), children: copyGroup },
+          { id: 'analysis', title: t('export.group.analysis'), children: analysisGroup },
+          { id: 'images', title: t('export.group.images'), children: imagesGroup },
+        ]
+      : []),
+    { id: 'project', title: t('export.group.project'), children: projectGroup },
+    { id: 'report', title: t('export.group.report'), children: reportGroup },
+  ];
+
+  return (
+    <section class="export-panel" aria-label={t('export.menuLabel')}>
+      <div class="export-doc-name">{doc ? doc.record.name : t('export.noDocument')}</div>
+      <ViewTiles docId={doc ? doc.id : 'no-document'} tool="export" tiles={tiles} fit="content" />
+    </section>
   );
 }

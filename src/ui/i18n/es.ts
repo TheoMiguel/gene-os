@@ -288,6 +288,8 @@ export const es: Dictionary = {
   'search.col.context': 'Contexto',
   'search.col.length': 'Largo',
   'search.col.location': 'Ubicación',
+  'search.query.title': 'Búsqueda',
+  'search.results.title': 'Resultados',
   'search.tableLabel': 'Resultados de la búsqueda',
   // Summary view (feat/v-summary)
   'summary.copy': 'Copiar resumen',
@@ -573,6 +575,7 @@ export const es: Dictionary = {
   'codons.chart.difference': 'Uso de codones menos {host}',
   'codons.chart.differenceAxis': 'Diferencia (por mil)',
   'codons.chart.differenceHint': 'Sobre cero: se usa más que en la referencia. Bajo cero: se usa menos.',
+  'codons.charts.title': 'Gráficos',
   'codons.table.label': 'Uso de codones',
   'codons.col.codon': 'Codón',
   'codons.col.aminoAcid': 'Aminoácido',
@@ -1717,6 +1720,7 @@ export const es: Dictionary = {
   'genome.connect.failed': 'No se pudo abrir el archivo. Elegilo de nuevo.',
 
   // Marco del taller: la barra de herramientas, el lienzo, el panel y sus propuestas.
+  'studio.tilesOf': 'Paneles de {tool}',
   'studio.toolsLabel': 'Herramientas',
   'studio.actions': 'Propuestas',
   'studio.dismiss': 'Descartar estas sugerencias',

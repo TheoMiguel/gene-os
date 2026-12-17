@@ -4,6 +4,7 @@ import { useAnalysis } from '../../../state/analysis';
 import type { SeqDocument } from '../../../state/documents';
 import { settings, useAdvanced } from '../../../state/settings';
 import { t } from '../../i18n';
+import { ViewTiles } from '../../studio/tiles/ViewTiles';
 import { BaseStrip } from './BaseStrip';
 import { NucleotideCharts } from './ChartsSection';
 import { FeaturesSection } from './FeaturesSection';
@@ -11,6 +12,7 @@ import { buildKpis, KpiGrid, type PiSource } from './Kpis';
 import { compositionRows, formatInt, longestOrfs, minOrfCodons, readTopology } from './model';
 import { OrganismCard } from './OrganismCard';
 import { ProteinSection, type ProteinSource } from './ProteinSection';
+import { BareSections } from './Section';
 
 const PICKABLE_ORFS = 10;
 
@@ -87,14 +89,36 @@ export function NucleotideSummary({ doc }: { readonly doc: SeqDocument }) {
           </div>
         </div>
       </div>
-      <NucleotideCharts doc={doc} advanced={advanced} />
-      <FeaturesSection doc={doc} language={language} />
-      <ProteinSection
-        source={source}
-        title={t('summary.section.translation')}
-        language={language}
-        minCodons={minCodons}
-      />
+      <BareSections.Provider value={true}>
+        <ViewTiles
+          docId={doc.id}
+          tool="summary"
+          tiles={[
+            {
+              id: 'charts',
+              title: t('summary.section.charts'),
+              children: <NucleotideCharts doc={doc} advanced={advanced} />,
+            },
+            {
+              id: 'features',
+              title: t('summary.section.features'),
+              children: <FeaturesSection doc={doc} language={language} />,
+            },
+            {
+              id: 'translation',
+              title: t('summary.section.translation'),
+              children: (
+                <ProteinSection
+                  source={source}
+                  title={t('summary.section.translation')}
+                  language={language}
+                  minCodons={minCodons}
+                />
+              ),
+            },
+          ]}
+        />
+      </BareSections.Provider>
     </div>
   );
 }

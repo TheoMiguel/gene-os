@@ -110,6 +110,7 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
   return (
     <div class="aln-view">
       <AlignSetupForm
+        docId={doc.id}
         sources={sources}
         setup={current}
         onChange={onChange}

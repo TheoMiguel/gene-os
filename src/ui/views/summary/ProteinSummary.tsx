@@ -2,12 +2,14 @@ import { useAnalysis } from '../../../state/analysis';
 import type { SeqDocument } from '../../../state/documents';
 import { settings, useAdvanced } from '../../../state/settings';
 import { t } from '../../i18n';
+import { ViewTiles } from '../../studio/tiles/ViewTiles';
 import { ProteinCharts } from './ChartsSection';
 import { CompositionSection } from './CompositionSection';
 import { buildKpis, KpiGrid, type PiSource } from './Kpis';
 import { formatFixed } from './model';
 import { OrganismCard } from './OrganismCard';
 import { ProteinSection, type ProteinSource } from './ProteinSection';
+import { BareSections } from './Section';
 
 /** The Summary of a protein record: its own properties and a hydropathy curve in place of the nucleotide scans. */
 export function ProteinSummary({ doc }: { readonly doc: SeqDocument }) {
@@ -54,14 +56,43 @@ export function ProteinSummary({ doc }: { readonly doc: SeqDocument }) {
           <KpiGrid cards={cards} />
         </div>
       </div>
-      <CompositionSection stats={stats} alphabet="protein" length={record.seq.length} language={language} />
-      <ProteinCharts doc={doc} advanced={advanced} />
-      <ProteinSection
-        source={source}
-        title={t('summary.section.protein')}
-        language={language}
-        minCodons={0}
-      />
+      <BareSections.Provider value={true}>
+        <ViewTiles
+          docId={doc.id}
+          tool="summary"
+          tiles={[
+            {
+              id: 'composition',
+              title: t('summary.section.composition'),
+              children: (
+                <CompositionSection
+                  stats={stats}
+                  alphabet="protein"
+                  length={record.seq.length}
+                  language={language}
+                />
+              ),
+            },
+            {
+              id: 'hydropathy',
+              title: t('summary.section.hydropathy'),
+              children: <ProteinCharts doc={doc} advanced={advanced} />,
+            },
+            {
+              id: 'protein',
+              title: t('summary.section.protein'),
+              children: (
+                <ProteinSection
+                  source={source}
+                  title={t('summary.section.protein')}
+                  language={language}
+                  minCodons={0}
+                />
+              ),
+            },
+          ]}
+        />
+      </BareSections.Provider>
     </div>
   );
 }

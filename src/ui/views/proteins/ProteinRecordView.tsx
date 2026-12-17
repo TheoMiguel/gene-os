@@ -1,6 +1,7 @@
 import type { SeqDocument } from '../../../state/documents';
 import { useAdvanced } from '../../../state/settings';
 import { t } from '../../i18n';
+import { ViewTiles } from '../../studio/tiles/ViewTiles';
 import { NumberField } from './controls';
 import { orfSessionOf } from './orfSession';
 import { HydropathyBlock, ProteinInspector, Translation } from './ProteinDetail';
@@ -13,35 +14,47 @@ export function ProteinRecordView({ doc }: { readonly doc: SeqDocument }) {
   const { hydropathyWindow } = session.settings.value;
   const protein = record.seq.replaceAll('*', '');
   return (
-    <div class="pv">
-      <div class="bracket-box pv-card">
-        <div class="bracket-inner" />
-        <h2 class="stage-title">{t('proteins.stage.protein')}</h2>
-        {advanced && (
-          <NumberField
-            id={`${doc.id}-protein-window`}
-            label={t('proteins.param.window')}
-            value={hydropathyWindow}
-            min={3}
-            max={51}
-            onCommit={(next) => {
-              session.settings.value = { ...session.settings.value, hydropathyWindow: next };
-            }}
-          />
-        )}
-        <Translation protein={protein} />
-        <HydropathyBlock protein={protein} window={hydropathyWindow} exportName={record.name} />
-      </div>
-      <div class="bracket-box pv-card">
-        <div class="bracket-inner" />
-        <ProteinInspector
-          title={record.name}
-          subtitle={t('proteins.record.subtitle', { count: protein.length.toLocaleString() })}
-          protein={protein}
-          searchName={record.metadata.accession ?? record.name}
-          exportName={record.name}
-        />
-      </div>
-    </div>
+    <ViewTiles
+      docId={doc.id}
+      tool="proteins"
+      direction="columns"
+      tiles={[
+        {
+          id: 'chain',
+          title: t('proteins.stage.protein'),
+          children: (
+            <>
+              {advanced && (
+                <NumberField
+                  id={`${doc.id}-protein-window`}
+                  label={t('proteins.param.window')}
+                  value={hydropathyWindow}
+                  min={3}
+                  max={51}
+                  onCommit={(next) => {
+                    session.settings.value = { ...session.settings.value, hydropathyWindow: next };
+                  }}
+                />
+              )}
+              <Translation protein={protein} />
+              <HydropathyBlock protein={protein} window={hydropathyWindow} exportName={record.name} />
+            </>
+          ),
+        },
+        {
+          id: 'inspector',
+          title: t('proteins.prop.panel'),
+          children: (
+            <ProteinInspector
+              title={record.name}
+              subtitle={t('proteins.record.subtitle', { count: protein.length.toLocaleString() })}
+              protein={protein}
+              searchName={record.metadata.accession ?? record.name}
+              exportName={record.name}
+            />
+          ),
+        },
+      ]}
+    />
   );
 }

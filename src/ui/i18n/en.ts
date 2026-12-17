@@ -281,6 +281,8 @@ export const en = {
   'search.col.context': 'Context',
   'search.col.length': 'Length',
   'search.col.location': 'Location',
+  'search.query.title': 'Search',
+  'search.results.title': 'Results',
   'search.tableLabel': 'Search hits',
   // Summary view (feat/v-summary)
   'summary.copy': 'Copy summary',
@@ -562,6 +564,7 @@ export const en = {
   'codons.chart.difference': 'Codon usage minus {host}',
   'codons.chart.differenceAxis': 'Difference (per thousand)',
   'codons.chart.differenceHint': 'Above zero: used more than in the reference. Below zero: used less.',
+  'codons.charts.title': 'Charts',
   'codons.table.label': 'Codon usage',
   'codons.col.codon': 'Codon',
   'codons.col.aminoAcid': 'Amino acid',
@@ -1691,6 +1694,7 @@ export const en = {
   'genome.connect.failed': 'The file could not be opened. Select it again.',
 
   // Workspace frame: the tool rail, the canvas, the dock and the proposals it offers.
+  'studio.tilesOf': '{tool} panels',
   'studio.toolsLabel': 'Tools',
   'studio.actions': 'Proposals',
   'studio.dismiss': 'Dismiss these suggestions',

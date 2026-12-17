@@ -19,13 +19,14 @@ describe('tile arrangement', () => {
     expect(move(base, 'z', 0)).toBe(base);
   });
 
-  it('folds a tile away but never the last open one', () => {
+  it('folds a tile away, and lets the whole stack be folded to its title bars', () => {
     const one = toggleCollapse(base, 'a');
     expect(isCollapsed(one, 'a')).toBe(true);
     const two = toggleCollapse(one, 'b');
     expect(isCollapsed(two, 'b')).toBe(true);
-    expect(toggleCollapse(two, 'c')).toBe(two);
-    expect(isCollapsed(toggleCollapse(two, 'a'), 'a')).toBe(false);
+    const all = toggleCollapse(two, 'c');
+    expect(all.collapsed).toEqual(['a', 'b', 'c']);
+    expect(isCollapsed(toggleCollapse(all, 'a'), 'a')).toBe(false);
   });
 
   it('hands height from one tile to its neighbour and keeps both visible', () => {

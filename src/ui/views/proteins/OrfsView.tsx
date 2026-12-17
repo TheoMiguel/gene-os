@@ -5,6 +5,7 @@ import type { SeqDocument } from '../../../state/documents';
 import { settings as appSettings, useAdvanced } from '../../../state/settings';
 import { viewOf } from '../../../state/view';
 import { t } from '../../i18n';
+import { ViewTiles } from '../../studio/tiles/ViewTiles';
 import { Table, type TableColumn } from '../../table';
 import { SegmentedField, SelectField } from './controls';
 import { OrfMap } from './OrfMap';
@@ -132,40 +133,49 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
         </p>
       ) : (
         <>
-          <div class="bracket-box pv-stage">
-            <div class="bracket-inner" />
-            <div class="pv-stage-col">
-              <h2 class="stage-title">{t('proteins.stage.dna')}</h2>
-              <OrfMap
-                rows={rows}
-                seqLength={record.seq.length}
-                features={record.features}
-                selected={selected}
-                onSelect={(row) => selectOrf(doc.id, row.orf)}
-                exportName={`${record.name}-orf-map`}
-              />
-            </div>
-            {/* The list of ORFs belongs beside the map it picks from, not under everything else. */}
-            <div class="pv-stage-col">
-              <h2 class="stage-title">{t('proteins.stage.list')}</h2>
-              {rows.length === 0 ? (
-                <p class="pv-status">{t('proteins.empty.hint', { count: settings.minCodons })}</p>
-              ) : (
-                // The table takes the height of its own rows, up to `TABLE_ROWS`: three ORFs neither leave a
-                // field of nothing nor get cut off, whatever the toolbar above them measures.
-                <div class="pv-table">
-                  <Table
-                    label={t('proteins.table.label')}
-                    columns={columns}
+          {/* The map and the list it picks from are windows side by side: fold or stretch either one. */}
+          <ViewTiles
+            docId={doc.id}
+            tool="proteins"
+            direction="columns"
+            tiles={[
+              {
+                id: 'map',
+                title: t('proteins.stage.dna'),
+                children: (
+                  <OrfMap
                     rows={rows}
-                    exportName={`${record.name}-orfs`}
-                    onRowClick={(row) => selectOrf(doc.id, row.orf)}
-                    fitRows={TABLE_ROWS}
+                    seqLength={record.seq.length}
+                    features={record.features}
+                    selected={selected}
+                    onSelect={(row) => selectOrf(doc.id, row.orf)}
+                    exportName={`${record.name}-orf-map`}
                   />
-                </div>
-              )}
-            </div>
-          </div>
+                ),
+              },
+              {
+                id: 'list',
+                title: t('proteins.stage.list'),
+                children:
+                  rows.length === 0 ? (
+                    <p class="pv-status">{t('proteins.empty.hint', { count: settings.minCodons })}</p>
+                  ) : (
+                    // The table takes the height of its own rows, up to `TABLE_ROWS`: three ORFs neither
+                    // leave a field of nothing nor get cut off, whatever the toolbar above them measures.
+                    <div class="pv-table">
+                      <Table
+                        label={t('proteins.table.label')}
+                        columns={columns}
+                        rows={rows}
+                        exportName={`${record.name}-orfs`}
+                        onRowClick={(row) => selectOrf(doc.id, row.orf)}
+                        fitRows={TABLE_ROWS}
+                      />
+                    </div>
+                  ),
+              },
+            ]}
+          />
 
           {selected ? (
             <div class="bracket-box pv-card pv-detail-card">

@@ -4,6 +4,7 @@ import { useAnalysis } from '../../state/analysis';
 import type { SeqDocument } from '../../state/documents';
 import { viewOf } from '../../state/view';
 import { t } from '../i18n';
+import { ViewTiles } from '../studio/tiles/ViewTiles';
 import { EnzymePicker } from './digest/EnzymePicker';
 import { FragmentSection } from './digest/FragmentSection';
 import { chosenSites, fragmentRows, NO_FILTER } from './digest/model';
@@ -64,89 +65,96 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
   const selectedRow = selected === null ? undefined : rows[selected];
 
   return (
-    <div class="digest-view">
-      <section class="bracket-box digest-card digest-enzymes">
-        <div class="bracket-inner" />
-        <h2 class="stage-title">{t('digest.enzymes')}</h2>
-        {scanState.status === 'failed' && (
-          <p class="digest-error" role="alert">
-            {t('digest.scanFailed', { reason: scanState.reason })}
-          </p>
-        )}
-        {scanState.status === 'pending' && <p class="digest-hint">{t('digest.scanning')}</p>}
-        {scan && (
-          <EnzymePicker
-            scan={scan}
-            choices={{ ...NO_FILTER, ...choices }}
-            onChoices={(next) => {
-              state.endType.value = next.endType;
-              state.cuts.value = next.cuts;
-              state.supplier.value = next.supplier;
-            }}
-            chosen={chosen}
-            onToggle={toggle}
-            onClear={() => {
-              state.chosen.value = [];
-              state.selected.value = null;
-            }}
-          />
-        )}
-      </section>
-
-      <div class="digest-gel">
-        {rows.length > 0 ? (
-          <>
-            <GelPanel
-              title={t('digest.gelTitle')}
-              settings={digestGelOf(doc.id)}
-              lanes={lanes}
-              selected={selectedRow ? { lane: 'all', size: selectedRow.length } : null}
-              onSelect={(lane, sizes) => {
-                if (lane !== 'all') return;
-                const index = rows.findIndex((row) => sizes.includes(row.length));
-                if (index >= 0) select(index);
-              }}
-              exportName={`${record.name}-${chosen.join('-')}-gel`}
-            />
-            {sites.length >= 2 && sites.length <= SINGLE_LANE_LIMIT && (
-              <label class="digest-toggle">
-                <input
-                  type="checkbox"
-                  checked={state.singleLanes.value}
-                  onChange={(event) =>
-                    (state.singleLanes.value = (event.currentTarget as HTMLInputElement).checked)
-                  }
+    <div class="digest-view" id={fragmentSectionId(doc.id)}>
+      <ViewTiles
+        docId={doc.id}
+        tool="digest"
+        tiles={[
+          {
+            id: 'enzymes',
+            title: t('digest.enzymes'),
+            children: (
+              <>
+                {scanState.status === 'failed' && (
+                  <p class="digest-error" role="alert">
+                    {t('digest.scanFailed', { reason: scanState.reason })}
+                  </p>
+                )}
+                {scanState.status === 'pending' && <p class="digest-hint">{t('digest.scanning')}</p>}
+                {scan && (
+                  <EnzymePicker
+                    scan={scan}
+                    choices={{ ...NO_FILTER, ...choices }}
+                    onChoices={(next) => {
+                      state.endType.value = next.endType;
+                      state.cuts.value = next.cuts;
+                      state.supplier.value = next.supplier;
+                    }}
+                    chosen={chosen}
+                    onToggle={toggle}
+                    onClear={() => {
+                      state.chosen.value = [];
+                      state.selected.value = null;
+                    }}
+                  />
+                )}
+              </>
+            ),
+          },
+          {
+            id: 'gel',
+            title: t('digest.gelTitle'),
+            children:
+              rows.length > 0 ? (
+                <div class="digest-gel">
+                  <GelPanel
+                    settings={digestGelOf(doc.id)}
+                    lanes={lanes}
+                    selected={selectedRow ? { lane: 'all', size: selectedRow.length } : null}
+                    onSelect={(lane, sizes) => {
+                      if (lane !== 'all') return;
+                      const index = rows.findIndex((row) => sizes.includes(row.length));
+                      if (index >= 0) select(index);
+                    }}
+                    exportName={`${record.name}-${chosen.join('-')}-gel`}
+                  />
+                  {sites.length >= 2 && sites.length <= SINGLE_LANE_LIMIT && (
+                    <label class="digest-toggle">
+                      <input
+                        type="checkbox"
+                        checked={state.singleLanes.value}
+                        onChange={(event) =>
+                          (state.singleLanes.value = (event.currentTarget as HTMLInputElement).checked)
+                        }
+                      />
+                      {t('digest.singleLanes')}
+                    </label>
+                  )}
+                </div>
+              ) : (
+                <p class="digest-hint">{t('digest.emptyGel')}</p>
+              ),
+          },
+          {
+            id: 'fragments',
+            title: t('digest.fragments'),
+            children:
+              rows.length > 0 ? (
+                <FragmentSection
+                  record={record}
+                  rows={rows}
+                  enzymes={chosen.join('-')}
+                  selected={selected}
+                  onSelect={select}
                 />
-                {t('digest.singleLanes')}
-              </label>
-            )}
-          </>
-        ) : (
-          <section class="bracket-box digest-card">
-            <div class="bracket-inner" />
-            <h2 class="stage-title">{t('digest.gelTitle')}</h2>
-            <p class="digest-hint">{t('digest.emptyGel')}</p>
-          </section>
-        )}
-      </div>
-
-      <section class="bracket-box digest-card digest-fragments-card" id={fragmentSectionId(doc.id)}>
-        <div class="bracket-inner" />
-        <h2 class="stage-title">{t('digest.fragments')}</h2>
-        {rows.length > 0 ? (
-          <FragmentSection
-            record={record}
-            rows={rows}
-            enzymes={chosen.join('-')}
-            selected={selected}
-            onSelect={select}
-          />
-        ) : (
-          <p class="digest-hint">
-            {t('digest.emptyFragments', { topology: t(`topology.${record.topology}`) })}
-          </p>
-        )}
-      </section>
+              ) : (
+                <p class="digest-hint">
+                  {t('digest.emptyFragments', { topology: t(`topology.${record.topology}`) })}
+                </p>
+              ),
+          },
+        ]}
+      />
     </div>
   );
 }
