@@ -170,19 +170,26 @@ document is the only thing on screen with contrast.
   ([`tiles/model.ts`](../src/ui/studio/tiles/model.ts)) kept per document, so a view that gains or loses a
   pane keeps the order the user chose. A stack can be fixed (`fixedOrder`), which drops the grip and leaves
   folding and resizing: the Sequence view's two panes are fixed, since there is nothing to gain by swapping
-  them. Every tile may be folded, including the last one, so a tab can be put away to its title bars alone.
-  A window is as tall as what is in it: a row stores no height until a drag gives it one, and a drag can only
-  make it shorter, so a stack never holds blank space and a long table scrolls in its own frame
-  ([`table.css`](../src/ui/table/table.css) caps the scroller). Side by side the windows divide the width by
-  shares, so they always fill it. Dragging a title bar swaps a window with a neighbour only once the pointer
-  is clearly past that neighbour's middle, with the dragged window left out of the comparison, and carrying
-  one into the band at an end of the stack — after a long enough travel — turns the stack over at most once
-  per drag. Both rules exist because a band inside the stack, and a swap on every crossing, made a drag
-  flutter under the user's hand.
+  them. Every tile may be folded, including the last one, so a tab can be put away to its title bars alone,
+  and every stack behaves the same: the whole title bar is the handle, and a button in it stands the windows
+  side by side or stacks them again, so the arrangement never depends on finding a gesture. Windows slide to
+  where they have moved rather than jumping: the component notes each one's position every render and
+  animates the difference.
+  A window opens at the height of its contents, capped (`tiles.css`) so a long sequence or table opens at a
+  workable size and scrolls inside itself. Dragging the line under a title bar gives that window a height of
+  its own, which it keeps in both directions — up to what the screen can show, never measured from the
+  contents, since a pane that fills its window reports only the room it was given and measuring that left a
+  shortened window unable to open again. A double click on the line hands the window back to its contents.
+  Side by side the windows divide the width by shares, so they always fill it. Dragging a title bar swaps a
+  window with a neighbour only once the pointer is clearly past that neighbour's middle, with the dragged
+  window left out of the comparison; both rules exist because a swap on every crossing made a drag flutter.
+  The body of a window carries the only inset its contents get: a card put straight into one drops its own
+  frame, so the workspace lines up wherever the user is.
 - [`ui/studio/tiles/ViewTiles.tsx`](../src/ui/studio/tiles/ViewTiles.tsx) is how a tool gets that stack: it
   looks the layout up by document and tool (`toolTilesOf`), names the stack after the tab and renders the
-  panes as windows. Every tab goes through it, so a window behaves the same wherever the user is. A view that
-  wraps it keeps no grid of its own, or the two layouts fight and the windows end up in one column of it.
+  panes as windows. Every tab goes through it, so a window behaves the same wherever the user is, the
+  Sequence view included. A view that wraps it keeps no grid of its own, or the two layouts fight and the
+  windows end up in one column of it.
   The Summary's sections render through a
   `BareSections` context ([`views/summary/Section.tsx`](../src/ui/views/summary/Section.tsx)): inside a window
   a section drops its own bracket and heading, since the title bar carries them.

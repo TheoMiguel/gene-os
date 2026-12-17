@@ -17,9 +17,10 @@ export interface TileLayout {
    */
   readonly sizes: Readonly<Record<string, number>>;
   /**
-   * Height in CSS pixels per tile id, used when the tiles stack as rows. Missing means the tile is as tall as
-   * what is in it, which is how every tile starts: a stack of rows is therefore never taller than its
-   * contents, and holds no blank space the user did not ask for.
+   * Height in CSS pixels per tile id, used when the tiles stack as rows. Missing means the window has the
+   * height it started with: its contents, up to the stack's own cap, so a long sequence or table opens at a
+   * workable size instead of filling the page. A height the user drags to is kept exactly, and only a fold
+   * or a new drag changes it again.
    */
   readonly heights: Readonly<Record<string, number>>;
 }
@@ -104,17 +105,21 @@ export const shareOf = (layout: TileLayout, id: string) => layout.sizes[id] ?? 1
 export const heightOf = (layout: TileLayout, id: string): number | null => layout.heights[id] ?? null;
 
 /**
- * A stacked row given the height a drag left it at. A row can only be made shorter than what is in it, never
- * taller: its full height is its contents, where it holds no blank space, and a row dragged back to that
- * height loses its stored height and follows its contents again. The floor is `MIN_TILE_PX`, or the row's
- * own height when its contents are shorter than that.
+ * A stacked row given the height a drag left it at, kept between `MIN_TILE_PX` and `maxPx` — the shorter of
+ * what the row holds and what the screen can show. The height is stored as it is: a row the user has set
+ * stays where they put it, both when it is made shorter and when it is pulled open again.
  */
-export function setRowHeight(layout: TileLayout, id: string, px: number, naturalPx: number): TileLayout {
-  const floor = Math.min(MIN_TILE_PX, naturalPx);
-  const next = Math.min(Math.max(px, floor), naturalPx);
+export function setRowHeight(layout: TileLayout, id: string, px: number, maxPx: number): TileLayout {
+  const ceiling = Math.max(maxPx, MIN_TILE_PX);
+  const next = Math.min(Math.max(px, MIN_TILE_PX), ceiling);
+  return { ...layout, heights: { ...layout.heights, [id]: next } };
+}
+
+/** A row handed back to the height of its contents, as it opened. */
+export function clearRowHeight(layout: TileLayout, id: string): TileLayout {
+  if (layout.heights[id] === undefined) return layout;
   const heights = { ...layout.heights };
-  if (next >= naturalPx - 1) delete heights[id];
-  else heights[id] = next;
+  delete heights[id];
   return { ...layout, heights };
 }
 

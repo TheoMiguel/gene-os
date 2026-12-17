@@ -13,14 +13,12 @@ export function ViewTiles({
   docId,
   tool,
   tiles,
-  fixedOrder,
   direction,
 }: {
   readonly docId: string;
   /** Which tool this stack belongs to: its layout is kept under this name, which also names the stack. */
   readonly tool: AnalysisTab;
   readonly tiles: readonly TileSpec[];
-  readonly fixedOrder?: boolean;
   /** How the stack runs before the user drags a window to an edge. Rows by default. */
   readonly direction?: TileDirection;
 }) {
@@ -33,7 +31,7 @@ export function ViewTiles({
   const label = t('studio.tilesOf', { tool: t(`tab.${tool}`) });
   return (
     <div class="view-tiles">
-      <Tiles layout={layout} tiles={tiles} label={label} {...(fixedOrder ? { fixedOrder } : {})} />
+      <Tiles layout={layout} tiles={tiles} label={label} />
     </div>
   );
 }
