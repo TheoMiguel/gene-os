@@ -48,7 +48,9 @@
 }
 .digest-chip {
   padding: 3px 8px;
-  font-size: 0.7rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   color: var(--accent);
   border-color: var(--accent);
   background: rgba(var(--accent-rgb), 0.08);
@@ -60,17 +62,20 @@
 }
 .digest-clear {
   padding: 3px 8px;
-  font-size: 0.66rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
 }
 .digest-hint {
-  font-family: var(--mono);
-  font-size: 0.7rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
-  line-height: 1.5;
 }
 .digest-error {
-  font-family: var(--mono);
-  font-size: 0.72rem;
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--danger);
 }
 .digest-table-frame {
@@ -106,9 +111,9 @@
   padding: 8px 10px;
   border: 1px solid var(--border);
   background: var(--bg-solid-header);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  line-height: 1.5;
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   word-break: break-all;
   user-select: all;
 }
@@ -120,8 +125,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--mono);
-  font-size: 0.72rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   color: var(--fg-muted);
 }
 .digest-toggle input {

@@ -39,7 +39,9 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font: 400 0.76rem var(--mono);
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   cursor: pointer;
 }
 
@@ -63,22 +65,30 @@
 }
 
 .aln-hint {
-  font: 400 0.72rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
 .aln-count {
-  font: 500 0.76rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--accent);
 }
 
 .aln-warning {
-  font: 500 0.76rem var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--danger);
 }
 
 .aln-empty {
-  font: 400 0.76rem var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -95,7 +105,9 @@
   border: 1px solid var(--border-bright);
   background: var(--bg-card);
   cursor: pointer;
-  font: 400 0.74rem var(--mono);
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
 }
 
 .aln-choice strong {
@@ -159,7 +171,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font: 400 0.76rem var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
 }
 
 .aln-notice ul {
@@ -189,7 +203,9 @@
 }
 
 .aln-kpi-value {
-  font: 600 1.25rem var(--sans);
+  font: var(--font-figure);
+  letter-spacing: var(--track-figure);
+  text-transform: none;
   color: var(--accent);
 }
 
@@ -225,7 +241,9 @@
   flex-wrap: wrap;
   gap: 4px 14px;
   list-style: none;
-  font: 400 0.72rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -269,7 +287,9 @@
   display: flex;
   align-items: center;
   padding: 0 8px;
-  font: 500 12px var(--mono);
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   color: var(--fg-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -311,7 +331,9 @@
 .aln-tick {
   position: absolute;
   top: 2px;
-  font: 400 10px var(--mono);
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   color: var(--fg-muted);
   text-align: center;
   overflow: visible;
@@ -367,7 +389,9 @@
 }
 
 .aln-picked {
-  font: 400 0.72rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
   min-height: 1.2em;
 }
@@ -389,11 +413,15 @@
 
 .aln-tree-label {
   fill: var(--fg);
-  font: 400 12px var(--mono);
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
 }
 
 .aln-newick {
-  font: 400 0.72rem var(--mono);
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   color: var(--fg-muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;

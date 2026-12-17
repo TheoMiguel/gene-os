@@ -33,9 +33,7 @@ a {
 body {
   background-color: var(--bg);
   color: var(--fg);
-  font-family: var(--sans);
-  font-weight: 400;
-  line-height: 1.45;
+  font: var(--font-body);
   transition:
     background-color 0.25s ease,
     color 0.25s ease;
@@ -153,8 +151,9 @@ body {
   flex: 1;
 }
 .bar-empty {
-  font-family: var(--mono);
-  font-size: 0.72rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-dim);
 }
 
@@ -251,10 +250,8 @@ body {
 }
 .menu-heading {
   margin-top: 6px;
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--fg-muted);
 }
@@ -325,9 +322,8 @@ body {
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   cursor: pointer;
 }
@@ -410,8 +406,9 @@ body {
 .seq-tab-label {
   max-width: 180px;
   padding: 6px 4px 6px 10px;
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -475,8 +472,9 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--mono);
-  font-size: 0.74rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
 }
 .status-line:empty {
   display: none;
@@ -502,9 +500,15 @@ textarea {
   color: var(--fg);
   border: 1px solid var(--border-bright);
   padding: 7px 10px;
-  font-size: 0.76rem;
-  font-family: var(--mono);
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   border-radius: 0;
+}
+/* What is typed into a text area is almost always bases or a record, so it is read as data. */
+textarea {
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
 }
 input:focus,
 select:focus,
@@ -518,9 +522,6 @@ textarea:focus {
 button.primary-btn {
   background: var(--accent);
   color: var(--accent-contrast);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   cursor: pointer;
   border: 1px solid var(--accent);
   transition: opacity 0.15s;
@@ -533,8 +534,6 @@ button.secondary {
   color: var(--fg);
   border: 1px solid var(--border-bright);
   cursor: pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 button.secondary:hover:not(:disabled) {
   border-color: var(--accent);
@@ -547,10 +546,9 @@ input:disabled {
 }
 
 .field-label {
-  font-family: var(--mono);
-  font-size: 0.65rem;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--fg-muted);
 }
 
@@ -566,18 +564,15 @@ input:disabled {
   margin-bottom: 16px;
 }
 .hero-title {
-  font-family: var(--sans);
-  font-size: 2.55rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 0.98;
-  text-transform: uppercase;
+  font: var(--font-display);
+  letter-spacing: var(--track-display);
   margin-bottom: 12px;
   color: var(--fg);
 }
 .hero-sub {
-  font-family: var(--sans);
-  font-size: 0.85rem;
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--fg-muted);
   display: flex;
   gap: 10px;
@@ -615,19 +610,17 @@ input:disabled {
   padding-bottom: 6px;
 }
 .lib-title {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  font-weight: 500;
+  font: var(--font-title-3);
+  letter-spacing: var(--track-title-3);
+  text-transform: none;
   color: var(--accent);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .lib-badge {
-  font-family: var(--mono);
-  font-size: 0.64rem;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
   padding: 2px 6px;
   border: 1px solid currentColor;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .lib-badge.accent {
@@ -645,8 +638,9 @@ input:disabled {
   background: var(--bg-card);
   border: 1px solid var(--border-bright);
   color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 0.67rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   padding: 3px 7px;
   cursor: pointer;
 }
@@ -655,13 +649,13 @@ input:disabled {
   color: var(--accent);
 }
 .lib-status {
-  font-family: var(--mono);
-  font-size: 0.71rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
   background: var(--bg-solid-header);
   border: 1px solid var(--border);
   padding: 7px 9px;
-  line-height: 1.4;
 }
 
 .paste-form,
@@ -690,14 +684,15 @@ input:disabled {
   border: 1px dashed var(--border-bright);
   background: var(--bg-card);
   padding: 6px 12px;
-  font-size: 0.72rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
   text-align: right;
 }
 .drop-hint-title {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--fg);
 }
@@ -723,10 +718,9 @@ input:disabled {
   padding: 28px 40px;
   background: var(--bg-solid-header);
   border: 1px dashed var(--accent);
-  font-family: var(--mono);
-  font-size: 0.9rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: var(--font-title-2);
+  letter-spacing: var(--track-title-2);
+  text-transform: none;
   color: var(--accent);
 }
 
@@ -747,30 +741,24 @@ input:disabled {
   gap: 6px 14px;
 }
 .doc-title {
-  font-family: var(--sans);
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font: var(--font-title-1);
+  letter-spacing: var(--track-title-1);
+  text-transform: none;
   overflow-wrap: anywhere;
 }
 .doc-meta {
-  font-family: var(--mono);
-  font-size: 0.72rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 /* The accession rides with the name, quieter than it. */
 .doc-accession {
   margin-left: 8px;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
-}
-
-/* In the top bar the name sits on one line with the rest of the document's details. */
-.bar-doc .doc-title {
-  font-size: 1.05rem;
 }
 
 .workspace-tabs {
@@ -786,8 +774,9 @@ input:disabled {
   border: 1px solid var(--border);
   color: var(--fg-muted);
   padding: 6px 10px;
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
@@ -827,15 +816,16 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 0;
 }
 .stage-label {
-  font-family: var(--mono);
-  font-size: 0.7rem;
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
   color: var(--fg-muted);
   margin-bottom: 2px;
 }
 .stage-title {
-  font-family: var(--sans);
-  font-size: 0.95rem;
-  font-weight: 500;
+  font: var(--font-title-2);
+  letter-spacing: var(--track-title-2);
+  text-transform: none;
   margin-bottom: 8px;
 }
 
@@ -875,19 +865,19 @@ input[type="number"]::-webkit-inner-spin-button {
   padding-bottom: 8px;
 }
 .settings-title {
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  font-weight: 500;
+  font: var(--font-title-2);
+  letter-spacing: var(--track-title-2);
+  text-transform: none;
   color: var(--accent);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .settings-close {
   background: transparent;
   border: 1px solid var(--border-bright);
   color: var(--fg-muted);
   padding: 2px 7px;
-  font-size: 0.72rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   cursor: pointer;
 }
 .settings-close:hover {
@@ -905,7 +895,9 @@ input[type="number"]::-webkit-inner-spin-button {
   width: 100%;
 }
 .settings-hint {
-  font-size: 0.72rem;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
   margin-top: -6px;
 }
@@ -920,8 +912,9 @@ input[type="number"]::-webkit-inner-spin-button {
   border: 1px solid var(--border-bright);
   color: var(--fg-muted);
   padding: 6px 8px;
-  font-family: var(--mono);
-  font-size: 0.7rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   cursor: pointer;
   text-align: center;
 }
@@ -944,9 +937,9 @@ input[type="number"]::-webkit-inner-spin-button {
   padding: 3px 10px;
   border: 1px solid var(--border);
   color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   list-style: none;
   cursor: pointer;
   transition:
@@ -1028,8 +1021,9 @@ input[type="number"]::-webkit-inner-spin-button {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--mono);
-  font-size: 0.72rem;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -1073,7 +1067,7 @@ input[type="number"]::-webkit-inner-spin-button {
     padding: 12px;
   }
   .hero-title {
-    font-size: 1.9rem;
+    font-size: 2.25rem;
   }
   .workspace-tabs {
     flex-wrap: nowrap;
@@ -1127,21 +1121,25 @@ input[type="number"]::-webkit-inner-spin-button {
   border-top: 1px dashed var(--border);
 }
 .spec-label {
-  font: 400 0.62rem var(--mono);
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: var(--fg-muted);
 }
 .spec-value {
   justify-self: end;
   text-align: right;
   white-space: nowrap;
-  font: 500 1.05rem var(--mono);
+  font: var(--font-figure);
+  letter-spacing: var(--track-figure);
+  text-transform: none;
   color: var(--fg);
 }
 .spec-unit {
   white-space: pre;
-  font-size: 0.66rem;
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   color: var(--fg-muted);
 }
 .spec-sub {
@@ -1149,7 +1147,9 @@ input[type="number"]::-webkit-inner-spin-button {
   grid-column: 1 / -1;
   justify-self: end;
   text-align: right;
-  font: 400 0.65rem / 1.35 var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--accent);
 }
 .spec-skeleton {

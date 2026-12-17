@@ -44,7 +44,9 @@
 
 .pv-status {
   padding: 14px 16px;
-  font: 400 0.76rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
   background: var(--bg-solid-header);
   border: 1px solid var(--border);
@@ -57,9 +59,10 @@
 
 .pv-note {
   margin: 6px 0 0;
-  font: 400 0.7rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
-  line-height: 1.45;
 }
 
 /* Two-stage schematic: DNA with its six frames, an arrow, the translated protein. */
@@ -174,7 +177,9 @@
 .pv-map-readout {
   margin: 6px 0 0;
   min-height: 1.2em;
-  font: 400 0.68rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -200,10 +205,8 @@
   border: 1px solid var(--border-bright);
   background: var(--bg-solid-header);
   color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
   text-transform: none;
   opacity: 0;
   transform: translateY(-3px);
@@ -260,7 +263,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 400 0.7rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -284,13 +289,17 @@
 
 .pv-detail-title {
   margin: 0;
-  font: 500 0.9rem var(--mono);
+  font: var(--font-title-2);
+  letter-spacing: var(--track-title-2);
+  text-transform: none;
   color: var(--accent);
 }
 
 .pv-detail-sub {
   margin: 2px 0 0;
-  font: 400 0.7rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -333,20 +342,24 @@
 }
 
 .pv-kpi-title {
-  font: 400 0.64rem var(--mono);
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: var(--fg-muted);
 }
 
 .pv-kpi-value {
   margin: 4px 0 2px;
-  font: 500 1.2rem var(--mono);
+  font: var(--font-figure);
+  letter-spacing: var(--track-figure);
+  text-transform: none;
   color: var(--fg);
 }
 
 .pv-kpi-sub {
-  font: 400 0.68rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--accent);
 }
 

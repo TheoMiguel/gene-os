@@ -31,12 +31,16 @@
 }
 
 .section-title {
-  font: 500 0.95rem var(--sans);
+  font: var(--font-title-2);
+  letter-spacing: var(--track-title-2);
+  text-transform: none;
 }
 
 .features-count {
   flex: 1;
-  font: 400 0.72rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -53,12 +57,16 @@
 }
 
 .features-view :is(.empty-state, .note) {
-  font: 400 0.72rem / 1.45 var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
 .features-view .form-error {
-  font: 500 0.74rem var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--danger);
 }
 
@@ -88,19 +96,23 @@
 }
 
 .editor-title {
-  font: 500 0.82rem var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: var(--font-title-3);
+  letter-spacing: var(--track-title-3);
+  text-transform: none;
   color: var(--accent);
 }
 
 .editor-name {
-  font: 500 0.95rem var(--sans);
+  font: var(--font-title-2);
+  letter-spacing: var(--track-title-2);
+  text-transform: none;
   overflow-wrap: anywhere;
 }
 
 .editor-span {
-  font: 400 0.74rem var(--mono);
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -133,7 +145,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font: 400 0.74rem var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
 }
 
 .color-picker {
@@ -203,7 +217,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 400 0.72rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
 }
 
 .color-contrast.low {
@@ -219,8 +235,8 @@
 }
 
 .color-free-label {
-  font: 400 0.65rem var(--mono);
+  font: var(--font-label);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--fg-muted);
 }
