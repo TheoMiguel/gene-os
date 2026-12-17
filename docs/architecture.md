@@ -129,8 +129,9 @@ document is the only thing on screen with contrast.
   the selection is unambiguous; on a circular molecule the upstream cut may be across the origin.
 - [`ui/studio/ProposalBar.tsx`](../src/ui/studio/ProposalBar.tsx) shows a tool only the proposals it can act
   on, so no panel has to follow the user around. The cards float over that tool's page rather than pushing it
-  down, and leave after five seconds, their top border filling as the time runs out and holding while the
-  pointer is on them.
+  down: they sit in the page's top right corner, leave after five seconds — their top border filling as the
+  time runs out, held while the pointer is on them — and carry a close button. The set of proposals is the
+  component's key, so a new set always starts its own five seconds and no stale timer can strand a card.
 - [`ui/studio/apply.ts`](../src/ui/studio/apply.ts) is the only place that turns a proposal into state: it
   fills the tool's own inputs (the design region, the chosen enzymes, the search box), switches to the tool
   and scrolls to the section that answers it. The primer design a proposal runs is the design the Design
@@ -140,7 +141,9 @@ document is the only thing on screen with contrast.
   stack runs down the page or across it: dragging a tile to the left or right edge turns it into columns, and
   dragging one to the top or bottom stacks it again, so the arrangement has no switch of its own. The arrangement is a pure value
   ([`tiles/model.ts`](../src/ui/studio/tiles/model.ts)) kept per document, so a view that gains or loses a
-  pane keeps the order the user chose.
+  pane keeps the order the user chose. A stack can be fixed (`fixedOrder`), which drops the grip and leaves
+  folding and resizing: the Sequence view's two panes are fixed, since there is nothing to gain by swapping
+  them.
 
 ## Phases
 

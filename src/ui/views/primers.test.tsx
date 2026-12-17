@@ -31,7 +31,7 @@ afterEach(() => {
 describe('Primers & PCR view', () => {
   it('asks for primers before it analyzes', () => {
     render(<Panel doc={openPuc19()} />);
-    expect(screen.getByText(/Type a forward and a reverse primer/)).toBeTruthy();
+    expect(screen.queryByText(/Type a forward and a reverse primer/)).toBeNull();
     expect(screen.getByText(/Enter primers in step 01 to see the products/)).toBeTruthy();
   });
 

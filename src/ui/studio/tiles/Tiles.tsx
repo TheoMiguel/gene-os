@@ -28,6 +28,8 @@ export interface TilesProps {
   readonly tiles: readonly TileSpec[];
   /** Accessible name of the stack. */
   readonly label: string;
+  /** No reordering: the tiles stay where they are, and only fold and resize remain. */
+  readonly fixedOrder?: boolean;
 }
 
 /**
@@ -39,7 +41,7 @@ export interface TilesProps {
 /** How close to an edge of the stack a dragged tile must come to turn the layout. */
 const EDGE_SHARE = 0.16;
 
-export function Tiles({ layout, tiles, label }: TilesProps) {
+export function Tiles({ layout, tiles, label, fixedOrder }: TilesProps) {
   const current = reconcile(
     layout.value,
     tiles.map((tile) => tile.id),
@@ -162,16 +164,18 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
         aria-label={tile.title}
       >
         <header class="tile-head">
-          <button
-            type="button"
-            class="tile-grip"
-            aria-label={t('tiles.move', { title: tile.title })}
-            title={t('tiles.moveHint')}
-            onPointerDown={(event) => startMove(event as PointerEvent, id)}
-            onKeyDown={(event) => onHandleKey(event as KeyboardEvent, id, index)}
-          >
-            <span aria-hidden="true">⠿</span>
-          </button>
+          {!fixedOrder && (
+            <button
+              type="button"
+              class="tile-grip"
+              aria-label={t('tiles.move', { title: tile.title })}
+              title={t('tiles.moveHint')}
+              onPointerDown={(event) => startMove(event as PointerEvent, id)}
+              onKeyDown={(event) => onHandleKey(event as KeyboardEvent, id, index)}
+            >
+              <span aria-hidden="true">⠿</span>
+            </button>
+          )}
           <h2 class="tile-title">{tile.title}</h2>
           {tile.actions && <div class="tile-actions">{tile.actions}</div>}
           <button

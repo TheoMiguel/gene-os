@@ -341,7 +341,7 @@ export const es: Dictionary = {
   'summary.org.art.unknown':
     'Un círculo punteado con un signo de pregunta: la composición no permite decidir el origen.',
   'summary.org.why.synthetic-vector':
-    'Un origen de replicación con un marcador de resistencia es lo que lleva un plásmido de clonado; las partes halladas están en la tarjeta de al lado.',
+    'Un origen de replicación con un marcador de resistencia es lo que lleva un plásmido de clonado.',
   'summary.org.why.high-gc-bacterium':
     '{gc} de GC y {density} de las bases en genes largos en {length} bases: un genoma denso en genes y rico en GC.',
   'summary.org.why.low-gc-bacterium':
@@ -655,6 +655,21 @@ export const es: Dictionary = {
   'digest.sequenceLabel': 'Secuencia del fragmento',
   'primers.analysisTitle': 'Cebadores y análisis',
   'primers.exampleM13': 'Ejemplo: par para PCR de colonia (M13)',
+  'primers.examples': 'Ejemplos',
+  'primers.groupTm': 'Tm (°C)',
+  'primers.groupLength': 'Longitud (nt)',
+  'primers.groupGc': 'GC (%)',
+  'primers.groupProduct': 'Producto (pb)',
+  'primers.groupPair': 'Par',
+  'primers.cLowest': 'Mínimo',
+  'primers.cHighest': 'Máximo',
+  'primers.cBest': 'Óptimo',
+  'primers.cShortest': 'Mínima',
+  'primers.cLongest': 'Máxima',
+  'primers.cSmallest': 'Mínimo',
+  'primers.cLargest': 'Máximo',
+  'primers.cDeltaTm': 'Diferencia de Tm máxima (°C)',
+  'primers.cStructure': 'Horquilla o dímero más fuerte (kcal/mol)',
   'primers.exampleHairpin': 'Ejemplo: cebador con horquilla',
   'primers.clear': 'Limpiar',
   'primers.forward': 'Directo',
@@ -1695,6 +1710,7 @@ export const es: Dictionary = {
   // Marco del taller: la barra de herramientas, el lienzo, el panel y sus propuestas.
   'studio.toolsLabel': 'Herramientas',
   'studio.actions': 'Propuestas',
+  'studio.dismiss': 'Descartar estas sugerencias',
   'studio.reader': 'Vista de la secuencia',
   'studio.foldMap': 'Plegar el mapa',
   'studio.unfoldMap': 'Abrir el mapa',

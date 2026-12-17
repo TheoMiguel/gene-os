@@ -1,4 +1,5 @@
 import type { Signal } from '@preact/signals';
+import type { ComponentChildren } from 'preact';
 import { useMemo } from 'preact/hooks';
 import type { PrimerPair } from '../../../engine/primers';
 import type { PrimerConditions, Span } from '../../../engine/types';
@@ -34,6 +35,16 @@ export function parseRegion(start: string, end: string, length: number, circular
   if (from < 1 || from > length || to < 1 || to > length) return null;
   if (to < from && !circular) return null;
   return { start: from - 1, end: to };
+}
+
+/** One named set of constraints: the group says what is being bounded, each field only which bound it is. */
+function Group({ title, children }: { readonly title: string; readonly children: ComponentChildren }) {
+  return (
+    <div class="constraint-group">
+      <span class="constraint-group-title">{title}</span>
+      <div class="constraint-fields">{children}</div>
+    </div>
+  );
 }
 
 const dg = (value: number) => (Math.abs(value) < 0.05 ? '0.0' : value.toFixed(1));
@@ -124,7 +135,7 @@ export function DesignSection(props: DesignSectionProps) {
 
   return (
     <div class="primers-design">
-      <div class="primers-grid primers-region">
+      <div class="primers-region">
         <NumberField
           label={t('primers.regionStart')}
           value={props.regionStart.value === '' ? null : Number(props.regionStart.value)}
@@ -168,118 +179,118 @@ export function DesignSection(props: DesignSectionProps) {
 
       <fieldset class="primers-constraints">
         <legend class="field-label">{t('primers.constraints')}</legend>
-        <NumberField
-          label={t('primers.tmMin')}
-          unit="°C"
-          value={values.tmMin}
-          min={30}
-          max={90}
-          step={0.5}
-          onChange={(tmMin) => set({ tmMin })}
-        />
-        <NumberField
-          label={t('primers.tmMax')}
-          unit="°C"
-          value={values.tmMax}
-          min={30}
-          max={90}
-          step={0.5}
-          onChange={(tmMax) => set({ tmMax })}
-        />
-        <NumberField
-          label={t('primers.lengthMin')}
-          unit="nt"
-          value={values.lengthMin}
-          min={10}
-          max={60}
-          step={1}
-          onChange={(lengthMin) => set({ lengthMin })}
-        />
-        <NumberField
-          label={t('primers.lengthMax')}
-          unit="nt"
-          value={values.lengthMax}
-          min={10}
-          max={60}
-          step={1}
-          onChange={(lengthMax) => set({ lengthMax })}
-        />
-        <NumberField
-          label={t('primers.gcMin')}
-          unit="%"
-          value={values.gcMin}
-          min={0}
-          max={100}
-          step={1}
-          onChange={(gcMin) => set({ gcMin })}
-        />
-        <NumberField
-          label={t('primers.gcMax')}
-          unit="%"
-          value={values.gcMax}
-          min={0}
-          max={100}
-          step={1}
-          onChange={(gcMax) => set({ gcMax })}
-        />
-        <NumberField
-          label={t('primers.productMin')}
-          unit="bp"
-          value={values.productMin}
-          min={20}
-          max={50000}
-          step={10}
-          onChange={(productMin) => set({ productMin })}
-        />
-        <NumberField
-          label={t('primers.productMax')}
-          unit="bp"
-          value={values.productMax}
-          min={20}
-          max={50000}
-          step={10}
-          onChange={(productMax) => set({ productMax })}
-        />
-        <NumberField
-          label={t('primers.maxDeltaTm')}
-          unit="°C"
-          value={values.maxDeltaTm}
-          min={0}
-          max={20}
-          step={0.5}
-          onChange={(maxDeltaTm) => set({ maxDeltaTm })}
-        />
-        {advanced && (
-          <>
+        <Group title={t('primers.groupTm')}>
+          <NumberField
+            label={t('primers.cLowest')}
+            value={values.tmMin}
+            min={30}
+            max={90}
+            step={0.5}
+            onChange={(tmMin) => set({ tmMin })}
+          />
+          <NumberField
+            label={t('primers.cHighest')}
+            value={values.tmMax}
+            min={30}
+            max={90}
+            step={0.5}
+            onChange={(tmMax) => set({ tmMax })}
+          />
+          {advanced && (
             <NumberField
-              label={t('primers.tmOpt')}
-              unit="°C"
+              label={t('primers.cBest')}
               value={values.tmOpt}
               min={30}
               max={90}
               step={0.5}
               onChange={(tmOpt) => set({ tmOpt })}
             />
+          )}
+        </Group>
+        <Group title={t('primers.groupLength')}>
+          <NumberField
+            label={t('primers.cShortest')}
+            value={values.lengthMin}
+            min={10}
+            max={60}
+            step={1}
+            onChange={(lengthMin) => set({ lengthMin })}
+          />
+          <NumberField
+            label={t('primers.cLongest')}
+            value={values.lengthMax}
+            min={10}
+            max={60}
+            step={1}
+            onChange={(lengthMax) => set({ lengthMax })}
+          />
+          {advanced && (
             <NumberField
-              label={t('primers.lengthOpt')}
-              unit="nt"
+              label={t('primers.cBest')}
               value={values.lengthOpt}
               min={10}
               max={60}
               step={1}
               onChange={(lengthOpt) => set({ lengthOpt })}
             />
+          )}
+        </Group>
+        <Group title={t('primers.groupGc')}>
+          <NumberField
+            label={t('primers.cLowest')}
+            value={values.gcMin}
+            min={0}
+            max={100}
+            step={1}
+            onChange={(gcMin) => set({ gcMin })}
+          />
+          <NumberField
+            label={t('primers.cHighest')}
+            value={values.gcMax}
+            min={0}
+            max={100}
+            step={1}
+            onChange={(gcMax) => set({ gcMax })}
+          />
+        </Group>
+        <Group title={t('primers.groupProduct')}>
+          <NumberField
+            label={t('primers.cSmallest')}
+            value={values.productMin}
+            min={20}
+            max={50000}
+            step={10}
+            onChange={(productMin) => set({ productMin })}
+          />
+          <NumberField
+            label={t('primers.cLargest')}
+            value={values.productMax}
+            min={20}
+            max={50000}
+            step={10}
+            onChange={(productMax) => set({ productMax })}
+          />
+        </Group>
+        <Group title={t('primers.groupPair')}>
+          <NumberField
+            label={t('primers.cDeltaTm')}
+            value={values.maxDeltaTm}
+            min={0}
+            max={20}
+            step={0.5}
+            onChange={(maxDeltaTm) => set({ maxDeltaTm })}
+          />
+          {advanced && (
             <NumberField
-              label={t('primers.minStructureDg')}
-              unit="kcal/mol"
+              label={t('primers.cStructure')}
               value={values.minStructureDg}
               min={-30}
               max={0}
               step={0.5}
               onChange={(minStructureDg) => set({ minStructureDg })}
             />
-          </>
-        )}
+          )}
+        </Group>
         <button type="button" class="secondary" onClick={() => (inputs.value = DEFAULT_INPUTS)}>
           {t('primers.constraintsReset')}
         </button>

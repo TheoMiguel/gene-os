@@ -322,16 +322,39 @@
 
 /* ------------------------------------------------------------- proposals */
 
-/* The proposals float over the tool's page, so a selection never pushes the work down. */
+/* The proposals float over the tool's page, in its top right corner, so a selection never pushes the work
+   down and the card is out of the way of what is being read. */
 .proposal-bar {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 6px;
+  right: 6px;
   z-index: 20;
   display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 6px;
+  max-width: min(560px, calc(100% - 12px));
+}
+.proposal-close {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  background: var(--bg-solid-header);
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+.proposal-close:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 .proposal {
   position: relative;
@@ -339,7 +362,7 @@
   gap: 1px;
   animation: panel-in 0.16s ease both;
   box-shadow: 0 6px 18px rgb(0 0 0 / 35%);
-  flex: 1 1 260px;
+  flex: 0 1 300px;
   max-width: 420px;
   padding: 6px 10px;
   border: 1px solid var(--border);

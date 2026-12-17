@@ -9,40 +9,36 @@ import { applySuggestion } from './apply';
 import { AUTO_SCAN_LIMIT } from './limits';
 import { type Suggestion, suggestionsFor } from './suggest';
 
+/** Identity of a set of proposals: a new one remounts the cards, with their own five seconds. */
+const keyOf = (list: readonly Suggestion[]) => list.map((suggestion) => suggestion.id).join('|');
+
 /** How long a set of proposals stays on screen before it gets out of the way. */
 export const PROPOSAL_MS = 5000;
 
 function Cards({ doc, list }: { readonly doc: SeqDocument; readonly list: readonly Suggestion[] }) {
-  const key = list.map((suggestion) => suggestion.id).join('|');
-  const [shown, setShown] = useState(key);
   const [hidden, setHidden] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // A new set of proposals starts its own five seconds; pointing at the cards holds them until the pointer leaves.
-  const start = () => {
+  const stop = () => {
     if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const start = () => {
+    stop();
     timer.current = setTimeout(() => setHidden(true), PROPOSAL_MS);
   };
-  if (key !== shown) {
-    setShown(key);
-    setHidden(false);
-  }
+  // One timer for the life of this set of proposals: the parent gives the component a new key when the set
+  // changes, so there is no stale timer to leave a card on screen.
   useEffect(() => {
-    if (key === '') return;
     start();
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, [key]);
+    return stop;
+  }, []);
 
   if (list.length === 0 || hidden) return null;
   return (
     <section
       class="proposal-bar"
       aria-label={t('studio.actions')}
-      onPointerEnter={() => {
-        if (timer.current) clearTimeout(timer.current);
-      }}
+      onPointerEnter={stop}
       onPointerLeave={start}
     >
       {list.map((suggestion) => (
@@ -62,6 +58,15 @@ function Cards({ doc, list }: { readonly doc: SeqDocument; readonly list: readon
           <span class="proposal-detail">{t(suggestion.detailKey, suggestion.detailParams)}</span>
         </button>
       ))}
+      <button
+        type="button"
+        class="proposal-close"
+        aria-label={t('studio.dismiss')}
+        title={t('studio.dismiss')}
+        onClick={() => setHidden(true)}
+      >
+        <span aria-hidden="true">×</span>
+      </button>
     </section>
   );
 }
@@ -70,7 +75,7 @@ function Scanned({ doc, tool }: { readonly doc: SeqDocument; readonly tool: Anal
   const state = useAnalysis(doc, 'restriction', {});
   const scan: RestrictionScan | null = state.status === 'ready' ? state.value : null;
   const list = suggestionsFor({ record: doc.record, selection: viewOf(doc.id).selection.value, scan }, tool);
-  return <Cards doc={doc} list={list} />;
+  return <Cards key={keyOf(list)} doc={doc} list={list} />;
 }
 
 /**
@@ -81,7 +86,8 @@ function Scanned({ doc, tool }: { readonly doc: SeqDocument; readonly tool: Anal
 export function ProposalBar({ doc, tool }: { readonly doc: SeqDocument; readonly tool: AnalysisTab }) {
   const selection = viewOf(doc.id).selection.value;
   if (doc.record.seq.length > AUTO_SCAN_LIMIT) {
-    return <Cards doc={doc} list={suggestionsFor({ record: doc.record, selection, scan: null }, tool)} />;
+    const list = suggestionsFor({ record: doc.record, selection, scan: null }, tool);
+    return <Cards key={keyOf(list)} doc={doc} list={list} />;
   }
   return <Scanned doc={doc} tool={tool} />;
 }

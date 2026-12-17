@@ -124,15 +124,13 @@ describe('the sequence view layout', () => {
     expect(await screen.findByRole('grid', { name: 'Restriction sites' })).toBeTruthy();
   });
 
-  it('moves a tile with the arrow keys and remembers the order', () => {
+  it('keeps the sequence tiles in their order, with no handle to move them', () => {
     const doc = open();
-    const first = render(<Workspace doc={doc} />);
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Move Restriction sites' }), { key: 'ArrowUp' });
-    expect(studioStateOf(doc.id).sequenceTiles.value.order).toEqual(['sites', 'sequence']);
-    first.unmount();
     render(<Workspace doc={doc} />);
+    expect(screen.queryByRole('button', { name: 'Move Restriction sites' })).toBeNull();
     const titles = [...document.querySelectorAll('.tile-title')].map((node) => node.textContent);
-    expect(titles).toEqual(['Restriction sites', 'Sequence']);
+    expect(titles).toEqual(['Sequence', 'Restriction sites']);
+    expect(studioStateOf(doc.id).sequenceTiles.value.order).toEqual(['sequence', 'sites']);
   });
 });
 

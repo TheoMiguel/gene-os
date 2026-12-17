@@ -1,4 +1,4 @@
-import { useMemo } from 'preact/hooks';
+import { useMemo, useRef } from 'preact/hooks';
 import type { PrimerPair } from '../../engine/primers';
 import type { Feature, Primer, PrimerBinding } from '../../engine/types';
 import type { SeqDocument } from '../../state/documents';
@@ -28,6 +28,10 @@ const isUsable = (seq: string) => seq.length > 0 && invalidCharacters(seq).lengt
 export function Panel({ doc }: { readonly doc: SeqDocument }) {
   const { record } = doc;
   const n = record.seq.length;
+  const examples = useRef<HTMLDetailsElement | null>(null);
+  const closeExamples = () => {
+    if (examples.current) examples.current.open = false;
+  };
   const state = primersStateOf(doc.id);
   const view = viewOf(doc.id);
 
@@ -131,27 +135,44 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
     <div class="primers-view">
       <section class="bracket-box primers-card">
         <div class="bracket-inner" />
-        <h2 class="stage-title">{t('primers.analysisTitle')}</h2>
-        <div class="primers-actions">
-          <button type="button" class="secondary" onClick={colony}>
-            {t('primers.exampleM13')}
-          </button>
-          <button
-            type="button"
-            class="secondary"
-            onClick={() =>
-              setPrimers(HAIRPIN_EXAMPLE, state.reverse.value, t('primers.hairpinName'), reverseName)
-            }
-          >
-            {t('primers.exampleHairpin')}
-          </button>
-          <button
-            type="button"
-            class="secondary"
-            onClick={() => setPrimers('', '', t('primers.forward'), t('primers.reverse'))}
-          >
-            {t('primers.clear')}
-          </button>
+        <div class="card-head">
+          <h2 class="stage-title">{t('primers.analysisTitle')}</h2>
+          {/* The examples are a shortcut, not the point of the card, so they fold into one button. */}
+          <details class="pop-menu" ref={examples}>
+            <summary>{t('primers.examples')}</summary>
+            <div class="pop-menu-body">
+              <button
+                type="button"
+                class="secondary"
+                onClick={() => {
+                  colony();
+                  closeExamples();
+                }}
+              >
+                {t('primers.exampleM13')}
+              </button>
+              <button
+                type="button"
+                class="secondary"
+                onClick={() => {
+                  setPrimers(HAIRPIN_EXAMPLE, state.reverse.value, t('primers.hairpinName'), reverseName);
+                  closeExamples();
+                }}
+              >
+                {t('primers.exampleHairpin')}
+              </button>
+              <button
+                type="button"
+                class="secondary"
+                onClick={() => {
+                  setPrimers('', '', t('primers.forward'), t('primers.reverse'));
+                  closeExamples();
+                }}
+              >
+                {t('primers.clear')}
+              </button>
+            </div>
+          </details>
         </div>
         <PrimerAnalysisSection
           forward={{

@@ -16,6 +16,12 @@
   gap: 14px;
   align-items: start;
 }
+/* The entry columns stop at a readable width instead of stretching across the card. */
+.primers-entries {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 340px));
+  justify-content: start;
+}
+
 .primers-analysis,
 .primers-specificity,
 .primers-design,
@@ -116,13 +122,97 @@
 .primers-constraints .primers-field {
   width: 118px;
 }
-.primers-region .primers-field {
-  max-width: 220px;
+/* The region is one line: where it starts, where it ends, and the selection that fills both. */
+.primers-region {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
 }
-.primers-region-actions {
+.primers-region .primers-field {
+  width: 150px;
+}
+.primers-region .primers-region-actions {
+  width: auto;
   justify-content: flex-end;
 }
 
+/* The constraints read as a few named groups rather than a dozen repeated titles. */
+.constraint-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.constraint-group-title {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.constraint-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.primers-constraints .constraint-fields .primers-field {
+  width: 96px;
+}
+.primers-constraints .constraint-fields .primers-field:only-child,
+.primers-constraints .constraint-fields .primers-field:nth-child(n + 1):last-child:not(:nth-child(2)) {
+  width: auto;
+  min-width: 96px;
+}
+
+/* A card's title line, with its own menu pushed to the right. */
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.card-head .stage-title {
+  margin: 0;
+}
+.pop-menu {
+  position: relative;
+  margin-left: auto;
+}
+.pop-menu > summary {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  list-style: none;
+  cursor: pointer;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+.pop-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.pop-menu > summary:hover,
+.pop-menu[open] > summary {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+.pop-menu-body {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-solid-header);
+  white-space: nowrap;
+}
 .primers-result {
   display: flex;
   flex-direction: column;
