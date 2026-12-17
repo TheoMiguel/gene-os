@@ -16,29 +16,39 @@
   gap: 4px 14px;
 }
 .summary-description {
-  font: 400 0.9rem / 1.45 var(--sans);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--fg);
   overflow-wrap: anywhere;
 }
 .summary-meta {
-  font: 400 0.74rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 .summary-record .export-button {
   margin-left: auto;
 }
 .summary-hint {
-  font: 400 0.78rem / 1.45 var(--sans);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--fg-muted);
   margin-bottom: 10px;
 }
 .summary-empty {
-  font: 400 0.8rem var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--fg-muted);
   padding: 14px 0;
 }
 .summary-error {
-  font: 400 0.74rem / 1.4 var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--danger);
 }
 
@@ -72,8 +82,9 @@
   gap: 8px;
 }
 .organism-title {
-  font: 700 1.3rem / 1.2 var(--sans);
-  letter-spacing: 0.03em;
+  font: var(--font-title-2);
+  letter-spacing: var(--track-title-2);
+  text-transform: none;
   color: var(--fg);
   min-height: 1.6rem;
 }
@@ -104,11 +115,15 @@
   width: 100%;
 }
 .organism-confidence-value {
-  font: 500 0.78rem var(--mono);
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   color: var(--accent);
 }
 .organism-desc {
-  font: 400 0.72rem / 1.45 var(--mono);
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
   color: var(--fg-muted);
   text-align: left;
   background: var(--bg-solid-header);
@@ -122,7 +137,9 @@
   grid-template-columns: 1fr auto;
   gap: 2px 12px;
   width: 100%;
-  font: 400 0.68rem var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
   text-align: left;
 }
@@ -134,7 +151,9 @@
   text-align: right;
 }
 .organism-disclaimer {
-  font: 400 0.68rem / 1.4 var(--sans);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
   text-align: left;
   width: 100%;
@@ -154,9 +173,9 @@
   overflow: hidden;
 }
 .segmented-button {
-  font: 500 0.66rem var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   padding: 4px 10px;
   color: var(--fg-muted);
   background: transparent;
@@ -175,7 +194,9 @@
 }
 .topology-hint {
   margin-top: 6px;
-  font: 400 0.66rem / 1.35 var(--sans);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -252,7 +273,9 @@
   padding: 12px;
   background: var(--bg-card);
   border: 1px dashed var(--border);
-  font: 400 0.76rem / 1.4 var(--mono);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 .summary-pending.failed {
@@ -300,7 +323,9 @@
   min-width: 0;
 }
 .plot-note {
-  font: 400 0.7rem / 1.4 var(--sans);
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
   color: var(--fg-muted);
 }
 
@@ -313,7 +338,9 @@
 .window-input,
 .orf-select {
   padding: 5px 8px;
-  font: 400 0.8rem var(--mono);
+  font: var(--font-control);
+  letter-spacing: var(--track-control);
+  text-transform: none;
   color: var(--fg);
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -336,7 +363,9 @@
   align-items: center;
   gap: 6px;
   padding: 3px 9px;
-  font: 400 0.72rem var(--mono);
+  font: var(--font-data);
+  letter-spacing: var(--track-data);
+  text-transform: none;
   color: var(--fg);
   border: 1px solid var(--border);
   border-radius: 999px;
