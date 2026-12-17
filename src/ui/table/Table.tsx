@@ -43,6 +43,11 @@ export interface TableProps<Row> {
   readonly highlighted?: ReadonlySet<number>;
   /** Marks rows the view itself considers on: they get the `marked` class, and nothing scrolls. */
   readonly marked?: (row: Row) => boolean;
+  /**
+   * Caps the scroller at this many rows and lets it shrink to the rows it holds, so a short list leaves no
+   * empty field and a long one still scrolls. Without it the table fills whatever height its parent has.
+   */
+  readonly fitRows?: number;
 }
 
 const EXPORT_LABELS = {
@@ -57,7 +62,8 @@ let nextTableId = 1;
  * The table every result view shares: typed columns, click-to-sort headers, a text filter, a sticky header,
  * virtualized rows (hundreds of thousands stay smooth), row selection (click, Ctrl-click, Shift-click, arrow keys,
  * Ctrl+A), a row-click callback, and Copy TSV plus CSV, TSV and JSON export of the selected rows, or of all the
- * rows the filter leaves. It fills its parent and scrolls inside itself, so give the parent a height.
+ * rows the filter leaves. It fills its parent and scrolls inside itself, so give the parent a height, or pass
+ * `fitRows` to have the table take the height of its own rows instead.
  */
 export function Table<Row>(props: TableProps<Row>) {
   const { columns, rows, label } = props;
@@ -237,7 +243,13 @@ export function Table<Row>(props: TableProps<Row>) {
         </span>
       </div>
       <div
-        class="table-scroll"
+        class={props.fitRows === undefined ? 'table-scroll' : 'table-scroll fit'}
+        // The browser measures the toolbar and the header itself, so nothing here has to guess their height.
+        style={
+          props.fitRows === undefined
+            ? undefined
+            : { maxHeight: `${HEADER_HEIGHT + props.fitRows * ROW_HEIGHT + 2}px` }
+        }
         ref={scroll.ref}
         role="grid"
         aria-label={label}

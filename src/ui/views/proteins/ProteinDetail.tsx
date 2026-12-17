@@ -4,6 +4,7 @@ import { copyText } from '../../export/clipboard';
 import { reportCopy, reportSave } from '../../export/feedback';
 import { downloadSequence } from '../../export/sequence';
 import { t } from '../../i18n';
+import { type SpecRow, SpecSheet } from '../../SpecSheet';
 import { AminoAcidCompositionChart, HydropathyChart } from '../../viz';
 import { ScrollRegion } from './controls';
 import { externalLinks } from './externalLinks';
@@ -93,55 +94,40 @@ export function Translation({ protein }: { readonly protein: string }) {
   );
 }
 
-function Kpi({
-  title,
-  value,
-  sub,
-}: {
-  readonly title: string;
-  readonly value: string;
-  readonly sub?: string;
-}) {
-  return (
-    <div class="bracket-box pv-kpi">
-      <div class="bracket-inner" />
-      <div class="pv-kpi-title">{title}</div>
-      <div class="pv-kpi-value">{value}</div>
-      {sub && <div class="pv-kpi-sub">{sub}</div>}
-    </div>
-  );
-}
-
 function Properties({ p }: { readonly p: ProteinProperties }) {
   const unstable = p.instability > UNSTABLE_ABOVE;
-  return (
-    <div class="pv-kpi-grid">
-      <Kpi title={t('proteins.prop.length')} value={`${p.residues.toLocaleString()} aa`} />
-      <Kpi
-        title={t('proteins.prop.weight')}
-        value={`${(p.weight / 1000).toFixed(2)} kDa`}
-        sub={`${Math.round(p.weight).toLocaleString()} Da`}
-      />
-      <Kpi title={t('proteins.prop.pI')} value={number(p.pI)} />
-      <Kpi
-        title={t('proteins.prop.charge')}
-        value={`${p.charge > 0 ? '+' : ''}${number(p.charge)}`}
-        sub={t('proteins.prop.chargeAt')}
-      />
-      <Kpi
-        title={t('proteins.prop.extinction')}
-        value={`${p.extinction.reduced.toLocaleString()}`}
-        sub={t('proteins.prop.extinctionCystine', { value: p.extinction.cystine.toLocaleString() })}
-      />
-      <Kpi
-        title={t('proteins.prop.instability')}
-        value={number(p.instability)}
-        sub={unstable ? t('proteins.prop.unstable') : t('proteins.prop.stable')}
-      />
-      <Kpi title={t('proteins.prop.gravy')} value={number(p.gravy, 3)} />
-      <Kpi title={t('proteins.prop.aromaticity')} value={percent(p.aromaticity)} />
-    </div>
-  );
+  const rows: SpecRow[] = [
+    { id: 'length', label: t('proteins.prop.length'), value: `${p.residues.toLocaleString()} aa` },
+    {
+      id: 'weight',
+      label: t('proteins.prop.weight'),
+      value: `${(p.weight / 1000).toFixed(2)} kDa`,
+      sub: `${Math.round(p.weight).toLocaleString()} Da`,
+    },
+    { id: 'pi', label: t('proteins.prop.pI'), value: number(p.pI) },
+    {
+      id: 'charge',
+      label: t('proteins.prop.charge'),
+      value: `${p.charge > 0 ? '+' : ''}${number(p.charge)}`,
+      sub: t('proteins.prop.chargeAt'),
+    },
+    {
+      id: 'extinction',
+      label: t('proteins.prop.extinction'),
+      value: p.extinction.reduced.toLocaleString(),
+      sub: t('proteins.prop.extinctionCystine', { value: p.extinction.cystine.toLocaleString() }),
+    },
+    {
+      id: 'instability',
+      label: t('proteins.prop.instability'),
+      value: number(p.instability),
+      sub: unstable ? t('proteins.prop.unstable') : t('proteins.prop.stable'),
+    },
+    { id: 'gravy', label: t('proteins.prop.gravy'), value: number(p.gravy, 3) },
+    { id: 'aromaticity', label: t('proteins.prop.aromaticity'), value: percent(p.aromaticity) },
+  ];
+  // Eight short figures: three columns where the card is wide enough, so they take less height.
+  return <SpecSheet rows={rows} maxColumns={3} label={t('proteins.prop.panel')} />;
 }
 
 /** Kyte-Doolittle hydropathy profile of `protein`, or a note when the chain is shorter than the window. */

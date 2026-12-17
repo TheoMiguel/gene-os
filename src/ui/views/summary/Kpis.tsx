@@ -3,6 +3,7 @@ import type { Alphabet, SeqRecord } from '../../../engine/types';
 import type { AnalysisState } from '../../../state/analysis';
 import type { Language } from '../../../state/settings';
 import { t } from '../../i18n';
+import { SpecSheet } from '../../SpecSheet';
 import {
   formatFixed,
   formatInt,
@@ -172,32 +173,7 @@ export function buildKpis(inputs: KpiInputs): KpiCardData[] {
   ];
 }
 
-/** The grid of KPI cards. A card with a pending value reserves its final height and shows a quiet placeholder. */
+/** The figures of the summary as one spec-sheet panel, two columns wide where the width allows. */
 export function KpiGrid({ cards }: { readonly cards: readonly KpiCardData[] }) {
-  return (
-    <div class={`kpi-grid${cards.length === 4 ? ' quad' : ''}`}>
-      {cards.map((card) => {
-        const pending = card.value === null;
-        return (
-          <div key={card.id} class="bracket-box kpi-card" data-kpi={card.id} aria-busy={pending}>
-            <div class="bracket-inner" />
-            <div class="kpi-title">{card.label}</div>
-            <div class="kpi-val">
-              {pending ? (
-                <>
-                  <span class="kpi-skeleton" aria-hidden="true" />
-                  <span class="visually-hidden">{t('summary.pending')}</span>
-                </>
-              ) : (
-                card.value
-              )}
-            </div>
-            <div class="kpi-sub">
-              {card.sub === null ? <span class="kpi-skeleton small" aria-hidden="true" /> : card.sub}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
+  return <SpecSheet rows={cards} maxColumns={2} label={t('summary.kpi.panel')} />;
 }

@@ -351,6 +351,7 @@ export const pt: Dictionary = {
   'summary.org.why.unknownShort': 'Apenas {length} bases: curta demais para situar pela composição.',
   'summary.org.why.unknown':
     '{length} bases com poucos genes longos: a composição não aponta para uma origem.',
+  'summary.kpi.panel': 'Dados da sequência',
   'summary.kpi.length': 'Comprimento',
   'summary.kpi.type': 'Tipo de sequência',
   'summary.kpi.topology': 'Topologia',
@@ -502,6 +503,7 @@ export const pt: Dictionary = {
   'proteins.class.polar': 'Polares',
   'proteins.class.basic': 'Básicos',
   'proteins.class.acidic': 'Ácidos',
+  'proteins.prop.panel': 'Propriedades da proteína',
   'proteins.prop.length': 'Comprimento',
   'proteins.prop.weight': 'Peso molecular',
   'proteins.prop.pI': 'Ponto isoelétrico',

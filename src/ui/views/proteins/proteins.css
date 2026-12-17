@@ -176,8 +176,7 @@
 /* Table */
 
 .pv-table {
-  /* The height comes from the row count, so a short list leaves no empty field. */
-  height: 340px;
+  /* The table sizes itself to its rows, so this wrapper only has to stop it from stretching the column. */
   min-width: 0;
 }
 
@@ -311,6 +310,11 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* The properties panel of the ORF card, above the composition chart. */
+.pv-inspector .spec-sheet {
+  margin-bottom: 14px;
 }
 
 .pv-kpi-grid {
