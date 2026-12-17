@@ -1,5 +1,15 @@
 /* A stack of tiles the user reorders, folds and resizes. One tile owns its scrolling, never the page. */
 
+/* A stack inside a tool's page rather than one filling the frame: tall enough to work in, with whatever the
+   tool keeps below it on the page under it. */
+.view-tiles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: min(74vh, 880px);
+  min-height: 380px;
+}
+
 .tile-stack {
   display: flex;
   flex-direction: column;
@@ -47,10 +57,11 @@
 .tile-title {
   flex: 1;
   min-width: 0;
-  font: var(--font-title-3);
-  letter-spacing: var(--track-title-3);
+  /* A window's title is a section title: the same serif role the pages inside them use. */
+  font: var(--font-title-2);
+  letter-spacing: var(--track-title-2);
   text-transform: none;
-  color: var(--fg-muted);
+  color: var(--fg);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -126,4 +137,14 @@
   bottom: 35%;
   width: 1px;
   height: auto;
+}
+
+/* A stack that grows with its windows, for tools whose panes are short lists of controls. */
+.view-tiles.content,
+.view-tiles.content .tile-stack {
+  height: auto;
+  min-height: 0;
+}
+.view-tiles.content .tile-body {
+  overflow: visible;
 }

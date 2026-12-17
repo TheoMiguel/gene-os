@@ -3,6 +3,7 @@ import type { CodonUsageRow } from '../../../engine/composition';
 import { type SeqDocument, workspace } from '../../../state/documents';
 import { settings as appSettings, useAdvanced } from '../../../state/settings';
 import { t } from '../../i18n';
+import { ViewTiles } from '../../studio/tiles/ViewTiles';
 import { Table, type TableColumn } from '../../table';
 import { AminoAcidCompositionChart, Chart, CodonUsageChart, SERIES_COLORS } from '../../viz';
 import { orfSessionOf } from '../proteins/orfSession';
@@ -225,62 +226,90 @@ export function UsageReport({ doc, state }: { readonly doc: SeqDocument; readonl
         )}
       </div>
 
-      <div class="bracket-box pv-card">
-        <div class="bracket-inner" />
-        <CodonUsageChart rows={state.rows} metric={metric} height={260} exportName={`${name}-codon-usage`} />
-      </div>
+      <ViewTiles
+        docId={doc.id}
+        tool="codons"
+        tiles={[
+          {
+            id: 'charts',
+            title: t('codons.charts.title'),
+            children: (
+              <>
+                <div class="bracket-box pv-card">
+                  <div class="bracket-inner" />
+                  <CodonUsageChart
+                    rows={state.rows}
+                    metric={metric}
+                    height={260}
+                    exportName={`${name}-codon-usage`}
+                  />
+                </div>
 
-      {compared && reference && (
-        <div class="bracket-box pv-card">
-          <div class="bracket-inner" />
-          <Chart
-            title={t('codons.chart.difference', { host: reference.host })}
-            categories={compared.map((row) => row.codon)}
-            series={[
-              {
-                kind: 'bar',
-                name: t('codons.chart.differenceAxis'),
-                values: compared.map((row) => row.difference),
-                colors: compared.map((row) => (row.difference >= 0 ? SERIES_COLORS[0] : SERIES_COLORS[2])),
-                format: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`,
-                describe: (i) => `${compared[i]?.codon} (${compared[i]?.aminoAcid})`,
-              },
-            ]}
-            xLabel={t('chart.codon')}
-            yLabel={t('codons.chart.differenceAxis')}
-            height={240}
-            exportName={`${name}-codon-difference-${reference.id}`}
-          />
-          <p class="pv-note">{t('codons.chart.differenceHint')}</p>
-        </div>
-      )}
+                {compared && reference && (
+                  <div class="bracket-box pv-card">
+                    <div class="bracket-inner" />
+                    <Chart
+                      title={t('codons.chart.difference', { host: reference.host })}
+                      categories={compared.map((row) => row.codon)}
+                      series={[
+                        {
+                          kind: 'bar',
+                          name: t('codons.chart.differenceAxis'),
+                          values: compared.map((row) => row.difference),
+                          colors: compared.map((row) =>
+                            row.difference >= 0 ? SERIES_COLORS[0] : SERIES_COLORS[2],
+                          ),
+                          format: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`,
+                          describe: (i) => `${compared[i]?.codon} (${compared[i]?.aminoAcid})`,
+                        },
+                      ]}
+                      xLabel={t('chart.codon')}
+                      yLabel={t('codons.chart.differenceAxis')}
+                      height={240}
+                      exportName={`${name}-codon-difference-${reference.id}`}
+                    />
+                    <p class="pv-note">{t('codons.chart.differenceHint')}</p>
+                  </div>
+                )}
 
-      <div class="bracket-box pv-card">
-        <div class="bracket-inner" />
-        <AminoAcidCompositionChart
-          counts={aminoAcidCounts(state.rows)}
-          height={220}
-          exportName={`${name}-amino-acids`}
-        />
-      </div>
-
-      <div class="cv-table">
-        {compared ? (
-          <Table
-            label={t('codons.table.label')}
-            columns={comparedColumns}
-            rows={compared}
-            exportName={`${name}-codons-${reference?.id}`}
-          />
-        ) : (
-          <Table
-            label={t('codons.table.label')}
-            columns={baseColumns}
-            rows={shareRows}
-            exportName={`${name}-codons`}
-          />
-        )}
-      </div>
+                <div class="bracket-box pv-card">
+                  <div class="bracket-inner" />
+                  <AminoAcidCompositionChart
+                    counts={aminoAcidCounts(state.rows)}
+                    height={220}
+                    exportName={`${name}-amino-acids`}
+                  />
+                </div>
+              </>
+            ),
+          },
+          {
+            id: 'table',
+            title: t('codons.table.label'),
+            children: (
+              <>
+                <div class="cv-table">
+                  {compared ? (
+                    <Table
+                      label={t('codons.table.label')}
+                      columns={comparedColumns}
+                      rows={compared}
+                      exportName={`${name}-codons-${reference?.id}`}
+                    />
+                  ) : (
+                    <Table
+                      label={t('codons.table.label')}
+                      columns={baseColumns}
+                      rows={shareRows}
+                      exportName={`${name}-codons`}
+                    />
+                  )}
+                </div>
+              </>
+            ),
+          },
+        ]}
+      />
 
       {reference && compared && (
         <p class="pv-note">

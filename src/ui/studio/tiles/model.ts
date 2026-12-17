@@ -75,11 +75,12 @@ export function move(layout: TileLayout, id: string, to: number): TileLayout {
 
 export const isCollapsed = (layout: TileLayout, id: string) => layout.collapsed.includes(id);
 
-/** Folds a tile away, or opens it again. The last open tile cannot be folded: the stack would show nothing. */
+/**
+ * Folds a tile away, or opens it again. Every tile in a stack may be folded at once: the user is then left
+ * with the title bars, which is a way of putting a whole tool aside without leaving it.
+ */
 export function toggleCollapse(layout: TileLayout, id: string): TileLayout {
   if (isCollapsed(layout, id)) return { ...layout, collapsed: layout.collapsed.filter((one) => one !== id) };
-  const openCount = layout.order.filter((one) => !isCollapsed(layout, one)).length;
-  if (openCount <= 1) return layout;
   return { ...layout, collapsed: [...layout.collapsed, id] };
 }
 

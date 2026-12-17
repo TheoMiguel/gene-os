@@ -35,7 +35,8 @@ export interface GelPanelProps {
   readonly onSelect?: (lane: string, sizes: readonly number[]) => void;
   /** File name of the SVG and PNG export, without extension. */
   readonly exportName: string;
-  readonly title: string;
+  /** Heading of the panel. Left out where the window around it already carries one. */
+  readonly title?: string;
 }
 
 const sizeList = (sizes: readonly number[]) =>
@@ -97,10 +98,13 @@ export function GelPanel({ settings, lanes, selected, onSelect, exportName, titl
   );
 
   return (
-    <section class="bracket-box gel-panel" aria-label={title}>
-      <div class="bracket-inner" />
+    <section
+      class={title === undefined ? 'gel-panel bare' : 'bracket-box gel-panel'}
+      {...(title === undefined ? {} : { 'aria-label': title })}
+    >
+      {title !== undefined && <div class="bracket-inner" />}
       <div class="gel-head">
-        <h3 class="gel-title">{title}</h3>
+        {title !== undefined && <h3 class="gel-title">{title}</h3>}
         <ImageExportButtons name={exportName} getSvg={() => svgRef.current} />
       </div>
       <div class="gel-controls">

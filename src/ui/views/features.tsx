@@ -6,6 +6,7 @@ import type { SeqDocument } from '../../state/documents';
 import { editFeatures, viewOf } from '../../state/view';
 import type { Cell } from '../export';
 import { t } from '../i18n';
+import { ViewTiles } from '../studio/tiles/ViewTiles';
 import { Table, type TableColumn } from '../table';
 import { ConfirmDelete, FeatureEditor } from './features/FeatureEditor';
 import { type FeatureRow, featureRows, mergeDetected, selectableSpan } from './features/model';
@@ -166,106 +167,121 @@ function FeaturesBody({
 
   return (
     <div class="features-view">
-      <section class="bracket-box features-main">
-        <div class="bracket-inner" />
-        <div class="features-bar">
-          <h2 class="section-title">{t('features.label')}</h2>
-          <span class="features-count" role="status">
-            {t('features.count', {
-              total: all.length.toLocaleString(),
-              mine: counts.user,
-              file: counts.file,
-              detected: counts.detected,
-            })}
-          </span>
-          <button type="button" class="primary-btn" onClick={() => setEditing({ kind: 'new' })}>
-            {t('features.add')}
-          </button>
-        </div>
-        <div class="features-filters">
-          <label class="field inline">
-            <span class="field-label">{t('features.filterType')}</span>
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter((e.currentTarget as HTMLSelectElement).value)}
-            >
-              <option value="">{t('features.all')}</option>
-              {types.map((type) => (
-                <option key={type} value={type}>
-                  {typeLabel(type)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label class="field inline">
-            <span class="field-label">{t('features.filterOrigin')}</span>
-            <select
-              value={originFilter}
-              onChange={(e) => setOriginFilter((e.currentTarget as HTMLSelectElement).value)}
-            >
-              <option value="">{t('features.all')}</option>
-              {ORIGINS.map((origin) => (
-                <option key={origin} value={origin}>
-                  {t(`features.origin.${origin}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {record.alphabet !== 'protein' && (
-            <label class="check">
-              <input
-                type="checkbox"
-                checked={showDetected}
-                onChange={(e) => setShowDetected((e.currentTarget as HTMLInputElement).checked)}
-              />
-              {t('features.showDetected')}
-            </label>
-          )}
-          {deletable.length > 0 && (
-            <ConfirmDelete
-              label={t('features.deleteSelected', { count: deletable.length })}
-              prompt={t('features.deleteSelectedConfirm', { count: deletable.length })}
-              onConfirm={deleteSelected}
-            />
-          )}
-        </div>
-        {showDetected && detection === 'pending' && <p class="note">{t('features.detecting')}</p>}
-        {showDetected && detection !== 'pending' && detection !== 'ready' && (
-          <p class="form-error" role="alert">
-            {t('features.detectFailed', { reason: detection })}
-          </p>
-        )}
-        {counts.detected > 0 && <p class="note">{t('features.detectedNote')}</p>}
-        <p class="note">{t('features.bulkHint')}</p>
-        <div class="features-table">
-          {allRows.length === 0 && detection !== 'pending' ? (
-            <p class="empty-state">{t('features.empty')}</p>
-          ) : (
-            <Table
-              label={t('features.label')}
-              columns={columns}
-              rows={rows}
-              exportName={`${record.name}-features`}
-              initialSort={{ column: 'start', direction: 'asc' }}
-              onRowClick={pick}
-              onSelectionChange={select}
-            />
-          )}
-        </div>
-      </section>
-      <aside class="bracket-box features-side" aria-label={t('features.editor.new')}>
-        <div class="bracket-inner" />
-        {editing.kind === 'none' || (editing.kind === 'feature' && !editedFeature) ? (
-          <p class="note">{t('features.editor.pick')}</p>
-        ) : (
-          <FeatureEditor
-            key={editing.kind === 'new' ? 'new' : editing.id}
-            doc={doc}
-            feature={editedFeature}
-            onDone={finish}
-          />
-        )}
-      </aside>
+      <ViewTiles
+        docId={doc.id}
+        tool="features"
+        direction="columns"
+        tiles={[
+          {
+            id: 'list',
+            title: t('features.label'),
+            actions: (
+              <>
+                <span class="features-count" role="status">
+                  {t('features.count', {
+                    total: all.length.toLocaleString(),
+                    mine: counts.user,
+                    file: counts.file,
+                    detected: counts.detected,
+                  })}
+                </span>
+                <button type="button" class="primary-btn" onClick={() => setEditing({ kind: 'new' })}>
+                  {t('features.add')}
+                </button>
+              </>
+            ),
+            children: (
+              <>
+                <div class="features-filters">
+                  <label class="field inline">
+                    <span class="field-label">{t('features.filterType')}</span>
+                    <select
+                      value={typeFilter}
+                      onChange={(e) => setTypeFilter((e.currentTarget as HTMLSelectElement).value)}
+                    >
+                      <option value="">{t('features.all')}</option>
+                      {types.map((type) => (
+                        <option key={type} value={type}>
+                          {typeLabel(type)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label class="field inline">
+                    <span class="field-label">{t('features.filterOrigin')}</span>
+                    <select
+                      value={originFilter}
+                      onChange={(e) => setOriginFilter((e.currentTarget as HTMLSelectElement).value)}
+                    >
+                      <option value="">{t('features.all')}</option>
+                      {ORIGINS.map((origin) => (
+                        <option key={origin} value={origin}>
+                          {t(`features.origin.${origin}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {record.alphabet !== 'protein' && (
+                    <label class="check">
+                      <input
+                        type="checkbox"
+                        checked={showDetected}
+                        onChange={(e) => setShowDetected((e.currentTarget as HTMLInputElement).checked)}
+                      />
+                      {t('features.showDetected')}
+                    </label>
+                  )}
+                  {deletable.length > 0 && (
+                    <ConfirmDelete
+                      label={t('features.deleteSelected', { count: deletable.length })}
+                      prompt={t('features.deleteSelectedConfirm', { count: deletable.length })}
+                      onConfirm={deleteSelected}
+                    />
+                  )}
+                </div>
+                {showDetected && detection === 'pending' && <p class="note">{t('features.detecting')}</p>}
+                {showDetected && detection !== 'pending' && detection !== 'ready' && (
+                  <p class="form-error" role="alert">
+                    {t('features.detectFailed', { reason: detection })}
+                  </p>
+                )}
+                {counts.detected > 0 && <p class="note">{t('features.detectedNote')}</p>}
+                <p class="note">{t('features.bulkHint')}</p>
+                <div class="features-table">
+                  {allRows.length === 0 && detection !== 'pending' ? (
+                    <p class="empty-state">{t('features.empty')}</p>
+                  ) : (
+                    <Table
+                      label={t('features.label')}
+                      columns={columns}
+                      rows={rows}
+                      exportName={`${record.name}-features`}
+                      initialSort={{ column: 'start', direction: 'asc' }}
+                      onRowClick={pick}
+                      onSelectionChange={select}
+                    />
+                  )}
+                </div>
+              </>
+            ),
+          },
+          {
+            id: 'editor',
+            title: t('features.editor.new'),
+            children:
+              editing.kind === 'none' || (editing.kind === 'feature' && !editedFeature) ? (
+                <p class="note">{t('features.editor.pick')}</p>
+              ) : (
+                <FeatureEditor
+                  key={editing.kind === 'new' ? 'new' : editing.id}
+                  doc={doc}
+                  feature={editedFeature}
+                  onDone={finish}
+                />
+              ),
+          },
+        ]}
+      />
     </div>
   );
 }

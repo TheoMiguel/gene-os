@@ -2,6 +2,7 @@ import { useMemo } from 'preact/hooks';
 import type { SeqDocument } from '../../state/documents';
 import { workspace } from '../../state/documents';
 import { t } from '../i18n';
+import { ViewTiles } from '../studio/tiles/ViewTiles';
 import { type CloningSetup, METHODS, resolvePart, type SourceChoice, vectorDocId } from './cloning/model';
 import { MethodChooser, MethodOptions } from './cloning/Options';
 import { CloningResultView } from './cloning/Result';
@@ -39,71 +40,82 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
   return (
     <div class="clone-view">
-      <div class="clone-card bracket-box">
-        <div class="bracket-inner" />
-        <h2 class="stage-title">{t('clone.method.title')}</h2>
-        <MethodChooser setup={current} onChange={onChange} />
-      </div>
-
-      <div class="clone-grid">
-        <div class="clone-card bracket-box">
-          <div class="bracket-inner" />
-          <h2 class="stage-title">{t(manyInserts ? 'clone.insert.titleMany' : 'clone.insert.title')}</h2>
-          <p class="clone-hint">{t('clone.insert.hint')}</p>
-          {shownInserts.map((choice, i) => (
-            <SourcePicker
-              key={i}
-              kind="insert"
-              index={i + 1}
-              heading={manyInserts ? t('clone.insert.numbered', { index: i + 1 }) : t('clone.insert.one')}
-              choice={choice}
-              sources={sources}
-              onChange={(next) => setInsert(i, next)}
-              onRemove={
-                manyInserts && current.inserts.length > 1
-                  ? () => onChange({ inserts: current.inserts.filter((_, k) => k !== i) })
-                  : undefined
-              }
-            />
-          ))}
-          {manyInserts && (
-            <button
-              type="button"
-              class="secondary clone-add"
-              onClick={() => onChange({ inserts: [...current.inserts, PASTE] })}
-            >
-              {t('clone.insert.add')}
-            </button>
-          )}
-        </div>
-
-        <div class="clone-card bracket-box">
-          <div class="bracket-inner" />
-          <h2 class="stage-title">{t('clone.vector.title')}</h2>
-          <p class="clone-hint">{t('clone.vector.hint')}</p>
-          <SourcePicker
-            kind="vector"
-            index={1}
-            heading={t('clone.vector.one')}
-            choice={current.vector}
-            sources={sources}
-            onChange={(next) => onChange({ vector: next })}
-          />
-        </div>
-      </div>
-
-      <div class="clone-card bracket-box">
-        <div class="bracket-inner" />
-        <h2 class="stage-title">
-          {t('clone.options.title', { method: t(`clone.method.${current.method}`) })}
-        </h2>
-        <MethodOptions
-          setup={current}
-          onChange={onChange}
-          vector={vectorRecord}
-          vectorDocId={vectorDocId(current)}
-        />
-      </div>
+      <ViewTiles
+        docId={doc.id}
+        tool="cloning"
+        tiles={[
+          {
+            id: 'method',
+            title: t('clone.method.title'),
+            children: <MethodChooser setup={current} onChange={onChange} />,
+          },
+          {
+            id: 'insert',
+            title: t(manyInserts ? 'clone.insert.titleMany' : 'clone.insert.title'),
+            children: (
+              <>
+                <p class="clone-hint">{t('clone.insert.hint')}</p>
+                {shownInserts.map((choice, i) => (
+                  <SourcePicker
+                    key={i}
+                    kind="insert"
+                    index={i + 1}
+                    heading={
+                      manyInserts ? t('clone.insert.numbered', { index: i + 1 }) : t('clone.insert.one')
+                    }
+                    choice={choice}
+                    sources={sources}
+                    onChange={(next) => setInsert(i, next)}
+                    onRemove={
+                      manyInserts && current.inserts.length > 1
+                        ? () => onChange({ inserts: current.inserts.filter((_, k) => k !== i) })
+                        : undefined
+                    }
+                  />
+                ))}
+                {manyInserts && (
+                  <button
+                    type="button"
+                    class="secondary clone-add"
+                    onClick={() => onChange({ inserts: [...current.inserts, PASTE] })}
+                  >
+                    {t('clone.insert.add')}
+                  </button>
+                )}
+              </>
+            ),
+          },
+          {
+            id: 'vector',
+            title: t('clone.vector.title'),
+            children: (
+              <>
+                <p class="clone-hint">{t('clone.vector.hint')}</p>
+                <SourcePicker
+                  kind="vector"
+                  index={1}
+                  heading={t('clone.vector.one')}
+                  choice={current.vector}
+                  sources={sources}
+                  onChange={(next) => onChange({ vector: next })}
+                />
+              </>
+            ),
+          },
+          {
+            id: 'options',
+            title: t('clone.options.title', { method: t(`clone.method.${current.method}`) }),
+            children: (
+              <MethodOptions
+                setup={current}
+                onChange={onChange}
+                vector={vectorRecord}
+                vectorDocId={vectorDocId(current)}
+              />
+            ),
+          },
+        ]}
+      />
 
       <div class="clone-actions clone-run">
         <button

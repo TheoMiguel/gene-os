@@ -170,7 +170,15 @@ document is the only thing on screen with contrast.
   ([`tiles/model.ts`](../src/ui/studio/tiles/model.ts)) kept per document, so a view that gains or loses a
   pane keeps the order the user chose. A stack can be fixed (`fixedOrder`), which drops the grip and leaves
   folding and resizing: the Sequence view's two panes are fixed, since there is nothing to gain by swapping
-  them.
+  them. Every tile may be folded, including the last one, so a tab can be put away to its title bars alone.
+- [`ui/studio/tiles/ViewTiles.tsx`](../src/ui/studio/tiles/ViewTiles.tsx) is how a tool gets that stack: it
+  looks the layout up by document and tool (`toolTilesOf`), names the stack after the tab and renders the
+  panes as windows. Every tab goes through it, so a window behaves the same wherever the user is. `fit`
+  chooses the frame: `frame`, the default, gives the stack a tall fixed box and each window a share of it, for
+  panes holding a map, a chart or a long table; `fit="content"` lets the stack grow with what is in it, which
+  the Export tab uses because its windows are short rows of buttons. The Summary's sections render through a
+  `BareSections` context ([`views/summary/Section.tsx`](../src/ui/views/summary/Section.tsx)): inside a window
+  a section drops its own bracket and heading, since the title bar carries them.
 
 ## Phases
 

@@ -5,6 +5,7 @@ import type { SeqDocument } from '../../state/documents';
 import type { Overlay } from '../../state/view';
 import { editFeatures, viewOf } from '../../state/view';
 import { t } from '../i18n';
+import { ViewTiles } from '../studio/tiles/ViewTiles';
 import { cleanPrimer, invalidCharacters } from './primers/analysis';
 import { bestBindings, bindingFeature, exactBinding, splitAtOrigin } from './primers/binding';
 import { DesignSection } from './primers/DesignSection';
@@ -133,130 +134,152 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
   return (
     <div class="primers-view">
-      <section class="bracket-box primers-card">
-        <div class="bracket-inner" />
-        <div class="card-head">
-          <h2 class="stage-title">{t('primers.analysisTitle')}</h2>
-          {/* The examples are a shortcut, not the point of the card, so they fold into one button. */}
-          <details class="pop-menu" ref={examples}>
-            <summary>{t('primers.examples')}</summary>
-            <div class="pop-menu-body">
-              <button
-                type="button"
-                class="secondary"
-                onClick={() => {
-                  colony();
-                  closeExamples();
+      <ViewTiles
+        docId={doc.id}
+        tool="primers"
+        tiles={[
+          {
+            id: 'analysis',
+            title: t('primers.analysisTitle'),
+            // The examples are a shortcut, not the point of the window, so they fold into one button.
+            actions: (
+              <details class="pop-menu" ref={examples}>
+                <summary>{t('primers.examples')}</summary>
+                <div class="pop-menu-body">
+                  <button
+                    type="button"
+                    class="secondary"
+                    onClick={() => {
+                      colony();
+                      closeExamples();
+                    }}
+                  >
+                    {t('primers.exampleM13')}
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    onClick={() => {
+                      setPrimers(HAIRPIN_EXAMPLE, state.reverse.value, t('primers.hairpinName'), reverseName);
+                      closeExamples();
+                    }}
+                  >
+                    {t('primers.exampleHairpin')}
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    onClick={() => {
+                      setPrimers('', '', t('primers.forward'), t('primers.reverse'));
+                      closeExamples();
+                    }}
+                  >
+                    {t('primers.clear')}
+                  </button>
+                </div>
+              </details>
+            ),
+            children: (
+              <PrimerAnalysisSection
+                forward={{
+                  name: state.forwardName.value,
+                  seq: state.forward.value,
+                  onName: (v) => (state.forwardName.value = v),
+                  onSeq: (v) => (state.forward.value = v),
+                  label: t('primers.forward'),
                 }}
-              >
-                {t('primers.exampleM13')}
-              </button>
-              <button
-                type="button"
-                class="secondary"
-                onClick={() => {
-                  setPrimers(HAIRPIN_EXAMPLE, state.reverse.value, t('primers.hairpinName'), reverseName);
-                  closeExamples();
+                reverse={{
+                  name: state.reverseName.value,
+                  seq: state.reverse.value,
+                  onName: (v) => (state.reverseName.value = v),
+                  onSeq: (v) => (state.reverse.value = v),
+                  label: t('primers.reverse'),
                 }}
-              >
-                {t('primers.exampleHairpin')}
-              </button>
-              <button
-                type="button"
-                class="secondary"
-                onClick={() => {
-                  setPrimers('', '', t('primers.forward'), t('primers.reverse'));
-                  closeExamples();
-                }}
-              >
-                {t('primers.clear')}
-              </button>
-            </div>
-          </details>
-        </div>
-        <PrimerAnalysisSection
-          forward={{
-            name: state.forwardName.value,
-            seq: state.forward.value,
-            onName: (v) => (state.forwardName.value = v),
-            onSeq: (v) => (state.forward.value = v),
-            label: t('primers.forward'),
-          }}
-          reverse={{
-            name: state.reverseName.value,
-            seq: state.reverse.value,
-            onName: (v) => (state.reverseName.value = v),
-            onSeq: (v) => (state.reverse.value = v),
-            label: t('primers.reverse'),
-          }}
-          conditions={state.conditions.value}
-          onConditions={(next) => (state.conditions.value = next)}
-          mismatches={state.mismatches.value}
-          onMismatches={(v) => (state.mismatches.value = v)}
-        />
-      </section>
-
-      <section class="bracket-box primers-card">
-        <div class="bracket-inner" />
-        <h2 class="stage-title">{t('primers.specificityTitle')}</h2>
-        <div class="primers-actions">
-          <button type="button" class="secondary" disabled={manualAdditions === 0} onClick={addManual}>
-            {t('primers.addToSequence')}
-          </button>
-          <span class="primers-hint">{t('primers.addToSequenceHint')}</span>
-        </div>
-        <Specificity
-          record={record}
-          primers={primers}
-          scan={scan}
-          view={view}
-          selected={state.binding.value}
-          onSelect={(index) => {
-            state.binding.value = index;
-            const binding = scan.status === 'ready' ? scan.bindings[index] : undefined;
-            if (binding) selectRange(binding.span.start, binding.span.end, binding.strand);
-          }}
-          onScanLarge={() => (state.scanLarge.value = true)}
-          extraOverlays={pairOverlays}
-        />
-      </section>
-
-      <section class="bracket-box primers-card" id={designSectionId(doc.id)}>
-        <div class="bracket-inner" />
-        <h2 class="stage-title">{t('primers.designTitle')}</h2>
-        <DesignSection
-          seq={record.seq}
-          topology={record.topology}
-          view={view}
-          conditions={state.conditions.value}
-          regionStart={state.regionStart}
-          regionEnd={state.regionEnd}
-          inputs={state.inputs}
-          design={state.design}
-          pair={state.pair}
-          onTake={take}
-          onAdd={addPair}
-        />
-      </section>
-
-      <section class="bracket-box primers-card" id={`${doc.id}-pcr`}>
-        <div class="bracket-inner" />
-        <h2 class="stage-title">{t('pcr.title')}</h2>
-        <PcrSection
-          record={record}
-          primers={primers}
-          scan={scan}
-          selected={state.product.value}
-          onSelect={(index) => {
-            state.product.value = index;
-            const amplicon = scan.status === 'ready' ? scan.amplicons[index] : undefined;
-            if (amplicon) selectRange(amplicon.forward.span.start, amplicon.reverse.span.end, 1);
-          }}
-          gel={primersGelOf(doc.id)}
-          onColony={colony}
-          onScanLarge={() => (state.scanLarge.value = true)}
-        />
-      </section>
+                conditions={state.conditions.value}
+                onConditions={(next) => (state.conditions.value = next)}
+                mismatches={state.mismatches.value}
+                onMismatches={(v) => (state.mismatches.value = v)}
+              />
+            ),
+          },
+          {
+            id: 'specificity',
+            title: t('primers.specificityTitle'),
+            children: (
+              <>
+                <div class="primers-actions">
+                  <button
+                    type="button"
+                    class="secondary"
+                    disabled={manualAdditions === 0}
+                    onClick={addManual}
+                  >
+                    {t('primers.addToSequence')}
+                  </button>
+                  <span class="primers-hint">{t('primers.addToSequenceHint')}</span>
+                </div>
+                <Specificity
+                  record={record}
+                  primers={primers}
+                  scan={scan}
+                  view={view}
+                  selected={state.binding.value}
+                  onSelect={(index) => {
+                    state.binding.value = index;
+                    const binding = scan.status === 'ready' ? scan.bindings[index] : undefined;
+                    if (binding) selectRange(binding.span.start, binding.span.end, binding.strand);
+                  }}
+                  onScanLarge={() => (state.scanLarge.value = true)}
+                  extraOverlays={pairOverlays}
+                />
+              </>
+            ),
+          },
+          {
+            id: 'design',
+            title: t('primers.designTitle'),
+            children: (
+              <div id={designSectionId(doc.id)}>
+                <DesignSection
+                  seq={record.seq}
+                  topology={record.topology}
+                  view={view}
+                  conditions={state.conditions.value}
+                  regionStart={state.regionStart}
+                  regionEnd={state.regionEnd}
+                  inputs={state.inputs}
+                  design={state.design}
+                  pair={state.pair}
+                  onTake={take}
+                  onAdd={addPair}
+                />
+              </div>
+            ),
+          },
+          {
+            id: 'pcr',
+            title: t('pcr.title'),
+            children: (
+              <div id={`${doc.id}-pcr`}>
+                <PcrSection
+                  record={record}
+                  primers={primers}
+                  scan={scan}
+                  selected={state.product.value}
+                  onSelect={(index) => {
+                    state.product.value = index;
+                    const amplicon = scan.status === 'ready' ? scan.amplicons[index] : undefined;
+                    if (amplicon) selectRange(amplicon.forward.span.start, amplicon.reverse.span.end, 1);
+                  }}
+                  gel={primersGelOf(doc.id)}
+                  onColony={colony}
+                  onScanLarge={() => (state.scanLarge.value = true)}
+                />
+              </div>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

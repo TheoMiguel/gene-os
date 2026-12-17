@@ -6,6 +6,7 @@ import { type SeqDocument, workspace } from '../../state/documents';
 import { useAdvanced } from '../../state/settings';
 import { viewOf } from '../../state/view';
 import { t } from '../i18n';
+import { ViewTiles } from '../studio/tiles/ViewTiles';
 import { Table, type TableColumn } from '../table';
 import { focusSearchBox } from './search/findShortcut';
 import { searchFormOf } from './search/form';
@@ -178,215 +179,238 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
 
   return (
     <div class="search-view">
-      <section class="bracket-box search-controls">
-        <div class="bracket-inner" />
-        <fieldset class="settings-field">
-          <legend class="field-label">{t('search.kind')}</legend>
-          <div class="seg-group">
-            {kinds.map((kind) => (
-              <label key={kind} class="seg-btn">
-                <input
-                  type="radio"
-                  class="visually-hidden"
-                  name={`search-kind-${doc.id}`}
-                  checked={form.kind === kind}
-                  onChange={() => update({ kind })}
-                />
-                <span>{t(`search.kind.${kind}`)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+      <ViewTiles
+        docId={doc.id}
+        tool="search"
+        tiles={[
+          {
+            id: 'query',
+            title: t('search.query.title'),
+            children: (
+              <>
+                <fieldset class="settings-field">
+                  <legend class="field-label">{t('search.kind')}</legend>
+                  <div class="seg-group">
+                    {kinds.map((kind) => (
+                      <label key={kind} class="seg-btn">
+                        <input
+                          type="radio"
+                          class="visually-hidden"
+                          name={`search-kind-${doc.id}`}
+                          checked={form.kind === kind}
+                          onChange={() => update({ kind })}
+                        />
+                        <span>{t(`search.kind.${kind}`)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
 
-        <div class="search-line">
-          <label class="field search-box">
-            <span class="field-label">{t('search.label')}</span>
-            <input
-              ref={input}
-              type="text"
-              value={draft}
-              list={form.kind === 'enzyme' ? 'search-enzymes' : undefined}
-              placeholder={t(placeholder)}
-              spellcheck={false}
-              autocomplete="off"
-              aria-invalid={errors.length > 0 || plan.unknownEnzyme}
-              aria-describedby="search-feedback"
-              onInput={(event) => setDraft((event.currentTarget as HTMLInputElement).value)}
-              onKeyDown={onKeyDown}
-            />
-          </label>
-          {form.kind === 'enzyme' && (
-            <datalist id="search-enzymes">
-              {ENZYME_CATALOG.map((enzyme) => (
-                <option key={enzyme.name} value={enzyme.name} />
-              ))}
-            </datalist>
-          )}
-          <button
-            type="button"
-            class="secondary"
-            disabled={rows.length === 0}
-            onClick={() => step(-1, current, rows)}
-          >
-            {t('search.previous')}
-          </button>
-          <button
-            type="button"
-            class="secondary"
-            disabled={rows.length === 0}
-            onClick={() => step(1, current, rows)}
-          >
-            {t('search.next')}
-          </button>
-          {pending && (
-            <button type="button" class="secondary danger" onClick={stop}>
-              {t('search.stop')}
-            </button>
-          )}
-        </div>
-        <div id="search-feedback" class="search-feedback">
-          <p class="note">{t(hint)}</p>
-          {plan.enzyme && (
-            <p class="note">{t('search.enzymeInfo', { name: plan.enzyme.name, site: plan.enzyme.site })}</p>
-          )}
-          {plan.unknownEnzyme && (
-            <p class="form-error" role="alert">
-              {t('search.unknownEnzyme')}
-            </p>
-          )}
-          {errors.map((reason) => (
-            <p key={reason} class="form-error" role="alert">
-              {t('search.failed', { reason })}
-            </p>
-          ))}
-        </div>
+                <div class="search-line">
+                  <label class="field search-box">
+                    <span class="field-label">{t('search.label')}</span>
+                    <input
+                      ref={input}
+                      type="text"
+                      value={draft}
+                      list={form.kind === 'enzyme' ? 'search-enzymes' : undefined}
+                      placeholder={t(placeholder)}
+                      spellcheck={false}
+                      autocomplete="off"
+                      aria-invalid={errors.length > 0 || plan.unknownEnzyme}
+                      aria-describedby="search-feedback"
+                      onInput={(event) => setDraft((event.currentTarget as HTMLInputElement).value)}
+                      onKeyDown={onKeyDown}
+                    />
+                  </label>
+                  {form.kind === 'enzyme' && (
+                    <datalist id="search-enzymes">
+                      {ENZYME_CATALOG.map((enzyme) => (
+                        <option key={enzyme.name} value={enzyme.name} />
+                      ))}
+                    </datalist>
+                  )}
+                  <button
+                    type="button"
+                    class="secondary"
+                    disabled={rows.length === 0}
+                    onClick={() => step(-1, current, rows)}
+                  >
+                    {t('search.previous')}
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    disabled={rows.length === 0}
+                    onClick={() => step(1, current, rows)}
+                  >
+                    {t('search.next')}
+                  </button>
+                  {pending && (
+                    <button type="button" class="secondary danger" onClick={stop}>
+                      {t('search.stop')}
+                    </button>
+                  )}
+                </div>
+                <div id="search-feedback" class="search-feedback">
+                  <p class="note">{t(hint)}</p>
+                  {plan.enzyme && (
+                    <p class="note">
+                      {t('search.enzymeInfo', { name: plan.enzyme.name, site: plan.enzyme.site })}
+                    </p>
+                  )}
+                  {plan.unknownEnzyme && (
+                    <p class="form-error" role="alert">
+                      {t('search.unknownEnzyme')}
+                    </p>
+                  )}
+                  {errors.map((reason) => (
+                    <p key={reason} class="form-error" role="alert">
+                      {t('search.failed', { reason })}
+                    </p>
+                  ))}
+                </div>
 
-        <div class="search-options">
-          {nucleotide && (
-            <label class="field inline">
-              <span class="field-label">{t('search.strands')}</span>
-              <select
-                value={form.bothStrands ? 'both' : 'forward'}
-                onChange={(e) =>
-                  update({ bothStrands: (e.currentTarget as HTMLSelectElement).value === 'both' })
-                }
-              >
-                <option value="both">{t('search.strands.both')}</option>
-                <option value="forward">{t('search.strands.forward')}</option>
-              </select>
-            </label>
-          )}
-          <label class="field inline">
-            <span class="field-label">{t('search.scope')}</span>
-            <select
-              value={form.scope}
-              onChange={(e) =>
-                update({ scope: (e.currentTarget as HTMLSelectElement).value as SearchForm['scope'] })
-              }
-            >
-              <option value="whole">{t('search.scope.whole')}</option>
-              <option value="selection">{t('search.scope.selection')}</option>
-            </select>
-          </label>
-          {nucleotide && form.kind !== 'enzyme' && (
-            <label class="field inline">
-              <span class="field-label">{t('search.target')}</span>
-              <select
-                value={form.target}
-                onChange={(e) =>
-                  update({ target: (e.currentTarget as HTMLSelectElement).value as SearchForm['target'] })
-                }
-              >
-                <option value="sequence">{t('search.target.sequence')}</option>
-                <option value="translation">{t('search.target.translation')}</option>
-                <option value="both">{t('search.target.both')}</option>
-              </select>
-            </label>
-          )}
-          {(form.kind === 'text' || form.kind === 'regex') && (
-            <label class="check">
-              <input
-                type="checkbox"
-                checked={form.matchCase}
-                onChange={(e) => update({ matchCase: (e.currentTarget as HTMLInputElement).checked })}
-              />
-              {t('search.matchCase')}
-            </label>
-          )}
-          {record.topology === 'circular' && nucleotide && (
-            <label class="check">
-              <input
-                type="checkbox"
-                checked={form.crossOrigin}
-                onChange={(e) => update({ crossOrigin: (e.currentTarget as HTMLInputElement).checked })}
-              />
-              {t('search.crossOrigin')}
-            </label>
-          )}
-          {advanced && (
-            <label class="field inline">
-              <span class="field-label">{t('search.maxHits')}</span>
-              <input
-                type="number"
-                min={1}
-                max={1_000_000}
-                value={form.maxHits}
-                onChange={(e) => {
-                  const value = Math.trunc(Number((e.currentTarget as HTMLInputElement).value));
-                  if (value >= 1) update({ maxHits: Math.min(value, 1_000_000) });
-                }}
-              />
-            </label>
-          )}
-        </div>
-        {form.scope === 'selection' && !selection && <p class="note">{t('search.scope.noSelection')}</p>}
-      </section>
-
-      <section class="bracket-box search-results">
-        <div class="bracket-inner" />
-        <div class="search-status" role="status" aria-live="polite">
-          {pending && <span>{t('search.searching')}</span>}
-          {!pending && active && (
-            <span>
-              {count.capped
-                ? t('search.countCapped', {
-                    shown: count.shown.toLocaleString(),
-                    total: count.total.toLocaleString(),
-                  })
-                : t('search.count', { count: count.total.toLocaleString() })}
-            </span>
-          )}
-          {position !== null && (
-            <span>
-              {t('search.position', { current: position + 1, total: rows.length.toLocaleString() })}
-            </span>
-          )}
-          {position !== null && (
-            <button
-              type="button"
-              class="export-button"
-              onClick={() => openInSequence(rows[position] as ResultRow, position)}
-            >
-              {t('search.open')}
-            </button>
-          )}
-        </div>
-        <div class="search-table">
-          {!active ? (
-            <p class="empty-state">{t('search.empty')}</p>
-          ) : rows.length === 0 && !pending ? (
-            <p class="empty-state">{t('search.noHits')}</p>
-          ) : (
-            <Table
-              label={t('search.tableLabel')}
-              columns={columns}
-              rows={rows}
-              exportName={`${record.name}-search`}
-              onRowClick={openInSequence}
-            />
-          )}
-        </div>
-      </section>
+                <div class="search-options">
+                  {nucleotide && (
+                    <label class="field inline">
+                      <span class="field-label">{t('search.strands')}</span>
+                      <select
+                        value={form.bothStrands ? 'both' : 'forward'}
+                        onChange={(e) =>
+                          update({ bothStrands: (e.currentTarget as HTMLSelectElement).value === 'both' })
+                        }
+                      >
+                        <option value="both">{t('search.strands.both')}</option>
+                        <option value="forward">{t('search.strands.forward')}</option>
+                      </select>
+                    </label>
+                  )}
+                  <label class="field inline">
+                    <span class="field-label">{t('search.scope')}</span>
+                    <select
+                      value={form.scope}
+                      onChange={(e) =>
+                        update({ scope: (e.currentTarget as HTMLSelectElement).value as SearchForm['scope'] })
+                      }
+                    >
+                      <option value="whole">{t('search.scope.whole')}</option>
+                      <option value="selection">{t('search.scope.selection')}</option>
+                    </select>
+                  </label>
+                  {nucleotide && form.kind !== 'enzyme' && (
+                    <label class="field inline">
+                      <span class="field-label">{t('search.target')}</span>
+                      <select
+                        value={form.target}
+                        onChange={(e) =>
+                          update({
+                            target: (e.currentTarget as HTMLSelectElement).value as SearchForm['target'],
+                          })
+                        }
+                      >
+                        <option value="sequence">{t('search.target.sequence')}</option>
+                        <option value="translation">{t('search.target.translation')}</option>
+                        <option value="both">{t('search.target.both')}</option>
+                      </select>
+                    </label>
+                  )}
+                  {(form.kind === 'text' || form.kind === 'regex') && (
+                    <label class="check">
+                      <input
+                        type="checkbox"
+                        checked={form.matchCase}
+                        onChange={(e) => update({ matchCase: (e.currentTarget as HTMLInputElement).checked })}
+                      />
+                      {t('search.matchCase')}
+                    </label>
+                  )}
+                  {record.topology === 'circular' && nucleotide && (
+                    <label class="check">
+                      <input
+                        type="checkbox"
+                        checked={form.crossOrigin}
+                        onChange={(e) =>
+                          update({ crossOrigin: (e.currentTarget as HTMLInputElement).checked })
+                        }
+                      />
+                      {t('search.crossOrigin')}
+                    </label>
+                  )}
+                  {advanced && (
+                    <label class="field inline">
+                      <span class="field-label">{t('search.maxHits')}</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={1_000_000}
+                        value={form.maxHits}
+                        onChange={(e) => {
+                          const value = Math.trunc(Number((e.currentTarget as HTMLInputElement).value));
+                          if (value >= 1) update({ maxHits: Math.min(value, 1_000_000) });
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+                {form.scope === 'selection' && !selection && (
+                  <p class="note">{t('search.scope.noSelection')}</p>
+                )}
+              </>
+            ),
+          },
+          {
+            id: 'results',
+            title: t('search.results.title'),
+            children: (
+              <>
+                <div class="search-status" role="status" aria-live="polite">
+                  {pending && <span>{t('search.searching')}</span>}
+                  {!pending && active && (
+                    <span>
+                      {count.capped
+                        ? t('search.countCapped', {
+                            shown: count.shown.toLocaleString(),
+                            total: count.total.toLocaleString(),
+                          })
+                        : t('search.count', { count: count.total.toLocaleString() })}
+                    </span>
+                  )}
+                  {position !== null && (
+                    <span>
+                      {t('search.position', { current: position + 1, total: rows.length.toLocaleString() })}
+                    </span>
+                  )}
+                  {position !== null && (
+                    <button
+                      type="button"
+                      class="export-button"
+                      onClick={() => openInSequence(rows[position] as ResultRow, position)}
+                    >
+                      {t('search.open')}
+                    </button>
+                  )}
+                </div>
+                <div class="search-table">
+                  {!active ? (
+                    <p class="empty-state">{t('search.empty')}</p>
+                  ) : rows.length === 0 && !pending ? (
+                    <p class="empty-state">{t('search.noHits')}</p>
+                  ) : (
+                    <Table
+                      label={t('search.tableLabel')}
+                      columns={columns}
+                      rows={rows}
+                      exportName={`${record.name}-search`}
+                      onRowClick={openInSequence}
+                    />
+                  )}
+                </div>
+              </>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

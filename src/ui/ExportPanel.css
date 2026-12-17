@@ -30,21 +30,10 @@
   stroke-width: 2;
 }
 .export-panel {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 60;
-  width: 380px;
-  max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 90px);
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px;
-  background: var(--bg-solid-header);
-  border: 1px solid var(--accent);
-  box-shadow: 0 16px 38px var(--shadow);
+  min-width: 0;
 }
 .export-doc-name {
   font: var(--font-data);
@@ -137,17 +126,7 @@
   justify-content: flex-end;
 }
 
-/* As a tool page the panel is no longer a dropdown: it sits in the canvas and uses its width. */
+/* As a tool page the panel sits in the canvas, each group in its own window. */
 .export-view {
   min-height: 0;
-}
-.export-view .export-panel {
-  position: static;
-  width: auto;
-  max-width: none;
-  max-height: none;
-  overflow: visible;
-  border-color: var(--border);
-  box-shadow: none;
-  background: var(--bg-card);
 }
