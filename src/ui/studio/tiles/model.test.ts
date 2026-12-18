@@ -45,6 +45,22 @@ describe('window arrangement', () => {
     expect(shareOf(moved, 'a')).toBe(1);
   });
 
+  it('hands a row back to the height of its contents when its windows change', () => {
+    const tall = dragRowDivider(base, ['a'], ['b'], 400, 300, -150, 800);
+    expect(heightOf(tall, 'a')).toBe(250);
+    expect(heightOf(tall, 'b')).toBe(450);
+    // A window shortened while it stood above another opens up again when it is brought beside it, and the
+    // row it leaves goes back to its contents too.
+    const beside = moveTile(tall, 'a', { row: 1, index: 0 });
+    expect(heightOf(beside, 'a')).toBeNull();
+    expect(heightOf(beside, 'b')).toBeNull();
+    // A row the move does not touch keeps the height it was given.
+    const three = dragRowDivider(base, ['b'], ['c'], 300, 300, 60, 800);
+    const moved = moveTile(three, 'a', { row: 3, index: 0, newRow: true });
+    expect(heightOf(moved, 'b')).toBe(360);
+    expect(heightOf(moved, 'c')).toBe(240);
+  });
+
   it('folds a window away, and lets every window be folded at once', () => {
     const one = toggleCollapse(base, 'a');
     expect(isCollapsed(one, 'a')).toBe(true);

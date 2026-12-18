@@ -95,18 +95,25 @@ export function moveTile(layout: TileLayout, id: string, to: TileDrop): TileLayo
   const sizes = { ...layout.sizes };
   delete sizes[id];
   for (const other of source) delete sizes[other];
+  // A height belongs to the arrangement it was dragged in, not to the window. Every row the move touches is
+  // handed back to the height of its contents, so a window shortened while it stood above another opens up
+  // again when it is brought beside it, as far as it has the contents to fill.
+  const heights = { ...layout.heights };
+  delete heights[id];
+  for (const other of source) delete heights[other];
 
   if (to.newRow) {
     const at = Math.min(Math.max(to.row, 0), rows.length);
     rows.splice(at, 0, [id]);
-    return { ...layout, rows: withoutEmpty(rows), sizes };
+    return { ...layout, rows: withoutEmpty(rows), sizes, heights };
   }
 
   const target = rows[Math.min(Math.max(to.row, 0), rows.length - 1)];
   if (!target) return layout;
   const index = Math.min(Math.max(to.index, 0), target.length);
   target.splice(index, 0, id);
-  return { ...layout, rows: withoutEmpty(rows), sizes };
+  for (const one of target) delete heights[one];
+  return { ...layout, rows: withoutEmpty(rows), sizes, heights };
 }
 
 export const isCollapsed = (layout: TileLayout, id: string) => layout.collapsed.includes(id);

@@ -49,6 +49,9 @@ const SWAP_SLACK_PX = 10;
 /** The tallest a row may be dragged: what the screen can show, whatever its contents measure. */
 const screenCap = () => Math.round(window.innerHeight * 0.84);
 
+/** However little room is left on screen, a row of windows may still open this tall. */
+const MIN_CAP_PX = 320;
+
 /**
  * How a window takes its room: its share of its row's width, and the height a drag has given its row. That
  * height is a ceiling rather than a fixed size, so a window with little in it stops at its contents even on a
@@ -90,9 +93,39 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
    * alone, and a resize is left alone altogether, since everything under the line moves with every frame of
    * it and animating that would set the whole page sliding while the user is still holding on.
    */
+  /**
+   * How tall each row of windows the user has not sized may grow. A row is given the room left on screen
+   * below it, so a window with a long list in it runs to the bottom of its side rather than stopping at some
+   * figure of its own, and the rows under it keep a workable height of their own. A row that holds little is
+   * unaffected: it is only ever as tall as what is in it, and it passes the rest of the room down.
+   */
+  const applyCaps = () => {
+    const container = stack.current;
+    if (!container) return;
+    let left = window.innerHeight - container.getBoundingClientRect().top - 12;
+    for (const row of container.querySelectorAll<HTMLElement>('.tile-row')) {
+      const cap = Math.max(MIN_CAP_PX, Math.round(left));
+      row.style.setProperty('--tile-cap', `${cap}px`);
+      let wanted = 0;
+      for (const tile of row.querySelectorAll<HTMLElement>('.tile')) {
+        const head = tile.querySelector<HTMLElement>('.tile-head')?.offsetHeight ?? 0;
+        const body = tile.querySelector<HTMLElement>('.tile-body')?.scrollHeight ?? 0;
+        wanted = Math.max(wanted, head + body + 2);
+      }
+      left -= Math.min(wanted, cap) + 8;
+    }
+  };
+
+  useLayoutEffect(() => {
+    applyCaps();
+    window.addEventListener('resize', applyCaps);
+    return () => window.removeEventListener('resize', applyCaps);
+  }, []);
+
   useLayoutEffect(() => {
     const container = stack.current;
     if (!container) return;
+    applyCaps();
     const quiet = live.current === 'resize';
     const now = new Map<string, { x: number; y: number }>();
     for (const node of container.querySelectorAll<HTMLElement>('.tile')) {

@@ -326,8 +326,13 @@
 .primers-pairs-frame {
   height: 210px;
 }
+/* The reader is as wide as the sequence it shows, not as wide as the window: lines of bases are a fixed
+   width, so stretching the frame past them was only painting empty background. */
 .primers-sequence {
   height: 230px;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
   min-width: 0;
   border: 1px solid var(--border);
   background: var(--bg-solid-header);

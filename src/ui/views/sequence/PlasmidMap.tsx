@@ -73,6 +73,7 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
   const circular = shape === 'auto' ? record.topology === 'circular' : shape === 'circular';
   const display = prefs.siteDisplay.value;
   const picked = prefs.picked.value;
+  const layers = view.overlays.value;
   const selection = view.selection.value;
   const caret = view.caret.value;
   const textWindow = view.window.value;
@@ -88,22 +89,27 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
   const [zoomed, setZoomed] = useState<BaseWindow | null>(null);
   const mapWindow = zoomed ?? { start: 0, end: Math.max(1, length) };
 
+  // The chips above the map say what it paints, as they do for the sequence text: a layer switched off is
+  // laid out as if the record held none of it, so nothing of it is drawn or labelled.
   const features = useMemo(() => {
     const layout = (primer: boolean) =>
       layoutFeatures(
-        record.features.filter((feature) => (feature.type === 'primer_bind') === primer),
+        layers[primer ? 'primer' : 'feature']
+          ? record.features.filter((feature) => (feature.type === 'primer_bind') === primer)
+          : [],
         length,
         record.topology === 'circular',
       );
     return { plain: layout(false), primers: layout(true) };
-  }, [record.features, record.topology, length]);
+  }, [record.features, record.topology, length, layers.feature, layers.primer]);
+  const shownSites = layers.restriction ? chosen : NO_SITES;
 
   const common = {
     length,
     features: features.plain,
     primers: features.primers,
-    sites: chosen.sites,
-    hiddenSites: chosen.hidden,
+    sites: shownSites.sites,
+    hiddenSites: shownSites.hidden,
     recognition,
     picked,
     width: stage.width,
@@ -111,7 +117,7 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
   };
   const circularScene = useMemo(
     () => (circular && length > 0 ? buildCircularScene(common) : null),
-    [circular, length, features, chosen, recognition, picked, stage.width, stage.height],
+    [circular, length, features, shownSites, recognition, picked, stage.width, stage.height],
   );
   const linearScene = useMemo(
     () => (!circular && length > 0 ? buildLinearScene({ ...common, window: mapWindow }) : null),
@@ -119,7 +125,7 @@ export function PlasmidMap({ record, view, prefs, sites, recognition }: MapProps
       circular,
       length,
       features,
-      chosen,
+      shownSites,
       recognition,
       picked,
       stage.width,

@@ -294,6 +294,20 @@ describe('the map', () => {
     expect(document.querySelectorAll('.map-tick')).toHaveLength(0);
   });
 
+  it('paints only the layers the chips above the map have on', () => {
+    render(<Workspace doc={open()} />);
+    expect(document.querySelectorAll('.map-tick').length).toBeGreaterThan(20);
+    expect(document.querySelectorAll('.map-arc:not(.primer)').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Sites' }));
+    expect(document.querySelectorAll('.map-tick')).toHaveLength(0);
+    expect(document.querySelectorAll('.map-label.site')).toHaveLength(0);
+    expect(document.querySelectorAll('.map-arc:not(.primer)').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Features' }));
+    expect(document.querySelectorAll('.map-arc:not(.primer)')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Sites' }));
+    expect(document.querySelectorAll('.map-tick').length).toBeGreaterThan(20);
+  });
+
   it('zooms from the keyboard and fits again', () => {
     render(<Workspace doc={open()} />);
     const svg = document.querySelector('svg.map-svg') as SVGSVGElement;
