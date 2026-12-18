@@ -46,43 +46,43 @@ interface Sweep {
   readonly q: number;
 }
 
-interface FmVoice {
+interface Envelope {
   /** Seconds after the sound's start. */
   readonly at: number;
+  /** Seconds from the start of the voice to silence. */
   readonly dur: number;
-  /** Carrier glide, start and end Hz. */
-  readonly freq: readonly [number, number];
-  /** Modulator frequency as a multiple of the carrier frequency. */
-  readonly ratio: number;
-  /** Modulation depth as a multiple of the carrier frequency, start and end. Both above 0. */
-  readonly index: readonly [number, number];
   readonly gain: number;
-  readonly wave?: OscillatorType;
+  /** Seconds to reach the peak. Short attacks click; a few milliseconds reads as a soft touch. */
+  readonly attack?: number;
   readonly filter?: Sweep;
 }
 
-type Note = Omit<FmVoice, 'at' | 'freq'>;
-
-interface NoiseVoice {
-  readonly at: number;
-  readonly dur: number;
-  readonly gain: number;
-  readonly filter: Sweep;
+interface ToneVoice extends Envelope {
+  /** Pitch glide, start and end Hz. */
+  readonly freq: readonly [number, number];
+  readonly wave?: OscillatorType;
 }
+
+type NoiseVoice = Envelope & { readonly filter: Sweep };
 
 let bus: Bus | null = null;
 
 function createBus(): Bus {
   const ctx = new AudioContext();
+  // A gentle bus: a soft knee that only catches stacked sounds, and a lowpass that takes the digital edge off.
   const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -20;
-  compressor.knee.value = 12;
-  compressor.ratio.value = 6;
-  compressor.attack.value = 0.002;
-  compressor.release.value = 0.12;
+  compressor.threshold.value = -18;
+  compressor.knee.value = 18;
+  compressor.ratio.value = 3;
+  compressor.attack.value = 0.003;
+  compressor.release.value = 0.15;
+  const tone = ctx.createBiquadFilter();
+  tone.type = 'lowpass';
+  tone.frequency.value = 7000;
+  tone.Q.value = 0.5;
   const master = ctx.createGain();
-  master.gain.value = 0.7;
-  master.connect(compressor).connect(ctx.destination);
+  master.gain.value = 0.9;
+  master.connect(tone).connect(compressor).connect(ctx.destination);
   const noise = ctx.createBuffer(1, Math.round(ctx.sampleRate / 2), ctx.sampleRate);
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -91,47 +91,44 @@ function createBus(): Bus {
 
 function glide(param: AudioParam, start: number, end: number, from: number, to: number): void {
   param.setValueAtTime(from, start);
+  if (from === to) return;
   param.exponentialRampToValueAtTime(to, end);
 }
 
-/** The chain a voice's source feeds: an optional swept filter, then a percussive envelope into the sound's output. */
-function voiceInput(p: Play, at: number, dur: number, peak: number, filter?: Sweep): AudioNode {
-  const start = p.t0 + at;
+/** The chain a voice's source feeds: an optional swept filter, then an attack-decay envelope into the sound's output. */
+function voiceInput(p: Play, v: Envelope): AudioNode {
+  const start = p.t0 + v.at;
+  const attack = Math.min(v.attack ?? 0.004, v.dur / 3);
   const envelope = p.node(p.ctx.createGain());
   envelope.gain.setValueAtTime(SILENT, start);
-  envelope.gain.exponentialRampToValueAtTime(peak, start + Math.min(0.006, dur / 4));
-  envelope.gain.exponentialRampToValueAtTime(SILENT, start + dur);
+  envelope.gain.exponentialRampToValueAtTime(v.gain, start + attack);
+  envelope.gain.exponentialRampToValueAtTime(SILENT, start + v.dur);
   envelope.connect(p.out);
-  if (!filter) return envelope;
+  if (!v.filter) return envelope;
   const biquad = p.node(p.ctx.createBiquadFilter());
-  biquad.type = filter.type;
-  biquad.Q.value = filter.q;
-  glide(biquad.frequency, start, start + dur, filter.from, filter.to);
+  biquad.type = v.filter.type;
+  biquad.Q.value = v.filter.q;
+  glide(biquad.frequency, start, start + v.dur, v.filter.from, v.filter.to);
   biquad.connect(envelope);
   return biquad;
 }
 
-function fm(p: Play, v: FmVoice): void {
+function tone(p: Play, v: ToneVoice): void {
   const start = p.t0 + v.at;
-  const end = start + v.dur;
-  const carrier = p.ctx.createOscillator();
-  const modulator = p.ctx.createOscillator();
-  const depth = p.node(p.ctx.createGain());
-  carrier.type = v.wave ?? 'sine';
-  glide(carrier.frequency, start, end, v.freq[0], v.freq[1]);
-  glide(modulator.frequency, start, end, v.freq[0] * v.ratio, v.freq[1] * v.ratio);
-  glide(depth.gain, start, end, v.freq[0] * v.index[0], v.freq[1] * v.index[1]);
-  modulator.connect(depth).connect(carrier.frequency);
-  carrier.connect(voiceInput(p, v.at, v.dur, v.gain, v.filter));
-  p.source(carrier, start, end);
-  p.source(modulator, start, end);
+  const osc = p.ctx.createOscillator();
+  osc.type = v.wave ?? 'sine';
+  glide(osc.frequency, start, start + v.dur, v.freq[0], v.freq[1]);
+  osc.connect(voiceInput(p, v));
+  p.source(osc, start, start + v.dur);
 }
 
-/** FM notes `step` seconds apart from `at`; each note glides by the factor `bend`. */
-function arpeggio(p: Play, at: number, step: number, notes: readonly number[], voice: Note, bend = 1): void {
-  notes.forEach((freq, i) => {
-    fm(p, { ...voice, at: at + i * step, freq: [freq, freq * bend] });
-  });
+/**
+ * A soft, bell-like note: a sine fundamental with a quiet octave that dies first, the way a struck
+ * glass or a muted marimba bar sounds. No vibrato, no detune, no bright harmonics.
+ */
+function chime(p: Play, at: number, freq: number, dur: number, gain: number): void {
+  tone(p, { at, dur, freq: [freq, freq], gain, attack: 0.006 });
+  tone(p, { at, dur: dur * 0.45, freq: [freq * 2, freq * 2], gain: gain * 0.18, attack: 0.004 });
 }
 
 function noise(p: Play, v: NoiseVoice): void {
@@ -139,62 +136,70 @@ function noise(p: Play, v: NoiseVoice): void {
   const src = p.ctx.createBufferSource();
   src.buffer = p.noise;
   src.loop = true;
-  src.connect(voiceInput(p, v.at, v.dur, v.gain, v.filter));
+  src.connect(voiceInput(p, v));
   p.source(src, start, start + v.dur);
 }
 
-/** Filtered-noise whoosh with a faint FM undertone, gliding from `from` to `to` Hz. */
-function whoosh(from: number, to: number): Recipe {
-  return (p) => {
-    noise(p, { at: 0, dur: 0.26, gain: 0.1, filter: { type: 'bandpass', from, to, q: 7 } });
-    fm(p, { at: 0, dur: 0.22, freq: [from / 4, to / 4], ratio: 2, index: [0.8, 0.8], gain: 0.035 });
-  };
+/** A short, dry tick: a burst of band-limited noise with a faint pitched body, like a key on a good keyboard. */
+function tick(p: Play, centre: number, body: number, gain: number): void {
+  noise(p, {
+    at: 0,
+    dur: 0.022,
+    gain,
+    attack: 0.001,
+    filter: { type: 'bandpass', from: centre, to: centre * 0.8, q: 1.4 },
+  });
+  tone(p, { at: 0, dur: 0.04, freq: [body, body * 0.92], gain: gain * 0.45, attack: 0.002 });
+}
+
+/** A quiet breath of air whose colour glides from `from` to `to` Hz. */
+function air(from: number, to: number): Recipe {
+  return (p) =>
+    noise(p, { at: 0, dur: 0.17, gain: 0.03, attack: 0.05, filter: { type: 'bandpass', from, to, q: 0.9 } });
 }
 
 const RECIPES: Record<SoundId, Recipe> = {
-  click: (p) => fm(p, { at: 0, dur: 0.05, freq: [2200, 1700], ratio: 1.5, index: [2.5, 0.2], gain: 0.15 }),
-  tab: (p) =>
-    arpeggio(p, 0, 0.05, [1150, 1650], { dur: 0.055, ratio: 2, index: [1.8, 0.3], gain: 0.12 }, 1.08),
-  loaded: (p) =>
-    arpeggio(p, 0, 0.07, [523.25, 659.25, 783.99, 1046.5], {
-      dur: 0.18,
-      ratio: 3,
-      index: [1.4, 0.15],
-      gain: 0.11,
-      wave: 'triangle',
-      filter: { type: 'lowpass', from: 700, to: 4200, q: 9 },
-    }),
-  exported: (p) => {
-    fm(p, { at: 0, dur: 0.04, freq: [1568, 2093], ratio: 2, index: [1.5, 0.2], gain: 0.09 });
-    arpeggio(p, 0.045, 0.015, [1046.5, 1568, 2093], { dur: 0.45, ratio: 3.5, index: [3, 0.2], gain: 0.07 });
+  click: (p) => tick(p, 3200, 1500, 0.06),
+  tab: (p) => tick(p, 2400, 1100, 0.055),
+  // Rising perfect fifth, soft and short: "ready".
+  loaded: (p) => {
+    chime(p, 0, 659.25, 0.32, 0.05);
+    chime(p, 0.075, 987.77, 0.4, 0.042);
   },
-  error: (p) =>
-    arpeggio(
-      p,
-      0,
-      0.13,
-      [196, 147],
-      {
-        dur: 0.16,
-        ratio: 0.5,
-        index: [5, 1.5],
-        gain: 0.12,
-        wave: 'sawtooth',
-        filter: { type: 'lowpass', from: 1600, to: 380, q: 5 },
-      },
-      0.75,
-    ),
-  warning: (p) =>
-    arpeggio(p, 0, 0.12, [880, 660], {
-      dur: 0.09,
-      ratio: 1,
-      index: [1, 0.5],
-      gain: 0.12,
+  // Rising fourth an octave up, with a longer ring: "done".
+  exported: (p) => {
+    chime(p, 0, 1046.5, 0.38, 0.042);
+    chime(p, 0.07, 1396.91, 0.5, 0.036);
+  },
+  // Two low, rounded notes a minor third down: noticeable without a buzzer.
+  error: (p) => {
+    const filter: Sweep = { type: 'lowpass', from: 1400, to: 500, q: 0.7 };
+    tone(p, { at: 0, dur: 0.2, freq: [392, 388], gain: 0.07, wave: 'triangle', attack: 0.006, filter });
+    tone(p, {
+      at: 0.11,
+      dur: 0.26,
+      freq: [329.63, 324],
+      gain: 0.07,
       wave: 'triangle',
-      filter: { type: 'bandpass', from: 1400, to: 1400, q: 3 },
-    }),
-  panelOpen: whoosh(300, 3200),
-  panelClose: whoosh(3200, 300),
+      attack: 0.006,
+      filter,
+    });
+  },
+  // One mid note with a little body: "look here".
+  warning: (p) => {
+    const filter: Sweep = { type: 'lowpass', from: 2200, to: 900, q: 0.7 };
+    tone(p, {
+      at: 0,
+      dur: 0.28,
+      freq: [587.33, 587.33],
+      gain: 0.06,
+      wave: 'triangle',
+      attack: 0.008,
+      filter,
+    });
+  },
+  panelOpen: air(700, 1900),
+  panelClose: air(1900, 700),
 };
 
 /**
