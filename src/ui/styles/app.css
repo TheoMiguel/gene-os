@@ -52,6 +52,45 @@ body {
   white-space: nowrap;
 }
 
+/* Scrollbars: a slim rounded thumb that floats on a clear track, with no arrow buttons. It stays quiet
+   until the pointer reaches it, then takes the accent. Chromium and Safari read the ::-webkit rules;
+   Firefox, which has no such pseudo-elements, reads the standard properties instead. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-bright);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  min-height: 32px;
+  min-width: 32px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(var(--accent-rgb), 0.55);
+  border-width: 2px;
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: rgba(var(--accent-rgb), 0.8);
+  border-width: 2px;
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-bright) transparent;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -376,7 +415,6 @@ body {
   flex: 1;
   min-width: 0;
   overflow-x: auto;
-  scrollbar-width: thin;
 }
 .seq-tab {
   flex: 0 0 auto;
