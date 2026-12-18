@@ -1,0 +1,128 @@
+/* ---------------------------------------------------------------- guided tour */
+
+.tour-layer {
+  --tour-shade: rgba(4, 9, 13, 0.62);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+/* Takes every click, so the window stays as the tour describes it. */
+.tour-blocker {
+  position: absolute;
+  inset: 0;
+}
+
+.tour-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--tour-shade);
+  animation: tour-fade 0.2s ease both;
+}
+
+/* The lit-up element: a hole in the shade, made by the shadow of a box drawn around the element. */
+.tour-light {
+  position: absolute;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 9999px var(--tour-shade),
+    0 0 0 4px rgba(var(--accent-rgb), 0.18);
+  pointer-events: none;
+  transition:
+    top 0.28s ease,
+    left 0.28s ease,
+    width 0.28s ease,
+    height 0.28s ease;
+}
+
+.tour-card {
+  position: absolute;
+  width: min(340px, calc(100vw - 24px));
+  padding: 16px 18px 14px;
+  background: var(--bg-solid-header);
+  border: 1px solid var(--border-bright);
+  border-top: 2px solid var(--accent);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  color: var(--fg);
+  transition:
+    top 0.28s ease,
+    left 0.28s ease,
+    opacity 0.18s ease;
+}
+.tour-card.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tour-count {
+  font: var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tour-title {
+  margin: 6px 0 6px;
+  font: var(--font-title-2);
+  color: var(--fg);
+}
+
+.tour-body {
+  margin: 0;
+  font: var(--font-body);
+  color: var(--fg-muted);
+}
+
+.tour-progress {
+  height: 2px;
+  margin: 14px 0 12px;
+  background: var(--border);
+}
+.tour-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.28s ease;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tour-actions button {
+  padding: 6px 12px;
+  font: var(--font-control);
+}
+.tour-spacer {
+  flex: 1;
+}
+button.tour-skip {
+  padding: 6px 0;
+  background: none;
+  border: none;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+button.tour-skip:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-light,
+  .tour-card,
+  .tour-progress span {
+    transition: none;
+  }
+  .tour-shade {
+    animation: none;
+  }
+}

@@ -14,6 +14,8 @@ import { NewSequenceView } from './NewSequenceView';
 import { SideMenu } from './SideMenu';
 import { shortcuts } from './shortcuts';
 import { StatusBar } from './studio/StatusBar';
+import { tourOpen } from './tour/state';
+import { Tour } from './tour/Tour';
 
 const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
 
@@ -155,6 +157,7 @@ export function App() {
         <StatusBar />
       </div>
       {menu.mounted && <SideMenu onClose={() => toggleMenu(false)} closing={menu.closing} />}
+      {tourOpen.value && <Tour />}
       {dragging && (
         <div class="drop-overlay" aria-hidden="true">
           <div class="bracket-box drop-overlay-box">

@@ -1751,6 +1751,62 @@ export const en = {
   'studio.suggest.findWhy': 'Search the whole sequence, both strands, for these {length} bases.',
   'studio.suggest.orfs': 'Look for open reading frames',
   'studio.suggest.orfsWhy': 'Scan the {size} of this sequence in all six frames.',
+  'tour.start': 'Take the tour',
+  'tour.count': 'Step {step} of {total}',
+  'tour.next': 'Next',
+  'tour.back': 'Back',
+  'tour.skip': 'Skip tour',
+  'tour.done': 'Done',
+  'tour.openExample': 'Open pUC19',
+  'tour.opening': 'Opening…',
+  'tour.welcome.title': 'Welcome to GENE_OS',
+  'tour.welcome.body':
+    'A quick look at where everything is. Use Next and Back, or the arrow keys, and Escape to leave at any time.',
+  'tour.paste.title': 'Paste a sequence',
+  'tour.paste.body':
+    'Paste DNA, RNA or protein, as raw text or FASTA, or an accession such as L09137.2, then press Load sequence.',
+  'tour.files.title': 'Open or drop files',
+  'tour.files.body':
+    'Open file reads FASTA, GenBank, EMBL, SnapGene and AB1. You can also drop files anywhere on the window.',
+  'tour.examples.title': 'Example sequences',
+  'tour.examples.body':
+    'Public plasmids and genes, with their features, ready to open without a network connection.',
+  'tour.database.title': 'Database search',
+  'tour.database.body':
+    'Fetch a record from NCBI, ENA or UniProt by identifier or keywords. This is the only part that uses the network.',
+  'tour.bridge.title': 'Now, the workspace',
+  'tour.bridge.body':
+    'Next opens the pUC19 example, so the tour can show you the workspace of an open sequence.',
+  'tour.menu.title': 'The menu',
+  'tour.menu.body':
+    'The logo opens the menu: your open sequences, a new sequence, the settings, and this tour again.',
+  'tour.document.title': 'The open sequence',
+  'tour.document.body':
+    'Its name, accession, length and topology. When you select a region, it appears here too; click it to clear the selection.',
+  'tour.tools.title': 'Tools',
+  'tour.tools.body':
+    'Each icon opens a tool: summary, sequence, proteins, primers, digest, features, search, codons, alignment and cloning. Hover one to see its name.',
+  'tour.fold.title': 'Fold the map',
+  'tour.fold.body':
+    'Folds the map away so the tool page takes the whole width. The tools stay, as a column of icons.',
+  'tour.map.title': 'The map',
+  'tour.map.body':
+    'The molecule at a glance. Click a feature or drag across the map to select a region, and the toggles above choose what is drawn.',
+  'tour.corner.title': 'Libraries and export',
+  'tour.corner.body':
+    'Libraries holds enzymes, parts and examples. Export saves the sequence, its images and reports.',
+  'tour.reader.title': 'Sequence preview',
+  'tour.reader.body': 'The bases themselves, under the map. Click its heading to fold it.',
+  'tour.page.title': 'The tool page',
+  'tour.page.body':
+    'What the chosen tool shows for this sequence. Actions it suggests for your selection appear at the top.',
+  'tour.windows.title': 'Windows',
+  'tour.windows.body':
+    'Every result sits in a window. Drag one by its handle to move it, put windows side by side, drag their edges to resize, and fold one with the arrow.',
+  'tour.status.title': 'Status bar',
+  'tour.status.body': 'Where the cursor is, what is selected, and the latest message.',
+  'tour.finish.title': 'That is everything',
+  'tour.finish.body': 'You can take this tour again from the menu at any time.',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -1778,4 +1778,59 @@ export const es: Dictionary = {
   'studio.suggest.findWhy': 'Busca estas {length} bases en toda la secuencia, en ambas hebras.',
   'studio.suggest.orfs': 'Buscar marcos abiertos de lectura',
   'studio.suggest.orfsWhy': 'Recorre los {size} de esta secuencia en los seis marcos.',
+  'tour.start': 'Hacer el recorrido',
+  'tour.count': 'Paso {step} de {total}',
+  'tour.next': 'Siguiente',
+  'tour.back': 'Atrás',
+  'tour.skip': 'Saltar recorrido',
+  'tour.done': 'Listo',
+  'tour.openExample': 'Abrir pUC19',
+  'tour.opening': 'Abriendo…',
+  'tour.welcome.title': 'Bienvenido a GENE_OS',
+  'tour.welcome.body':
+    'Un vistazo rápido a dónde está cada cosa. Usa Siguiente y Atrás, o las flechas, y Escape para salir cuando quieras.',
+  'tour.paste.title': 'Pegar una secuencia',
+  'tour.paste.body':
+    'Pega ADN, ARN o proteína, como texto o FASTA, o un número de acceso como L09137.2, y pulsa Cargar secuencia.',
+  'tour.files.title': 'Abrir o soltar archivos',
+  'tour.files.body':
+    'Abrir archivo lee FASTA, GenBank, EMBL, SnapGene y AB1. También puedes soltar archivos en cualquier parte de la ventana.',
+  'tour.examples.title': 'Secuencias de ejemplo',
+  'tour.examples.body': 'Plásmidos y genes públicos, con sus anotaciones, listos para abrir sin conexión.',
+  'tour.database.title': 'Búsqueda en bases de datos',
+  'tour.database.body':
+    'Trae un registro de NCBI, ENA o UniProt por identificador o palabras clave. Es lo único que usa la red.',
+  'tour.bridge.title': 'Ahora, el espacio de trabajo',
+  'tour.bridge.body':
+    'Siguiente abre el ejemplo pUC19, para que el recorrido te muestre el espacio de trabajo de una secuencia abierta.',
+  'tour.menu.title': 'El menú',
+  'tour.menu.body':
+    'El logo abre el menú: tus secuencias abiertas, una secuencia nueva, la configuración y este recorrido otra vez.',
+  'tour.document.title': 'La secuencia abierta',
+  'tour.document.body':
+    'Su nombre, acceso, longitud y topología. Cuando seleccionas una región también aparece aquí; haz clic para quitar la selección.',
+  'tour.tools.title': 'Herramientas',
+  'tour.tools.body':
+    'Cada icono abre una herramienta: resumen, secuencia, proteínas, cebadores, digestión, anotaciones, búsqueda, codones, alineamiento y clonación. Pasa el cursor para ver su nombre.',
+  'tour.fold.title': 'Plegar el mapa',
+  'tour.fold.body':
+    'Pliega el mapa para que la página de la herramienta ocupe todo el ancho. Las herramientas siguen ahí, como una columna de iconos.',
+  'tour.map.title': 'El mapa',
+  'tour.map.body':
+    'La molécula de un vistazo. Haz clic en una anotación o arrastra sobre el mapa para seleccionar una región; los botones de arriba eligen qué se dibuja.',
+  'tour.corner.title': 'Bibliotecas y exportar',
+  'tour.corner.body':
+    'Bibliotecas reúne enzimas, piezas y ejemplos. Exportar guarda la secuencia, sus imágenes y sus informes.',
+  'tour.reader.title': 'Vista de la secuencia',
+  'tour.reader.body': 'Las bases en sí, bajo el mapa. Haz clic en su título para plegarla.',
+  'tour.page.title': 'La página de la herramienta',
+  'tour.page.body':
+    'Lo que la herramienta elegida muestra de esta secuencia. Las acciones que sugiere para tu selección aparecen arriba.',
+  'tour.windows.title': 'Ventanas',
+  'tour.windows.body':
+    'Cada resultado está en una ventana. Arrástrala por su asa para moverla, pon ventanas lado a lado, arrastra sus bordes para cambiar el tamaño y pliégala con la flecha.',
+  'tour.status.title': 'Barra de estado',
+  'tour.status.body': 'Dónde está el cursor, qué está seleccionado y el último mensaje.',
+  'tour.finish.title': 'Eso es todo',
+  'tour.finish.body': 'Puedes repetir este recorrido desde el menú cuando quieras.',
 };

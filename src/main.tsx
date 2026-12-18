@@ -8,7 +8,10 @@ import { render } from 'preact';
 import { registerOfflineSupport } from './offline';
 import { bindThemeToDocument } from './state/settings';
 import { App } from './ui/App';
+import { startTourOnFirstVisit } from './ui/tour/state';
 
 bindThemeToDocument(document.documentElement);
 registerOfflineSupport();
 render(<App />, document.getElementById('app') as HTMLElement);
+// After the saved session has had a moment to reopen, so the tour starts where the user really is.
+setTimeout(startTourOnFirstVisit, 600);
