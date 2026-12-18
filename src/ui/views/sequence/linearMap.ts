@@ -14,6 +14,13 @@ const MAX_LABELS = 300;
 const MIN_BAR_PX = 1.5;
 const HEAD_PX = 8;
 const LABEL_GAP = 8;
+/**
+ * Room kept clear along the bottom of the map for the buttons that sit in its corners, so a label is never
+ * laid under one of them.
+ */
+const CORNER_RESERVE = 46;
+/** Rows of feature labels that may be placed in the band above the lanes. */
+const MAX_TOP_ROWS = 4;
 
 export interface LinearWindow {
   readonly start: number;
@@ -164,12 +171,17 @@ export function buildLinearScene(input: LinearInput): LinearScene {
   const primerLayout = laneFeatures(shownPrimers, length, gapBases);
   const primerLanes = primerLayout.count;
   const primerTop = baseline + 24;
-  const featureTop = primerTop + (primerLanes > 0 ? primerLanes * PRIMER_PITCH + 8 : 0);
-  const room = Math.max(0, height - featureTop - 8 - MAX_FEATURE_ROWS * LABEL_HEIGHT * 0.5);
-  const pitch =
-    featureLanes.count > 0 ? Math.min(LANE_PITCH, Math.max(7, room / featureLanes.count)) : LANE_PITCH;
-  const barHeight = Math.min(BAR_HEIGHT, pitch - 3);
-  const lanesBottom = featureTop + featureLanes.count * pitch;
+  const lanesTop = primerTop + (primerLanes > 0 ? primerLanes * PRIMER_PITCH + 8 : 0);
+  // How the lanes are spaced for a given top: the lower they start, the less room is left under them.
+  const pitchFrom = (top: number) => {
+    const bottom = Math.max(top + 40, height - CORNER_RESERVE);
+    const free = Math.max(0, bottom - top - 8 - MAX_FEATURE_ROWS * LABEL_HEIGHT * 0.5);
+    return featureLanes.count > 0 ? Math.min(LANE_PITCH, Math.max(7, free / featureLanes.count)) : LANE_PITCH;
+  };
+  // Decisions about labels are taken against the tightest the lanes could be, so that reserving the band
+  // above them, which pushes them down, can never turn a label that was laid beside its bar into one that no
+  // longer fits there.
+  const draftPitch = pitchFrom(lanesTop + MAX_TOP_ROWS * LABEL_HEIGHT);
 
   const scale: { x: number; label: string }[] = [];
   const step = niceStep(span, Math.max(3, (right - left) / 110));
@@ -178,16 +190,101 @@ export function buildLinearScene(input: LinearInput): LinearScene {
   }
 
   const bars: LinearBar[] = [];
-  const pending: {
-    feature: MapFeature;
-    kind: 'feature' | 'primer';
-    item: MapItem;
-    piece: Piece;
-    x0: number;
-    x1: number;
-  }[] = [];
   const laneIn = (feature: MapFeature, kind: 'feature' | 'primer') =>
     (kind === 'feature' ? featureLanes : primerLayout).laneOf.get(feature.id) ?? 0;
+
+  /** The widest piece of each element on screen: what its label is laid out against. */
+  const widest = new Map<
+    string,
+    { feature: MapFeature; kind: 'feature' | 'primer'; x0: number; x1: number }
+  >();
+  const pieceBox = (piece: Piece) => {
+    const x0 = x(Math.max(piece.start, window.start));
+    return { x0, x1: Math.max(x(Math.min(piece.end, window.end)), x0 + MIN_BAR_PX) };
+  };
+  for (const [list, kind] of [
+    [shownFeatures, 'feature'],
+    [shownPrimers, 'primer'],
+  ] as const) {
+    for (const feature of list) {
+      for (const piece of displayPieces(feature, length)) {
+        if (!visible(piece.start, piece.end)) continue;
+        const box = pieceBox(piece);
+        const id = `${kind === 'feature' ? 'f' : 'p'}:${feature.id}`;
+        const known = widest.get(id);
+        if (!known || box.x1 - box.x0 > known.x1 - known.x0) widest.set(id, { feature, kind, ...box });
+      }
+    }
+  }
+
+  // Where a bar's lane is clear to its right, its label goes there rather than in a band with a leader line.
+  const laneBars = new Map<string, { x0: number; x1: number }[]>();
+  for (const entry of widest.values()) {
+    const key = `${entry.kind}:${laneIn(entry.feature, entry.kind)}`;
+    const list = laneBars.get(key) ?? [];
+    list.push({ x0: entry.x0, x1: entry.x1 });
+    laneBars.set(key, list);
+  }
+  for (const list of laneBars.values()) list.sort((a, b) => a.x0 - b.x0);
+  const roomRightOf = (entry: { feature: MapFeature; kind: 'feature' | 'primer'; x1: number }) => {
+    const list = laneBars.get(`${entry.kind}:${laneIn(entry.feature, entry.kind)}`) ?? [];
+    const next = list.find((bar) => bar.x0 > entry.x1 + 1);
+    return (next ? next.x0 : right) - entry.x1;
+  };
+
+  /**
+   * What each label does: sit in its bar, stand beside it, or go in a band with a line to it. A band below
+   * the lanes alone meant a line the height of the picture for anything in the top lanes, so elements in the
+   * upper half of a tall block of lanes are labelled in a band above them instead, with a short line up.
+   */
+  const splitBands = featureLanes.count * draftPitch > 140;
+  const placement = new Map<string, 'inside' | 'beside' | 'up' | 'down'>();
+  for (const [id, entry] of widest) {
+    const text = entry.feature.name;
+    if (entry.kind === 'feature' && entry.x1 - entry.x0 >= textWidth(text) + HEAD_PX + 8) {
+      placement.set(id, 'inside');
+    } else if (
+      entry.kind === 'feature' &&
+      draftPitch >= LABEL_HEIGHT &&
+      roomRightOf(entry) >= textWidth(text) + 10
+    ) {
+      placement.set(id, 'beside');
+    } else {
+      const upper = entry.kind === 'feature' && laneIn(entry.feature, entry.kind) < featureLanes.count / 2;
+      placement.set(id, splitBands && upper ? 'up' : 'down');
+    }
+  }
+
+  /** Lays a set of labels out in rows, packed so that none of them covers another. */
+  const band = (ids: readonly string[], maxRows: number) => {
+    const entries = ids.map((id) => widest.get(id) as NonNullable<ReturnType<typeof widest.get>>);
+    const texts = entries.map((entry) => fitText(entry.feature.name, 140));
+    const centers = entries.map((entry, i) =>
+      clampCenter((entry.x0 + entry.x1) / 2, textWidth(texts[i] as string) / 2),
+    );
+    const rows = packRows(
+      entries.map((entry, i) => {
+        const half = textWidth(texts[i] as string) / 2;
+        return {
+          start: (centers[i] as number) - half,
+          end: (centers[i] as number) + half,
+          priority: entry.kind === 'feature' ? 70 : 40,
+        };
+      }),
+      LABEL_GAP,
+      maxRows,
+    );
+    return { ids, entries, texts, centers, rows, count: Math.max(0, ...rows.map((row) => row + 1)) };
+  };
+  const inBand = (what: 'up' | 'down') =>
+    [...placement].filter(([, where]) => where === what).map(([id]) => id);
+  const above = band(inBand('up'), MAX_TOP_ROWS);
+
+  const featureTop = lanesTop + above.count * LABEL_HEIGHT;
+  const floor = Math.max(featureTop + 40, height - CORNER_RESERVE);
+  const pitch = pitchFrom(featureTop);
+  const barHeight = Math.min(BAR_HEIGHT, pitch - 3);
+  const lanesBottom = featureTop + featureLanes.count * pitch;
   const addBars = (list: readonly MapFeature[], kind: 'feature' | 'primer') => {
     for (const feature of list) {
       const item = featureItem(feature, length, kind);
@@ -208,7 +305,6 @@ export function buildLinearScene(input: LinearInput): LinearScene {
         const clippedEnd = piece.end > window.end;
         const strand = head && !(feature.strand === 1 ? clippedEnd : clippedStart) ? feature.strand : 0;
         bars.push({ id: item.id, kind, d: barPath(x0, x1, y, h, strand), color: feature.color });
-        pending.push({ feature, kind, item, piece, x0, x1 });
       });
     }
   };
@@ -216,83 +312,74 @@ export function buildLinearScene(input: LinearInput): LinearScene {
   addBars(shownPrimers, 'primer');
 
   const labels: LinearLabel[] = [];
-  const outside: {
-    text: string;
-    center: number;
-    anchorY: number;
-    id: string;
-    kind: 'feature' | 'primer';
-    priority: number;
-  }[] = [];
-  const longestPiece = new Map<string, (typeof pending)[number]>();
-  for (const entry of pending) {
-    const known = longestPiece.get(entry.item.id);
-    if (!known || entry.x1 - entry.x0 > known.x1 - known.x0) longestPiece.set(entry.item.id, entry);
-  }
-  for (const { feature, kind, item, x0, x1 } of longestPiece.values()) {
-    const text = feature.name;
-    const barY = featureTop + laneIn(feature, kind) * pitch + (pitch - barHeight) / 2;
-    if (kind === 'feature' && x1 - x0 >= textWidth(text) + HEAD_PX + 8) {
-      labels.push({
-        key: item.id,
-        id: item.id,
-        text,
-        x: x0 + 5,
-        y: barY + barHeight / 2 + LABEL_FONT * 0.35,
-        anchor: 'start',
-        kind,
-        inside: true,
-      });
-    } else {
-      const anchorY =
-        kind === 'feature'
-          ? barY + barHeight
-          : primerTop + laneIn(feature, kind) * PRIMER_PITCH + PRIMER_PITCH - 4;
-      outside.push({
-        text,
-        center: (x0 + x1) / 2,
-        anchorY,
-        id: item.id,
-        kind,
-        priority: kind === 'feature' ? 70 : 40,
-      });
-    }
-  }
-  const outsideTexts = outside.map((o) => fitText(o.text, 140));
-  const outsideCenters = outside.map((o, i) =>
-    clampCenter(o.center, textWidth(outsideTexts[i] as string) / 2),
-  );
-  const outsideRows = packRows(
-    outside.map((o, i) => {
-      const half = textWidth(outsideTexts[i] as string) / 2;
-      return {
-        start: (outsideCenters[i] as number) - half,
-        end: (outsideCenters[i] as number) + half,
-        priority: o.priority,
-      };
-    }),
-    LABEL_GAP,
-    MAX_FEATURE_ROWS,
-  );
-  const labelsTop = Math.max(lanesBottom, primerLanes > 0 ? primerTop + primerLanes * PRIMER_PITCH : 0) + 6;
-  outside.forEach((o, i) => {
-    const row = outsideRows[i] as number;
-    if (row < 0) return;
-    const text = outsideTexts[i] as string;
-    const cx = outsideCenters[i] as number;
-    const y = labelsTop + row * LABEL_HEIGHT + LABEL_FONT;
+  const barTop = (entry: { feature: MapFeature; kind: 'feature' | 'primer' }) =>
+    entry.kind === 'feature'
+      ? featureTop + laneIn(entry.feature, entry.kind) * pitch + (pitch - barHeight) / 2
+      : primerTop + laneIn(entry.feature, entry.kind) * PRIMER_PITCH;
+  const barBottom = (entry: { feature: MapFeature; kind: 'feature' | 'primer' }) =>
+    barTop(entry) + (entry.kind === 'feature' ? barHeight : PRIMER_PITCH - 4);
+
+  for (const [id, entry] of widest) {
+    const where = placement.get(id);
+    if (where !== 'inside' && where !== 'beside') continue;
     labels.push({
-      key: o.id,
-      id: o.id,
-      text,
-      x: cx,
-      y,
-      anchor: 'middle',
-      leader: [o.center, o.anchorY, cx, y - LABEL_FONT],
-      kind: o.kind,
-      inside: false,
+      key: id,
+      id,
+      text: entry.feature.name,
+      x: where === 'inside' ? entry.x0 + 5 : entry.x1 + 4,
+      y: barTop(entry) + barHeight / 2 + LABEL_FONT * 0.35,
+      anchor: 'start',
+      kind: entry.kind,
+      inside: where === 'inside',
     });
-  });
+  }
+
+  // The band above the lanes was packed before the lanes were placed, so that the room it takes is known;
+  // the one below is packed now, with whatever room is left under them.
+  // Anything the band above had no room for falls to the band below rather than going unlabelled.
+  const spilled = above.ids.filter((_, i) => (above.rows[i] as number) < 0);
+  const below = band([...inBand('down'), ...spilled], MAX_FEATURE_ROWS);
+  const labelsTop = Math.min(
+    Math.max(lanesBottom, primerLanes > 0 ? primerTop + primerLanes * PRIMER_PITCH : 0) + 6,
+    Math.max(featureTop, floor - below.count * LABEL_HEIGHT),
+  );
+  const placeBand = (
+    laid: ReturnType<typeof band>,
+    yOf: (row: number) => number,
+    anchorOf: (entry: { feature: MapFeature; kind: 'feature' | 'primer' }) => number,
+    meets: (y: number) => number,
+  ) => {
+    laid.entries.forEach((entry, i) => {
+      const row = laid.rows[i] as number;
+      if (row < 0) return;
+      const y = yOf(row);
+      const cx = laid.centers[i] as number;
+      labels.push({
+        key: laid.ids[i] as string,
+        id: laid.ids[i] as string,
+        text: laid.texts[i] as string,
+        x: cx,
+        y,
+        anchor: 'middle',
+        leader: [(entry.x0 + entry.x1) / 2, anchorOf(entry), cx, meets(y)],
+        kind: entry.kind,
+        inside: false,
+      });
+    });
+  };
+  // Above the lanes the rows read upwards from the lanes, so the nearest row is the one closest to them.
+  placeBand(
+    above,
+    (row) => lanesTop + (above.count - 1 - row) * LABEL_HEIGHT + LABEL_FONT,
+    barTop,
+    (y) => y + 3,
+  );
+  placeBand(
+    below,
+    (row) => labelsTop + row * LABEL_HEIGHT + LABEL_FONT,
+    barBottom,
+    (y) => y - LABEL_FONT,
+  );
 
   const ticks = sites.slice(0, 4000).map((site) => {
     const item = siteItem(site, input.recognition.get(site.enzyme) ?? '', length);

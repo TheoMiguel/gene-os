@@ -44,10 +44,15 @@
   transition: max-height 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 .tile:not(.folded):not(.sized) {
-  max-height: min(62vh, 620px);
+  max-height: var(--tile-cap, 62vh);
 }
+/* While a window is held it is shown as a preview of where it will land: it has already taken the place the
+   pointer is pointing at, so an accent outline over a faded window reads as "drop here, like this", the way a
+   window being snapped does. Its contents stay visible but are not interactive until it is let go. */
 .tile.dragging {
   border-color: var(--accent);
+  outline: 2px dashed var(--accent);
+  outline-offset: -3px;
   box-shadow: 0 10px 26px var(--shadow);
 }
 /* While a line is being dragged the windows follow the pointer frame by frame, so the easing above would set
@@ -72,6 +77,9 @@
 }
 .tile.dragging .tile-head.draggable {
   cursor: grabbing;
+}
+.tile.dragging .tile-head {
+  background: var(--accent-soft);
 }
 .tile.folded .tile-head {
   border-bottom: none;
@@ -139,6 +147,11 @@
 }
 .tile-body > * {
   min-width: 0;
+}
+/* The contents of a held window fade, so what the user reads is the outline and where it sits. */
+.tile.dragging .tile-body {
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 /* The lines between windows: a hairline each, with the whole 8 px band as its hit area, so every gap in the
