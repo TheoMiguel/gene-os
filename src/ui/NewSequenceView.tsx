@@ -15,16 +15,19 @@ function Card({
   headingId,
   badge,
   wide,
+  tour,
   children,
 }: {
   title: string;
   headingId?: string;
   badge?: { text: string; tone: 'accent' | 'cyan' };
   wide?: boolean;
+  /** Names the card for the guided tour, which points at it. */
+  tour?: string;
   children: ComponentChildren;
 }) {
   return (
-    <section class={wide ? 'bracket-box lib-card wide' : 'bracket-box lib-card'}>
+    <section class={wide ? 'bracket-box lib-card wide' : 'bracket-box lib-card'} data-tour={tour}>
       <div class="bracket-inner" />
       <div class="lib-header">
         <h2 class="lib-title" id={headingId}>
@@ -91,6 +94,7 @@ export function NewSequenceView() {
           headingId="paste-heading"
           badge={{ text: t('newSeq.badgeOffline'), tone: 'accent' }}
           wide
+          tour="paste"
         >
           <form class="paste-form" onSubmit={submit}>
             <textarea
@@ -131,12 +135,18 @@ export function NewSequenceView() {
           title={t('newSeq.presetsTitle')}
           badge={{ text: t('newSeq.badgeOffline'), tone: 'accent' }}
           wide
+          tour="examples"
         >
           <ExamplePresets variant="chips" />
           <p class="lib-status">{t('newSeq.presetsNote')}</p>
         </Card>
 
-        <Card title={t('newSeq.dbTitle')} badge={{ text: t('newSeq.badgeNetwork'), tone: 'cyan' }} wide>
+        <Card
+          title={t('newSeq.dbTitle')}
+          badge={{ text: t('newSeq.badgeNetwork'), tone: 'cyan' }}
+          wide
+          tour="database"
+        >
           <DatabaseSearch compact />
           <p class="lib-status">{t('newSeq.dbNote')}</p>
         </Card>

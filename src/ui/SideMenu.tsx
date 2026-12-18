@@ -4,6 +4,7 @@ import { sfx, showNewSequence } from './actions';
 import { t } from './i18n';
 import { Logo } from './Logo';
 import { SettingsFields } from './SettingsFields';
+import { startTour } from './tour/state';
 
 /** One row per open sequence, and the button that opens a new one. The menu is where documents are chosen. */
 function Documents({ onPick }: { readonly onPick: () => void }) {
@@ -119,6 +120,18 @@ export function SideMenu({ onClose, closing }: { readonly onClose: () => void; r
           {t('settings.title')}
         </button>
         {settingsOpen && <SettingsFields />}
+
+        <button
+          type="button"
+          class="menu-section-head menu-tour"
+          onClick={() => {
+            onClose();
+            startTour();
+          }}
+        >
+          <span aria-hidden="true">?</span>
+          {t('tour.start')}
+        </button>
       </div>
     </div>
   );

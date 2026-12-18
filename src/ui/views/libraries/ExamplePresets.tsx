@@ -6,7 +6,7 @@ import { t } from '../../i18n';
 import './libraries.css';
 
 /** Opens an example as a document. Resolves to false when it could not be read. */
-async function openPreset(id: string): Promise<boolean> {
+export async function openPreset(id: string): Promise<boolean> {
   try {
     workspace.open(await loadPreset(id));
     notice.value = null;
