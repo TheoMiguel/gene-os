@@ -24,6 +24,8 @@ export interface TileSpec {
   readonly title: string;
   /** Controls shown in the title bar, to the left of the fold and move buttons. */
   readonly actions?: ComponentChildren;
+  /** Narrowest this window is worth opening, in px: a form with fields side by side needs more than a list. */
+  readonly minWidth?: number;
   readonly children: ComponentChildren;
 }
 
@@ -52,15 +54,31 @@ const screenCap = () => Math.round(window.innerHeight * 0.84);
 /** However little room is left on screen, a row of windows may still open this tall. */
 const MIN_CAP_PX = 320;
 
+/** Narrowest a window is worth opening at, unless the view asks for more. */
+const MIN_TILE_WIDTH = 220;
+
+/** Panes that scroll inside a window: what is below their fold still counts as room the window wants. */
+const INNER_SCROLLERS = '.table-scroll, .seq-viewport, .aln-scroll, .gel-scroll';
+
 /**
  * How a window takes its room: its share of its row's width, and the height a drag has given its row. That
  * height is a ceiling rather than a fixed size, so a window with little in it stops at its contents even on a
  * row the user has dragged tall, and a window beside it with a long table takes the room instead. Until a row
  * is dragged its ceiling is the one in the stylesheet.
  */
-function tileStyle(layout: TileLayout, id: string, folded: boolean) {
+function tileStyle(layout: TileLayout, id: string, folded: boolean, row: readonly string[], min: number) {
   const height = heightOf(layout, id);
-  const width = { flexGrow: shareOf(layout, id), flexShrink: 1, flexBasis: '0%' };
+  const total = row.reduce((sum, one) => sum + shareOf(layout, one), 0) || 1;
+  // The share is written as a width rather than as room to grow into, so that a row whose windows can no
+  // longer hold their narrowest width breaks and puts one under the other instead of crushing both.
+  const width = {
+    flexGrow: shareOf(layout, id),
+    flexShrink: 1,
+    flexBasis: `calc(${((shareOf(layout, id) / total) * 100).toFixed(4)}% - ${(
+      ((row.length - 1) * 8) / row.length
+    ).toFixed(2)}px)`,
+    minWidth: `${min}px`,
+  };
   if (folded || height === null) return width;
   return { ...width, maxHeight: `${Math.round(height)}px` };
 }
@@ -94,38 +112,96 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
    * it and animating that would set the whole page sliding while the user is still holding on.
    */
   /**
-   * How tall each row of windows the user has not sized may grow. A row is given the room left on screen
-   * below it, so a window with a long list in it runs to the bottom of its side rather than stopping at some
-   * figure of its own, and the rows under it keep a workable height of their own. A row that holds little is
-   * unaffected: it is only ever as tall as what is in it, and it passes the rest of the room down.
+   * How tall each row of windows the user has not sized may grow. The rows share the room on screen rather
+   * than the first one taking all it can: a row that holds little gets what it holds and passes the rest
+   * down, and the rows that would fill the screen divide what is left evenly. Two long windows therefore
+   * open half and half, where before the second was pushed off the bottom; a row never drops below a height
+   * worth opening, so a crowded page scrolls instead of squeezing everything to nothing.
    */
+  const settle = useRef(0);
   const applyCaps = () => {
     const container = stack.current;
-    if (!container) return;
-    let left = window.innerHeight - container.getBoundingClientRect().top - 12;
-    for (const row of container.querySelectorAll<HTMLElement>('.tile-row')) {
-      const cap = Math.max(MIN_CAP_PX, Math.round(left));
-      row.style.setProperty('--tile-cap', `${cap}px`);
+    if (!container) return false;
+    const list = [...container.querySelectorAll<HTMLElement>('.tile-row')];
+    if (list.length === 0) return false;
+    const appetite = new Map<HTMLElement, number>();
+    const wants = list.map((row) => {
       let wanted = 0;
       for (const tile of row.querySelectorAll<HTMLElement>('.tile')) {
         const head = tile.querySelector<HTMLElement>('.tile-head')?.offsetHeight ?? 0;
-        const body = tile.querySelector<HTMLElement>('.tile-body')?.scrollHeight ?? 0;
-        wanted = Math.max(wanted, head + body + 2);
+        const body = tile.querySelector<HTMLElement>('.tile-body');
+        let asks = head + (body?.scrollHeight ?? 0) + 2;
+        // A table or a sequence reader scrolls in its own frame, so what is below its fold is not in the
+        // window's own height. What such a window asks for is everything above the pane plus all the pane
+        // holds, which is the same answer whether the pane is cut short at the moment of measuring or not.
+        if (body) {
+          const top = body.getBoundingClientRect().top - body.scrollTop;
+          for (const inner of tile.querySelectorAll<HTMLElement>(INNER_SCROLLERS)) {
+            const above = inner.getBoundingClientRect().top - top;
+            asks = Math.max(asks, head + above + inner.scrollHeight + 12);
+          }
+        }
+        appetite.set(tile, asks);
+        wanted = Math.max(wanted, asks);
       }
-      left -= Math.min(wanted, cap) + 8;
-    }
+      return wanted;
+    });
+    // Smallest appetite first: each row in turn takes what it wants or an even share of what is left,
+    // whichever is less, so the room ends up with the rows that can use it.
+    const order = wants.map((want, index) => ({ want, index })).sort((a, b) => a.want - b.want);
+    const caps = new Array<number>(list.length).fill(MIN_CAP_PX);
+    let left = window.innerHeight - container.getBoundingClientRect().top - 12 - (list.length - 1) * 8;
+    order.forEach(({ want, index }, taken) => {
+      const share = left / (order.length - taken);
+      const cap = Math.max(MIN_CAP_PX, Math.round(Math.min(want, share)));
+      caps[index] = cap;
+      left -= Math.min(want, share);
+    });
+    let changed = false;
+    list.forEach((row, index) => {
+      const cap = caps[index] as number;
+      const before = row.style.getPropertyValue('--tile-cap');
+      row.style.setProperty('--tile-cap', `${cap}px`);
+      // A window with more to show than the room it has is given that room as a height rather than a
+      // ceiling, so what is inside it stretches to the bottom of the window and scrolls there. One that
+      // holds less keeps its own height, and is never padded out with space it has nothing to put in.
+      for (const tile of row.querySelectorAll<HTMLElement>('.tile')) {
+        if ((appetite.get(tile) ?? 0) > cap + 2) tile.dataset.fill = 'row';
+        else delete tile.dataset.fill;
+      }
+      if (before !== `${cap}px`) changed = true;
+    });
+    return changed;
+  };
+
+  /**
+   * Windows are measured as they stand, and a window that has just moved is still settling into its new
+   * place, so the first measurement after a move can read a pane that has not caught up. Each pass that
+   * changes something asks for another on the next frame, a few times at most, until the readings hold.
+   */
+  const measure = () => {
+    applyCaps();
+    if (settle.current > 0) return;
+    settle.current = 3;
+    const again = () => {
+      settle.current -= 1;
+      const moved = applyCaps();
+      if (moved && settle.current > 0) requestAnimationFrame(again);
+      else settle.current = 0;
+    };
+    requestAnimationFrame(again);
   };
 
   useLayoutEffect(() => {
-    applyCaps();
-    window.addEventListener('resize', applyCaps);
-    return () => window.removeEventListener('resize', applyCaps);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, []);
 
   useLayoutEffect(() => {
     const container = stack.current;
     if (!container) return;
-    applyCaps();
+    measure();
     const quiet = live.current === 'resize';
     const now = new Map<string, { x: number; y: number }>();
     for (const node of container.querySelectorAll<HTMLElement>('.tile')) {
@@ -367,7 +443,7 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
                   class={`tile${folded ? ' folded' : ''}${heightOf(current, id) === null ? '' : ' sized'}${
                     dragging === id ? ' dragging' : ''
                   }`}
-                  style={tileStyle(current, id, folded)}
+                  style={tileStyle(current, id, folded, row, tile.minWidth ?? MIN_TILE_WIDTH)}
                   aria-label={tile.title}
                 >
                   <header

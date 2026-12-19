@@ -117,18 +117,20 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
         count={items.length}
         alphabet={alphabet}
         invalid={invalid}
+        run={
+          <div class="aln-actions aln-run">
+            <button type="button" class="primary-btn" disabled={!canRun} onClick={start}>
+              {t('align.run')}
+            </button>
+            {invalid.length > 0 && (
+              <span class="aln-warning" role="alert">
+                {t('align.scores.invalid')}
+              </span>
+            )}
+            {state.status === 'idle' && <p class="aln-empty">{t('align.empty')}</p>}
+          </div>
+        }
       />
-      <div class="aln-actions aln-run">
-        <button type="button" class="primary-btn" disabled={!canRun} onClick={start}>
-          {t('align.run')}
-        </button>
-        {invalid.length > 0 && (
-          <span class="aln-warning" role="alert">
-            {t('align.scores.invalid')}
-          </span>
-        )}
-      </div>
-      {state.status === 'idle' && <p class="aln-empty">{t('align.empty')}</p>}
       {state.status === 'running' && <Running state={state} docId={doc.id} />}
       {state.status === 'failed' && (
         <p class="aln-warning" role="alert">

@@ -1009,6 +1009,7 @@ export const en = {
     'An empty field uses the default shown in grey. A gap of length k costs open + (k - 1) x extend.',
   'align.scores.invalid': 'A score is not a valid number, or a gap penalty is below 0.',
   'align.run': 'Align',
+  'align.run.title': 'Run the alignment',
   'align.cancel': 'Cancel',
   'align.running': 'Aligning {count} sequences... {seconds} s',
   'align.runningHint':
@@ -1190,6 +1191,7 @@ export const en = {
   'clone.primers.annealMin': 'Shortest annealing part',
   'clone.primers.annealMax': 'Longest annealing part',
   'clone.design': 'Design the cloning',
+  'clone.design.title': 'Design the cloning',
   'clone.design.hint': 'The app designs the primers and simulates the construct.',
   'clone.empty': 'Choose a method, the insert and the vector, then press Design.',
   'clone.failed': 'The design stopped with an unexpected error: {message}',

@@ -20,7 +20,12 @@
    the blank space the user kept finding under one. */
 .tile-row {
   display: flex;
+  /* A row breaks rather than crushing its windows: widen the map until two of them can no longer hold their
+     narrowest width and the second drops under the first, where it has the whole width again. */
+  flex-wrap: wrap;
   align-items: flex-start;
+  align-content: flex-start;
+  row-gap: 8px;
   min-width: 0;
 }
 
@@ -31,10 +36,6 @@
   min-height: 0;
   border: 1px solid var(--border);
   background: var(--bg-card);
-}
-/* Every open window keeps a workable width, so a row can be divided but never collapsed to a sliver. */
-.tile:not(.folded) {
-  min-width: 220px;
 }
 /* A window the user has not sized opens at the height of its contents, up to this cap: a long sequence or a
    long table opens at a workable size and scrolls inside, rather than running down the page. Dragging the
@@ -49,6 +50,11 @@
 /* While a window is held it is shown as a preview of where it will land: it has already taken the place the
    pointer is pointing at, so an accent outline over a faded window reads as "drop here, like this", the way a
    window being snapped does. Its contents stay visible but are not interactive until it is let go. */
+/* A window with more to show than the room it has takes that room as a height, so what is inside it can
+   stretch to the bottom of the window instead of stopping at its own idea of a size. */
+.tile[data-fill]:not(.folded):not(.sized) {
+  height: var(--tile-cap);
+}
 .tile.dragging {
   border-color: var(--accent);
   outline: 2px dashed var(--accent);
@@ -148,6 +154,12 @@
 .tile-body > * {
   min-width: 0;
 }
+/* A window whose contents are one block hands it the whole body, so a table or a reader inside it fills the
+   window rather than leaving the room below it empty. */
+.tile-body > :only-child {
+  flex: 1 1 auto;
+  min-height: 0;
+}
 /* The contents of a held window fade, so what the user reads is the outline and where it sits. */
 .tile.dragging .tile-body {
   opacity: 0.45;
@@ -196,6 +208,13 @@
 .tile-col-divider:hover::after {
   background: var(--accent);
   opacity: 1;
+}
+
+/* A table in a window is bounded by the window rather than by a height of its own: the window is what the
+   user sizes and what shares the room on screen, and the table fills it and scrolls inside, with its header
+   staying put. Left to its own height a long table stopped well short of the window it was in. */
+.tile-body .table-scroll {
+  max-height: none;
 }
 
 /* A window is already a frame, so a card put straight into one drops its own: one border and one inset

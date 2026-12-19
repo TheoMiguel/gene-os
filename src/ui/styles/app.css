@@ -1065,8 +1065,67 @@ input[type="number"]::-webkit-inner-spin-button {
   white-space: nowrap;
   cursor: pointer;
 }
-.check input {
-  accent-color: var(--accent);
+/* Tick boxes and radio buttons are drawn by the app rather than by the browser, so that a choice looks the
+   same everywhere in it and carries the same accent as every other control. */
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  display: inline-grid;
+  place-content: center;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-solid-header);
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease;
+}
+input[type="radio"] {
+  border-radius: 50%;
+}
+input[type="checkbox"]::before,
+input[type="radio"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  transform: scale(0);
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+  background: var(--accent);
+}
+/* A tick, cut out of the accent square. */
+input[type="checkbox"]::before {
+  clip-path: polygon(14% 46%, 0 60%, 36% 100%, 100% 22%, 86% 8%, 36% 72%);
+}
+input[type="radio"]::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+  border-color: var(--accent);
+}
+input[type="checkbox"]:checked::before,
+input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+input[type="checkbox"]:hover:not(:disabled),
+input[type="radio"]:hover:not(:disabled) {
+  border-color: var(--accent);
 }
 .volume {
   flex: 1;

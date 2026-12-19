@@ -38,8 +38,23 @@ export const MIN_TILE_PX = 120;
 /** How a view opens: one window per row, or all of them side by side on a single row. */
 export type TileDirection = 'rows' | 'columns';
 
-export const emptyLayout = (ids: readonly string[], direction: TileDirection = 'rows'): TileLayout => ({
-  rows: direction === 'columns' && ids.length > 0 ? [[...ids]] : ids.map((id) => [id]),
+/**
+ * How a view opens before the user has moved anything: one window per row, all of them side by side, or an
+ * arrangement the view names itself, such as two side by side with a third across the width below them.
+ * Whatever is given, the layout is reconciled against the windows the view actually renders.
+ */
+export const emptyLayout = (
+  ids: readonly string[],
+  direction: TileDirection | readonly (readonly string[])[] = 'rows',
+): TileLayout => ({
+  rows: Array.isArray(direction)
+    ? reconcile(
+        { rows: direction as readonly (readonly string[])[], collapsed: [], sizes: {}, heights: {} },
+        ids,
+      ).rows
+    : direction === 'columns' && ids.length > 0
+      ? [[...ids]]
+      : ids.map((id) => [id]),
   collapsed: [],
   sizes: {},
   heights: {},

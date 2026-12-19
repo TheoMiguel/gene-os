@@ -213,22 +213,25 @@ export function UsageReport({ doc, state }: { readonly doc: SeqDocument; readonl
   if (state.total === 0) return <p class="pv-status">{t('codons.empty.none')}</p>;
 
   const name = doc.record.name;
+  const counted = (
+    <div class="pv-kpi-grid">
+      <Kpi title={t('codons.kpi.codons')} value={state.total.toLocaleString()} sub={state.label} />
+      {reference && compared && (
+        <Kpi
+          title={t('codons.kpi.cai')}
+          value={cai === null ? '–' : cai.toFixed(3)}
+          sub={t('codons.kpi.caiAgainst', { host: reference.host })}
+        />
+      )}
+    </div>
+  );
+
   return (
     <>
-      <div class="pv-kpi-grid">
-        <Kpi title={t('codons.kpi.codons')} value={state.total.toLocaleString()} sub={state.label} />
-        {reference && compared && (
-          <Kpi
-            title={t('codons.kpi.cai')}
-            value={cai === null ? '–' : cai.toFixed(3)}
-            sub={t('codons.kpi.caiAgainst', { host: reference.host })}
-          />
-        )}
-      </div>
-
       <ViewTiles
         docId={doc.id}
         tool="codons"
+        direction={[['table'], ['charts']]}
         tiles={[
           {
             id: 'charts',
@@ -288,6 +291,7 @@ export function UsageReport({ doc, state }: { readonly doc: SeqDocument; readonl
             title: t('codons.table.label'),
             children: (
               <>
+                {counted}
                 <div class="cv-table">
                   {compared ? (
                     <Table
