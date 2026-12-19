@@ -27,6 +27,13 @@ describe('window arrangement', () => {
     expect(placeOf(base, 'nothing')).toBeNull();
   });
 
+  it('opens in the arrangement a view names, dropping what it no longer renders', () => {
+    const named = emptyLayout(['a', 'b', 'c'], [['a', 'b'], ['c']]);
+    expect(named.rows).toEqual([['a', 'b'], ['c']]);
+    // A window the view has stopped rendering falls out, and one the arrangement forgot joins at the end.
+    expect(emptyLayout(['a', 'c', 'd'], [['a', 'b'], ['c']]).rows).toEqual([['a'], ['c'], ['d']]);
+  });
+
   it('moves a window beside another, and out onto a row of its own', () => {
     const beside = moveTile(base, 'c', { row: 0, index: 1 });
     expect(beside.rows).toEqual([['a', 'c'], ['b']]);

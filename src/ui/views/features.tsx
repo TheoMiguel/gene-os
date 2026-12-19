@@ -268,6 +268,9 @@ function FeaturesBody({
           {
             id: 'editor',
             title: t('features.editor.new'),
+            // The editor puts fields side by side, so it needs more width than a list before its boxes run
+            // into each other; below this the row breaks and it takes the width on its own.
+            minWidth: 300,
             children:
               editing.kind === 'none' || (editing.kind === 'feature' && !editedFeature) ? (
                 <p class="note">{t('features.editor.pick')}</p>

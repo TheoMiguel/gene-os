@@ -19,8 +19,11 @@ export function ViewTiles({
   /** Which tool this stack belongs to: its layout is kept under this name, which also names the stack. */
   readonly tool: AnalysisTab;
   readonly tiles: readonly TileSpec[];
-  /** How the stack runs before the user drags a window to an edge. Rows by default. */
-  readonly direction?: TileDirection;
+  /**
+   * How the stack opens before the user drags a window to an edge: `rows`, `columns`, or the rows
+   * themselves, such as `[['what', 'method'], ['run']]`. Rows by default.
+   */
+  readonly direction?: TileDirection | readonly (readonly string[])[];
 }) {
   const layout = toolTilesOf(
     docId,

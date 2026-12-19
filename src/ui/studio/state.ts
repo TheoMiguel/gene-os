@@ -28,7 +28,7 @@ export function toolTilesOf(
   docId: string,
   tool: string,
   ids: readonly string[],
-  direction: TileDirection = 'rows',
+  direction: TileDirection | readonly (readonly string[])[] = 'rows',
 ): Signal<TileLayout> {
   const { toolTiles } = studioStateOf(docId);
   let layout = toolTiles.get(tool);

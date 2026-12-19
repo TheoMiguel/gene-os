@@ -1019,6 +1019,7 @@ export const pt: Dictionary = {
     'Um campo vazio usa o valor padrão em cinza. Uma lacuna de comprimento k custa abertura + (k - 1) x extensão.',
   'align.scores.invalid': 'Uma pontuação não é um número válido, ou uma penalidade de lacuna é menor que 0.',
   'align.run': 'Alinhar',
+  'align.run.title': 'Executar o alinhamento',
   'align.cancel': 'Cancelar',
   'align.running': 'Alinhando {count} sequências... {seconds} s',
   'align.runningHint':
@@ -1202,6 +1203,7 @@ export const pt: Dictionary = {
   'clone.primers.annealMin': 'Parte de anelamento mais curta',
   'clone.primers.annealMax': 'Parte de anelamento mais longa',
   'clone.design': 'Projetar a clonagem',
+  'clone.design.title': 'Desenhar a clonagem',
   'clone.design.hint': 'O aplicativo projeta os primers e simula a construção.',
   'clone.empty': 'Escolha um método, o inserto e o vetor, depois pressione Projetar.',
   'clone.failed': 'O projeto parou com um erro inesperado: {message}',

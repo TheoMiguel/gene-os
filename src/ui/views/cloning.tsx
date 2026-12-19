@@ -114,31 +114,36 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
               />
             ),
           },
+          {
+            id: 'run',
+            title: t('clone.design.title'),
+            children: (
+              <div class="clone-actions clone-run">
+                <button
+                  type="button"
+                  class="primary-btn"
+                  disabled={running}
+                  onClick={() => runDesign(doc.id, sources)}
+                >
+                  {t('clone.design')}
+                </button>
+                {running ? (
+                  <>
+                    <span class="clone-hint" role="status">
+                      {t('clone.running')}
+                    </span>
+                    <button type="button" class="secondary" onClick={() => cancelDesign(doc.id)}>
+                      {t('clone.cancel')}
+                    </button>
+                  </>
+                ) : (
+                  <span class="clone-hint">{t('clone.design.hint')}</span>
+                )}
+              </div>
+            ),
+          },
         ]}
       />
-
-      <div class="clone-actions clone-run">
-        <button
-          type="button"
-          class="primary-btn"
-          disabled={running}
-          onClick={() => runDesign(doc.id, sources)}
-        >
-          {t('clone.design')}
-        </button>
-        {running ? (
-          <>
-            <span class="clone-hint" role="status">
-              {t('clone.running')}
-            </span>
-            <button type="button" class="secondary" onClick={() => cancelDesign(doc.id)}>
-              {t('clone.cancel')}
-            </button>
-          </>
-        ) : (
-          <span class="clone-hint">{t('clone.design.hint')}</span>
-        )}
-      </div>
 
       {result?.kind === 'designed' && result.setup !== current && (
         <p class="clone-warn" role="status">

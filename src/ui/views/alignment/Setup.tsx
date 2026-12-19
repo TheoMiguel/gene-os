@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import type { MatrixName } from '../../../engine/align';
 import { MATRIX_NAMES } from '../../../engine/align';
 import { useAdvanced } from '../../../state/settings';
@@ -13,6 +14,8 @@ interface SetupProps {
   readonly count: number;
   readonly alphabet: 'dna' | 'protein' | 'mixed';
   readonly invalid: readonly ScoreField[];
+  /** The button that starts the alignment, which gets a window of its own under the two columns. */
+  readonly run: ComponentChildren;
 }
 
 const toggle = (list: readonly string[], id: string, on: boolean) =>
@@ -57,7 +60,7 @@ export function AlignSetupForm(props: SetupProps) {
     <ViewTiles
       docId={props.docId}
       tool="alignment"
-      direction="columns"
+      direction={[['what', 'method'], ['run']]}
       tiles={[
         {
           id: 'what',
@@ -251,6 +254,11 @@ export function AlignSetupForm(props: SetupProps) {
               )}
             </>
           ),
+        },
+        {
+          id: 'run',
+          title: t('align.run.title'),
+          children: props.run,
         },
       ]}
     />

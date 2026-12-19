@@ -1026,6 +1026,7 @@ export const es: Dictionary = {
     'Un campo vacío usa el valor por defecto en gris. Un hueco de largo k cuesta apertura + (k - 1) x extensión.',
   'align.scores.invalid': 'Un puntaje no es un número válido, o una penalidad de hueco es menor que 0.',
   'align.run': 'Alinear',
+  'align.run.title': 'Ejecutar el alineamiento',
   'align.cancel': 'Cancelar',
   'align.running': 'Alineando {count} secuencias... {seconds} s',
   'align.runningHint':
@@ -1211,6 +1212,7 @@ export const es: Dictionary = {
   'clone.primers.annealMin': 'Parte de unión más corta',
   'clone.primers.annealMax': 'Parte de unión más larga',
   'clone.design': 'Diseñar la clonación',
+  'clone.design.title': 'Diseñar la clonación',
   'clone.design.hint': 'La aplicación diseña los cebadores y simula la construcción.',
   'clone.empty': 'Elige un método, el inserto y el vector, y luego pulsa Diseñar.',
   'clone.failed': 'El diseño se detuvo con un error inesperado: {message}',
