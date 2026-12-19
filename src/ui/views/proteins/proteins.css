@@ -207,7 +207,10 @@
 /* Table */
 
 .pv-table {
-  /* The table sizes itself to its rows, so this wrapper only has to stop it from stretching the column. */
+  /* The table grows into the window and stops at its last row, so the wrapper only has to pass the room on. */
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
 }
 

@@ -4,6 +4,8 @@ import type { Overlay, ViewState } from '../../../state/view';
 import { t } from '../../i18n';
 import { Table, type TableColumn } from '../../table';
 import { primerOverlays, SequenceRenderer } from '../../viz';
+import { useElementSize } from '../../viz/useContainerSize';
+import { fitLineLength } from '../sequence/SequencePane';
 import { bindingAlignment, splitAtOrigin } from './binding';
 import type { ScanState } from './useScan';
 
@@ -42,6 +44,9 @@ export function colorOverlays(overlays: readonly Overlay[], forwardId: string): 
  */
 export function Specificity(props: SpecificityProps) {
   const { record, primers, scan, view, selected, onSelect } = props;
+  // The reader takes the width its window has and fits its lines to it, so there is no band of empty
+  // background beside the bases and no window wider than what it is showing.
+  const box = useElementSize();
   const rows = useMemo<BindingRow[]>(() => {
     if (scan.status !== 'ready') return [];
     const byId = new Map(primers.map((primer) => [primer.id, primer]));
@@ -148,12 +153,13 @@ export function Specificity(props: SpecificityProps) {
           )}
         </>
       )}
-      <div class="primers-sequence">
+      <div class="primers-sequence" ref={box.ref}>
         <SequenceRenderer
           seq={record.seq}
           alphabet={record.alphabet}
           view={view}
           overlays={overlays}
+          lineLength={fitLineLength(box.width, record.seq.length, 0)}
           label={t('primers.sequenceLabel')}
         />
       </div>

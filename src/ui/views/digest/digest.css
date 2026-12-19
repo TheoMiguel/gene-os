@@ -76,12 +76,18 @@
   text-transform: none;
   color: var(--danger);
 }
+/* The table frames take the room their window gives them rather than a height of their own: a long list
+   fills the window, a short one stops at its last row. */
 .digest-table-frame {
-  height: 320px;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
 }
 .digest-fragment-table {
-  height: 220px;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .digest-fragments {
   display: flex;

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/pre
 import { updateSettings } from '../../state/settings';
 import { notice } from '../actions';
 import type { TableColumn } from './model';
-import { ROW_HEIGHT, Table } from './Table';
+import { HEADER_HEIGHT, ROW_HEIGHT, Table } from './Table';
 
 interface Site {
   enzyme: string;
@@ -39,6 +39,23 @@ describe('Table', () => {
     ]);
     expect(screen.getByText('5 of 5 rows')).toBeTruthy();
     expect(names()).toEqual(['Enz0', 'Enz1', 'Enz2', 'Enz3', 'Enz4']);
+  });
+
+  it('asks for no more height than its own rows, so nothing is painted under the last one', () => {
+    const { container, rerender } = render(<Table label="Sites" columns={columns} rows={sites(3)} />);
+    const scroller = () => container.querySelector('.table-scroll') as HTMLElement;
+    expect(scroller().style.getPropertyValue('--rows-height')).toBe(
+      `${HEADER_HEIGHT + 3 * ROW_HEIGHT + 2}px`,
+    );
+
+    rerender(<Table label="Sites" columns={columns} rows={sites(600)} />);
+    expect(scroller().style.getPropertyValue('--rows-height')).toBe(
+      `${HEADER_HEIGHT + 600 * ROW_HEIGHT + 2}px`,
+    );
+
+    // The filter leaves one row, so the frame asks for one row's worth.
+    fireEvent.input(screen.getByPlaceholderText('Filter rows'), { target: { value: 'Enz599' } });
+    expect(scroller().style.getPropertyValue('--rows-height')).toBe(`${HEADER_HEIGHT + ROW_HEIGHT + 2}px`);
   });
 
   it('draws only the rows in view for 300 000 rows and reaches the end by scrolling', () => {

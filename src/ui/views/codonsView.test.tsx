@@ -63,6 +63,18 @@ describe('Codons view', () => {
     expect(cells.slice(0, 4)).toEqual(['GCT', 'A', '11', '100.0%']);
   });
 
+  it('keeps the count beside the usage table, in the one window', async () => {
+    const doc = open(record(SEQ));
+    const { container } = render(<Codons doc={doc} />);
+    viewOf(doc.id).select(2, 2 + ORF.length, 1);
+    await waitFor(() => expect(kpi('Codons counted')).toContain('13'));
+
+    const row = container.querySelector('.cv-usage') as HTMLElement;
+    expect(row).toBeTruthy();
+    expect(row.querySelector('.cv-count')?.contains(screen.getByText('Codons counted'))).toBe(true);
+    expect(row.querySelector('.cv-table')?.querySelector('.table')).toBeTruthy();
+  });
+
   it('counts the whole sequence in a chosen frame through the analysis worker path', async () => {
     const doc = open(record(SEQ));
     render(<Codons doc={doc} />);

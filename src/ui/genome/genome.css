@@ -173,8 +173,9 @@
 }
 
 .genome-table {
-  height: 320px;
-  min-height: 220px;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .gc-rows {

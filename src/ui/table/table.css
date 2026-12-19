@@ -43,10 +43,11 @@
 }
 
 .table-scroll {
-  flex: 1;
-  /* A long table scrolls in its own frame rather than making its window taller than the screen. */
-  max-height: 56vh;
-  min-height: 0;
+  flex: 1 1 auto;
+  /* A long table scrolls in its own frame rather than making its window taller than the screen, and no
+     table is ever taller than the rows it holds. Squeezed, it stops at a few rows rather than closing up. */
+  max-height: min(56vh, var(--rows-height, 56vh));
+  min-height: min(120px, var(--rows-height, 120px));
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--border);
@@ -55,11 +56,6 @@
   font: var(--font-body);
   letter-spacing: var(--track-body);
   text-transform: none;
-}
-
-/* A table that sizes to its rows: the scroller shrinks to its content and stops at the cap set inline. */
-.table-scroll.fit {
-  flex: 0 1 auto;
 }
 
 .table-scroll:focus-visible {

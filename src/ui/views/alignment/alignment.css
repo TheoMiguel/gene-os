@@ -216,7 +216,9 @@
 }
 
 .aln-diff-table {
-  height: 340px;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* ---------------------------------------------------------------- alignment grid */
