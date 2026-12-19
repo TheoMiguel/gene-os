@@ -1,6 +1,51 @@
 /* Codons view. Layout classes shared with the Proteins view live in proteins/proteins.css. */
 
-.cv-table {
-  height: 420px;
+.cv-usage-area {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
+  container-type: inline-size;
+}
+
+.cv-usage {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.cv-table {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* The table stops at its own columns; the count takes the room left beside it. */
+.cv-table > .table {
+  max-width: var(--cols-width);
+}
+
+.cv-count {
+  order: 2;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* Too narrow for both: the count goes back above the table, where it has the width it needs. */
+@container (max-width: 840px) {
+  .cv-usage {
+    flex-direction: column;
+  }
+
+  .cv-count {
+    order: 0;
+    flex: 0 0 auto;
+  }
+
+  .cv-table > .table {
+    max-width: none;
+  }
 }

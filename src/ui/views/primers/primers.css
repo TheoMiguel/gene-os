@@ -320,19 +320,22 @@
 }
 
 .primers-table-frame {
-  height: 240px;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
 }
 .primers-pairs-frame {
-  height: 210px;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
 }
-/* The reader is as wide as the sequence it shows, not as wide as the window: lines of bases are a fixed
-   width, so stretching the frame past them was only painting empty background. */
+/* The reader fits its lines to the width it is given, so it fills its window without a band of empty
+   background beside the bases. */
 .primers-sequence {
-  height: 230px;
-  align-self: flex-start;
-  width: fit-content;
-  max-width: 100%;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
   border: 1px solid var(--border);
   background: var(--bg-solid-header);

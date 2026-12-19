@@ -17,11 +17,6 @@
   padding: 14px 16px;
 }
 
-.search-results {
-  flex: 1;
-  min-height: 300px;
-}
-
 .search-view .field {
   display: flex;
   flex-direction: column;
@@ -104,7 +99,10 @@
   color: var(--fg);
 }
 
+/* The results frame takes the room the window has and stops at the last row, so an empty search and a
+   two-hit search both end where their content does. */
 .search-table {
-  flex: 1;
-  min-height: 220px;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
 }

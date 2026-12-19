@@ -150,10 +150,15 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
     // whichever is less, so the room ends up with the rows that can use it.
     const order = wants.map((want, index) => ({ want, index })).sort((a, b) => a.want - b.want);
     const caps = new Array<number>(list.length).fill(MIN_CAP_PX);
-    let left = window.innerHeight - container.getBoundingClientRect().top - 12 - (list.length - 1) * 8;
+    const room = window.innerHeight - container.getBoundingClientRect().top - 12 - (list.length - 1) * 8;
+    // Three hungry rows on one screen leave each of them a third of it, which is a cramped window rather
+    // than a small one: four rows of a table, a gel cut in half. So no row is squeezed below half the room
+    // unless that is all it asks for — the stack scrolls instead, and every window on it stays usable.
+    const fair = Math.max(MIN_CAP_PX, Math.round(room / 2));
+    let left = room;
     order.forEach(({ want, index }, taken) => {
       const share = left / (order.length - taken);
-      const cap = Math.max(MIN_CAP_PX, Math.round(Math.min(want, share)));
+      const cap = Math.max(MIN_CAP_PX, Math.round(Math.min(want, Math.max(fair, share))));
       caps[index] = cap;
       left -= Math.min(want, share);
     });

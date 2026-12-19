@@ -212,9 +212,10 @@
 
 /* A table in a window is bounded by the window rather than by a height of its own: the window is what the
    user sizes and what shares the room on screen, and the table fills it and scrolls inside, with its header
-   staying put. Left to its own height a long table stopped well short of the window it was in. */
+   staying put. Left to its own height a long table stopped well short of the window it was in. It still
+   never grows past its own rows, so a short list leaves no empty field under it. */
 .tile-body .table-scroll {
-  max-height: none;
+  max-height: var(--rows-height, none);
 }
 
 /* A window is already a frame, so a card put straight into one drops its own: one border and one inset

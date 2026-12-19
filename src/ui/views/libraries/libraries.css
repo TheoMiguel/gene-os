@@ -137,12 +137,10 @@
   color: var(--fg);
 }
 .db-results {
-  height: 320px;
+  display: flex;
+  flex: 1 1 auto;
   min-height: 0;
   border: 1px solid var(--border);
-}
-.db-results.compact {
-  height: 220px;
 }
 .db-open-row {
   display: flex;

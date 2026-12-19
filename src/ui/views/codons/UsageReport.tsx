@@ -290,26 +290,30 @@ export function UsageReport({ doc, state }: { readonly doc: SeqDocument; readonl
             id: 'table',
             title: t('codons.table.label'),
             children: (
-              <>
-                {counted}
-                <div class="cv-table">
-                  {compared ? (
-                    <Table
-                      label={t('codons.table.label')}
-                      columns={comparedColumns}
-                      rows={compared}
-                      exportName={`${name}-codons-${reference?.id}`}
-                    />
-                  ) : (
-                    <Table
-                      label={t('codons.table.label')}
-                      columns={baseColumns}
-                      rows={shareRows}
-                      exportName={`${name}-codons`}
-                    />
-                  )}
+              // The table is only as wide as its columns, so what it does not use goes to the count beside
+              // it. Where the window is too narrow for both, the count moves back above the table.
+              <div class="cv-usage-area">
+                <div class="cv-usage">
+                  <div class="cv-count">{counted}</div>
+                  <div class="cv-table">
+                    {compared ? (
+                      <Table
+                        label={t('codons.table.label')}
+                        columns={comparedColumns}
+                        rows={compared}
+                        exportName={`${name}-codons-${reference?.id}`}
+                      />
+                    ) : (
+                      <Table
+                        label={t('codons.table.label')}
+                        columns={baseColumns}
+                        rows={shareRows}
+                        exportName={`${name}-codons`}
+                      />
+                    )}
+                  </div>
                 </div>
-              </>
+              </div>
             ),
           },
         ]}
