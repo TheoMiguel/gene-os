@@ -60,11 +60,13 @@
 .gel-figure {
   display: flex;
   justify-content: center;
+  align-items: flex-start;
   min-width: 0;
 }
 .gel-svg {
-  width: 100%;
+  width: auto;
   height: auto;
+  max-width: 100%;
   display: block;
   border: 1px solid var(--border);
   background: var(--gel-bg);
@@ -159,12 +161,24 @@
   color: var(--fg-muted);
 }
 
-/* Inside a window of its own the gel has no card of its own: the window is the card. */
+/* Inside a window of its own the gel has no card of its own: the window is the card. The export buttons sit at
+   the end of the controls rather than on a row of their own above them, and the picture takes the height the
+   window has left, shrinking until the whole gel fits rather than running past the bottom. */
 .gel-panel.bare {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 0;
   border: 0;
   background: none;
 }
-.gel-panel.bare .gel-head {
-  justify-content: flex-end;
+.gel-export {
+  margin-left: auto;
+  align-self: flex-start;
+}
+.gel-panel.bare .gel-figure {
+  flex: 1 1 auto;
+  min-height: 140px;
+}
+.gel-panel.bare .gel-svg {
+  max-height: 100%;
 }
