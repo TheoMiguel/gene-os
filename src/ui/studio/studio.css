@@ -42,6 +42,14 @@
   background: var(--bg-hover);
   color: var(--fg);
 }
+.tool-btn.unavailable {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.tool-btn.unavailable:hover {
+  background: transparent;
+  color: inherit;
+}
 .tool-btn.active {
   background: var(--accent-soft);
   border-color: rgba(var(--accent-rgb), 0.5);

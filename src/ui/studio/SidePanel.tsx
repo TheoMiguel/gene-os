@@ -1,4 +1,4 @@
-import type { SeqDocument } from '../../state/documents';
+import { NUCLEOTIDE_TABS, type SeqDocument, shownTab, tabAvailable } from '../../state/documents';
 import { sfx } from '../actions';
 import { t } from '../i18n';
 import { MapActions } from './MapActions';
@@ -57,7 +57,8 @@ export function SidePanel({ doc }: { readonly doc: SeqDocument }) {
         {!open && fold}
         <ToolStrip
           docId={doc.id}
-          active={doc.activeTab}
+          active={shownTab(doc)}
+          unavailable={NUCLEOTIDE_TABS.filter((tool) => !tabAvailable(doc.record, tool))}
           vertical={!open}
           {...(open ? { omit: CORNER_TOOLS } : {})}
         />

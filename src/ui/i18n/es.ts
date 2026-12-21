@@ -1758,6 +1758,7 @@ export const es: Dictionary = {
   // Marco del taller: la barra de herramientas, el lienzo, el panel y sus propuestas.
   'studio.tilesOf': 'Paneles de {tool}',
   'studio.toolsLabel': 'Herramientas',
+  'studio.needsNucleotides': '{tool} necesita una secuencia de ADN o ARN',
   'studio.actions': 'Propuestas',
   'studio.dismiss': 'Descartar estas sugerencias',
   'studio.reader': 'Vista de la secuencia',

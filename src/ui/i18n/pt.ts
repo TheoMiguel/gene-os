@@ -1749,6 +1749,7 @@ export const pt: Dictionary = {
   // Moldura da bancada: a barra de ferramentas, a tela, o painel e as suas propostas.
   'studio.tilesOf': 'Painéis de {tool}',
   'studio.toolsLabel': 'Ferramentas',
+  'studio.needsNucleotides': '{tool} precisa de uma sequência de DNA ou RNA',
   'studio.actions': 'Propostas',
   'studio.dismiss': 'Dispensar estas sugestões',
   'studio.reader': 'Prévia da sequência',
