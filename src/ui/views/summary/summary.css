@@ -73,6 +73,62 @@
   min-width: 0;
 }
 
+/* Wide: the figures and the base composition side by side, each stretched to the organism card's height with its
+   lines spread evenly, so the panel has no empty band whatever the card's height. */
+.summary-hero.wide .summary-hero-side {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: normal;
+}
+.summary-hero.wide .summary-hero-side > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.summary-hero.wide .summary-hero-side > .summary-error {
+  flex-basis: 100%;
+}
+.summary-hero.wide .spec-sheet,
+.summary-hero.wide .spec-columns,
+.summary-hero.wide .spec-column,
+.base-strip-box.listed,
+.base-rows {
+  display: flex;
+  flex-direction: column;
+}
+.summary-hero.wide .spec-columns,
+.summary-hero.wide .spec-column,
+.base-strip-box.listed,
+.base-rows {
+  flex: 1 1 auto;
+}
+.summary-hero.wide .spec-columns {
+  align-items: stretch;
+}
+.summary-hero.wide .spec-sheet {
+  /* The figures carry longer labels and notes than the four bases, so they take the larger share. */
+  flex-grow: 1.4;
+}
+.summary-hero.wide .spec-row,
+.base-row {
+  flex: 1 1 auto;
+  align-content: center;
+}
+.base-strip-box.listed {
+  align-items: stretch;
+  gap: 4px;
+}
+.base-row .spec-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.base-swatch {
+  flex: none;
+}
+.base-name {
+  color: var(--fg-dim);
+}
+
 .organism-card {
   padding: 14px;
   display: flex;

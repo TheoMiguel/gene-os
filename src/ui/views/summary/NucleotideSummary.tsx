@@ -5,11 +5,12 @@ import type { SeqDocument } from '../../../state/documents';
 import { settings, useAdvanced } from '../../../state/settings';
 import { t } from '../../i18n';
 import { ViewTiles } from '../../studio/tiles/ViewTiles';
+import { useContainerWidth } from '../../viz/useContainerSize';
 import { BaseStrip } from './BaseStrip';
 import { NucleotideCharts } from './ChartsSection';
 import { FeaturesSection } from './FeaturesSection';
 import { buildKpis, KpiGrid, type PiSource } from './Kpis';
-import { compositionRows, formatInt, longestOrfs, minOrfCodons, readTopology } from './model';
+import { compositionRows, formatInt, isWideHero, longestOrfs, minOrfCodons, readTopology } from './model';
 import { OrganismCard } from './OrganismCard';
 import { ProteinSection, type ProteinSource } from './ProteinSection';
 import { BareSections } from './Section';
@@ -69,20 +70,24 @@ export function NucleotideSummary({ doc }: { readonly doc: SeqDocument }) {
   });
   const rows = stats.status === 'ready' ? compositionRows(stats.value.counts, record.alphabet, length) : null;
 
+  // Wide, the figures and the base composition sit side by side and stretch to the organism card's height.
+  const side = useContainerWidth();
+  const wide = isWideHero(side.width);
+
   return (
     <div class="summary" data-testid="summary">
-      <div class="summary-hero">
+      <div class={`summary-hero${wide ? ' wide' : ''}`}>
         <OrganismCard state={organism} language={language} advanced={advanced} />
-        <div class="summary-hero-side">
+        <div class="summary-hero-side" ref={side.ref}>
           {stats.status === 'failed' && (
             <p class="summary-error">{t('summary.stats.failed', { reason: stats.reason })}</p>
           )}
-          <KpiGrid cards={cards} />
+          <KpiGrid cards={cards} maxColumns={wide ? 1 : 2} />
           <div class="bracket-box strip-card" aria-busy={rows === null}>
             <div class="bracket-inner" />
             <div class="field-label">{t('summary.strip.title')}</div>
             {rows ? (
-              <BaseStrip rows={rows} language={language} />
+              <BaseStrip rows={rows} language={language} list={wide} />
             ) : (
               <div class="strip-placeholder" aria-hidden="true" />
             )}

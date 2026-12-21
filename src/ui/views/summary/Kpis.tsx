@@ -173,7 +173,13 @@ export function buildKpis(inputs: KpiInputs): KpiCardData[] {
   ];
 }
 
-/** The figures of the summary as one spec-sheet panel, two columns wide where the width allows. */
-export function KpiGrid({ cards }: { readonly cards: readonly KpiCardData[] }) {
-  return <SpecSheet rows={cards} maxColumns={2} label={t('summary.kpi.panel')} />;
+/** The figures of the summary as one spec-sheet panel, up to `maxColumns` (two by default) where the width allows. */
+export function KpiGrid({
+  cards,
+  maxColumns = 2,
+}: {
+  readonly cards: readonly KpiCardData[];
+  readonly maxColumns?: number;
+}) {
+  return <SpecSheet rows={cards} maxColumns={maxColumns} label={t('summary.kpi.panel')} />;
 }
