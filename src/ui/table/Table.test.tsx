@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/pre
 import { updateSettings } from '../../state/settings';
 import { notice } from '../actions';
 import type { TableColumn } from './model';
-import { HEADER_HEIGHT, ROW_HEIGHT, Table } from './Table';
+import { HEADER_HEIGHT, ROW_HEIGHT, Table, tableWidth } from './Table';
 
 interface Site {
   enzyme: string;
@@ -279,5 +279,13 @@ describe('Table', () => {
         { enzyme: 'Enz1', position: 389 },
       ]);
     });
+  });
+});
+
+describe('tableWidth', () => {
+  it('is the columns, the frame border and the scrollbar beside a long list', () => {
+    expect(tableWidth([{ width: 60 }, { width: 40 }])).toBe(112);
+    // A column without a width of its own counts at the default one.
+    expect(tableWidth([{ width: 60 }, {}])).toBe(60 + 120 + 12);
   });
 });

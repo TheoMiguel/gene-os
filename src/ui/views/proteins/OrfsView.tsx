@@ -6,7 +6,7 @@ import { settings as appSettings, useAdvanced } from '../../../state/settings';
 import { viewOf } from '../../../state/view';
 import { t } from '../../i18n';
 import { ViewTiles } from '../../studio/tiles/ViewTiles';
-import { Table, type TableColumn } from '../../table';
+import { Table, type TableColumn, tableWidth } from '../../table';
 import { SegmentedField, SelectField } from './controls';
 import { OrfMap } from './OrfMap';
 import { OrfParams } from './OrfParams';
@@ -19,20 +19,30 @@ type Mode = 'orfs' | 'frames';
 
 const grouped = (value: unknown) => Number(value).toLocaleString();
 
-function useColumns(): readonly TableColumn<OrfRow>[] {
+/**
+ * Room for a coordinate in this sequence: the longest one it can have, grouped, in tabular figures, with the
+ * cell's inset and a sort arrow's worth to spare. A plasmid's coordinates and a genome's take different room.
+ */
+const coordinateWidth = (seqLength: number) =>
+  Math.max(64, Math.ceil(seqLength.toLocaleString().length * 7.6) + 28);
+
+function useColumns(seqLength: number): readonly TableColumn<OrfRow>[] {
   const language = appSettings.value.language;
+  const coordinate = coordinateWidth(seqLength);
   // Only what picks an ORF out of the list: everything about the protein itself is in the summary below.
+  // Every column is wide enough for the longest value it can hold, so the list is read whole, never as
+  // "ORF…" or "10,1…".
   return useMemo(
     () => [
-      { id: 'id', header: t('proteins.col.id'), value: (row) => row.id, width: 62 },
-      { id: 'frame', header: t('proteins.col.frame'), value: (row) => frameLabel(row.frame), width: 52 },
+      { id: 'id', header: t('proteins.col.id'), value: (row) => row.id, width: 76 },
+      { id: 'frame', header: t('proteins.col.frame'), value: (row) => frameLabel(row.frame), width: 66 },
       {
         id: 'start',
         header: t('proteins.col.start'),
         type: 'number',
         value: (row) => row.start,
         format: grouped,
-        width: 64,
+        width: coordinate,
       },
       {
         id: 'end',
@@ -40,22 +50,22 @@ function useColumns(): readonly TableColumn<OrfRow>[] {
         type: 'number',
         value: (row) => row.end,
         format: grouped,
-        width: 64,
+        width: coordinate,
       },
       {
         id: 'startCodon',
         header: t('proteins.col.startCodon'),
         value: (row) => row.orf.startCodon,
-        width: 62,
+        width: 70,
       },
       {
         id: 'stopCodon',
         header: t('proteins.col.stopCodon'),
         value: (row) => row.orf.stopCodon ?? '',
-        width: 62,
+        width: 70,
       },
     ],
-    [language],
+    [language, coordinate],
   );
 }
 
@@ -65,7 +75,7 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
   const session = orfSessionOf(doc.id);
   const settings = session.settings.value;
   const view = viewOf(doc.id);
-  const columns = useColumns();
+  const columns = useColumns(doc.record.seq.length);
   const [mode, setMode] = useState<Mode>('orfs');
   const { record } = doc;
 
@@ -153,6 +163,9 @@ export function OrfsView({ doc }: { readonly doc: SeqDocument }) {
               {
                 id: 'list',
                 title: t('proteins.stage.list'),
+                // The list is as wide as its columns and keeps that width: a narrower window shrinks the map
+                // beside it, which redraws to any width, rather than cutting the coordinates short.
+                width: tableWidth(columns),
                 children:
                   rows.length === 0 ? (
                     <p class="pv-status">{t('proteins.empty.hint', { count: settings.minCodons })}</p>

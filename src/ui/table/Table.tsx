@@ -19,6 +19,16 @@ import {
 } from './model';
 import './table.css';
 
+/** Width of the frame's scrollbar, from the app's stylesheet: a long table's columns sit beside it. */
+const SCROLLBAR_WIDTH = 10;
+
+/**
+ * The width a table needs to show every column whole: its columns, its frame's border and the scrollbar a long
+ * list gets. A view that gives a table exactly this much never cuts a value short nor leaves a blank band.
+ */
+export const tableWidth = (columns: readonly { readonly width?: number }[]) =>
+  columns.reduce((sum, column) => sum + (column.width ?? DEFAULT_COLUMN_WIDTH), 0) + 2 + SCROLLBAR_WIDTH;
+
 /** Height of a body row in px. */
 export const ROW_HEIGHT = 28;
 /** Height of the sticky header in px. */

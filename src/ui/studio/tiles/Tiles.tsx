@@ -26,6 +26,12 @@ export interface TileSpec {
   readonly actions?: ComponentChildren;
   /** Narrowest this window is worth opening, in px: a form with fields side by side needs more than a list. */
   readonly minWidth?: number;
+  /**
+   * Width of what the window holds, in px, when that is fixed: a table whose columns are all it shows. Beside
+   * other windows it keeps exactly this width, and they take the rest of the row and give up their room first
+   * as the screen narrows. Alone on a row it spans the width like any other window.
+   */
+  readonly width?: number;
   readonly children: ComponentChildren;
 }
 
@@ -57,6 +63,12 @@ const MIN_CAP_PX = 320;
 /** Narrowest a window is worth opening at, unless the view asks for more. */
 const MIN_TILE_WIDTH = 220;
 
+/** What a window adds around its contents: the body's inset on both sides and its border. */
+const TILE_CHROME_X = 2 * 12 + 2;
+
+/** Gap between two windows of a row. */
+const GAP_PX = 8;
+
 /** Panes that scroll inside a window: what is below their fold still counts as room the window wants. */
 const INNER_SCROLLERS = '.table-scroll, .seq-viewport, .aln-scroll, .gel-scroll';
 
@@ -66,19 +78,33 @@ const INNER_SCROLLERS = '.table-scroll, .seq-viewport, .aln-scroll, .gel-scroll'
  * row the user has dragged tall, and a window beside it with a long table takes the room instead. Until a row
  * is dragged its ceiling is the one in the stylesheet.
  */
-function tileStyle(layout: TileLayout, id: string, folded: boolean, row: readonly string[], min: number) {
+function tileStyle(
+  layout: TileLayout,
+  id: string,
+  folded: boolean,
+  row: readonly string[],
+  min: number,
+  fixedOf: (id: string) => number | null,
+) {
   const height = heightOf(layout, id);
-  const total = row.reduce((sum, one) => sum + shareOf(layout, one), 0) || 1;
-  // The share is written as a width rather than as room to grow into, so that a row whose windows can no
-  // longer hold their narrowest width breaks and puts one under the other instead of crushing both.
-  const width = {
-    flexGrow: shareOf(layout, id),
-    flexShrink: 1,
-    flexBasis: `calc(${((shareOf(layout, id) / total) * 100).toFixed(4)}% - ${(
-      ((row.length - 1) * 8) / row.length
-    ).toFixed(2)}px)`,
-    minWidth: `${min}px`,
-  };
+  const fixed = fixedOf(id);
+  const width = fixed
+    ? // A window of a fixed width holds it, and is only ever narrowed by a screen narrower than it is.
+      { flex: `0 0 ${fixed}px`, maxWidth: '100%' }
+    : (() => {
+        const flexible = row.filter((one) => fixedOf(one) === null);
+        const total = flexible.reduce((sum, one) => sum + shareOf(layout, one), 0) || 1;
+        const taken = row.reduce((sum, one) => sum + (fixedOf(one) ?? 0), 0) + (row.length - 1) * GAP_PX;
+        // The share is written as a width rather than as room to grow into, so that a row whose windows can
+        // no longer hold their narrowest width breaks and puts one under the other instead of crushing both.
+        // Windows of a fixed width are taken off the row first: the others divide what is left.
+        return {
+          flexGrow: shareOf(layout, id),
+          flexShrink: 1,
+          flexBasis: `calc(${(shareOf(layout, id) / total).toFixed(6)} * (100% - ${taken}px))`,
+          minWidth: `${min}px`,
+        };
+      })();
   if (folded || height === null) return width;
   return { ...width, maxHeight: `${Math.round(height)}px` };
 }
@@ -95,6 +121,11 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
     tiles.map((tile) => tile.id),
   );
   const byId = new Map(tiles.map((tile) => [tile.id, tile]));
+  /** The outer width a window keeps on a row it shares, or null for one that takes a share of the row. */
+  const fixedIn = (row: readonly string[]) => (id: string) => {
+    const width = byId.get(id)?.width;
+    return row.length > 1 && width !== undefined ? width + TILE_CHROME_X : null;
+  };
   const stack = useRef<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [resizing, setResizing] = useState(false);
@@ -432,8 +463,12 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
               if (!tile) return null;
               const folded = isCollapsed(current, id);
               const before = row[index - 1];
+              const fixedOf = fixedIn(row);
               return [
-                index > 0 && before ? (
+                // Beside a window of a fixed width there is no share to hand over, so the gap is only a gap.
+                index > 0 && before && (fixedOf(before) !== null || fixedOf(id) !== null) ? (
+                  <div key={`col-gap-${id}`} class="tile-col-gap" aria-hidden="true" />
+                ) : index > 0 && before ? (
                   <div
                     key={`col-divider-${id}`}
                     class="tile-col-divider"
@@ -448,7 +483,7 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
                   class={`tile${folded ? ' folded' : ''}${heightOf(current, id) === null ? '' : ' sized'}${
                     dragging === id ? ' dragging' : ''
                   }`}
-                  style={tileStyle(current, id, folded, row, tile.minWidth ?? MIN_TILE_WIDTH)}
+                  style={tileStyle(current, id, folded, row, tile.minWidth ?? MIN_TILE_WIDTH, fixedOf)}
                   aria-label={tile.title}
                 >
                   <header

@@ -6,4 +6,4 @@ export {
   type TableColumn,
   visibleRowIndexes,
 } from './model';
-export { HEADER_HEIGHT, ROW_HEIGHT, Table, type TableProps } from './Table';
+export { HEADER_HEIGHT, ROW_HEIGHT, Table, type TableProps, tableWidth } from './Table';
