@@ -313,3 +313,11 @@ export function recordLine(record: SeqRecord): RecordLine {
     organism: organism === '' || inTitle ? null : organism,
   };
 }
+
+/** Width of the hero's side panel from which the figures and the base composition go side by side. */
+export const WIDE_HERO_PX = 500;
+
+/** Whether the hero's side panel is wide enough to set the figures and the base composition side by side. */
+export function isWideHero(sideWidth: number): boolean {
+  return sideWidth >= WIDE_HERO_PX;
+}

@@ -3,10 +3,11 @@ import type { SeqDocument } from '../../../state/documents';
 import { settings, useAdvanced } from '../../../state/settings';
 import { t } from '../../i18n';
 import { ViewTiles } from '../../studio/tiles/ViewTiles';
+import { useContainerWidth } from '../../viz/useContainerSize';
 import { ProteinCharts } from './ChartsSection';
 import { CompositionSection } from './CompositionSection';
 import { buildKpis, KpiGrid, type PiSource } from './Kpis';
-import { formatFixed } from './model';
+import { formatFixed, isWideHero } from './model';
 import { OrganismCard } from './OrganismCard';
 import { ProteinSection, type ProteinSource } from './ProteinSection';
 import { BareSections } from './Section';
@@ -45,15 +46,19 @@ export function ProteinSummary({ doc }: { readonly doc: SeqDocument }) {
     pi,
   });
 
+  // Wide, the figures run in one column that stretches to the organism card's height.
+  const side = useContainerWidth();
+  const wide = isWideHero(side.width);
+
   return (
     <div class="summary" data-testid="summary">
-      <div class="summary-hero">
+      <div class={`summary-hero${wide ? ' wide' : ''}`}>
         <OrganismCard state={organism} language={language} advanced={advanced} />
-        <div class="summary-hero-side">
+        <div class="summary-hero-side" ref={side.ref}>
           {stats.status === 'failed' && (
             <p class="summary-error">{t('summary.stats.failed', { reason: stats.reason })}</p>
           )}
-          <KpiGrid cards={cards} />
+          <KpiGrid cards={cards} maxColumns={wide ? 1 : 2} />
         </div>
       </div>
       <BareSections.Provider value={true}>
