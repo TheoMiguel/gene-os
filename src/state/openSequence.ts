@@ -28,7 +28,9 @@ export type LoadErrorCode =
   | 'rawReads'
   /** Above the large-file size and not FASTA: only FASTA opens in large-file mode. */
   | 'tooLargeNotFasta'
-  | 'badGzip';
+  | 'badGzip'
+  /** Bases with a few characters that are not sequence letters; `detail` lists them. */
+  | 'strayCharacters';
 
 /**
  * Something the reader did that the user might not expect: the input was split, cut short, cleaned or read in a
@@ -60,7 +62,12 @@ export type LoadResult =
     }
   /** A large FASTA file opened as a genome tab; its index builds in the background. */
   | { readonly ok: true; readonly genome: string }
-  | { readonly ok: false; readonly error: LoadErrorCode };
+  | {
+      readonly ok: false;
+      readonly error: LoadErrorCode;
+      /** For `strayCharacters`: the offending characters, separated by spaces. */
+      readonly detail?: string;
+    };
 
 /** A file with more records than this opens its first ones only, so one drop cannot flood the tab bar. */
 export const MAX_RECORDS_PER_INPUT = 50;
@@ -93,8 +100,38 @@ const NOTE_RANK: Readonly<Record<LoadNoteCode, number>> = {
   location_fixed: 9,
 };
 
-function toLoadResult(read: ReadResult): LoadResult {
-  if (!read.ok) return { ok: false, error: ERROR_OF_READ[read.error.code] ?? 'malformed' };
+/** At most this many distinct stray characters are named in a message. */
+const MAX_STRAY_SHOWN = 10;
+
+/**
+ * Explains text no reader took. Bases with a few other characters in them (`ATGC!!@@`) are a sequence with
+ * stray characters, and the user is told which; anything else is not a format GENE_OS reads.
+ */
+export function explainUnreadable(text: string): LoadResult {
+  const visible = text.replace(/[\s\d]/g, '');
+  const letters = visible.replace(/[^A-Za-z*-]/g, '');
+  const bases = letters.replace(/[^ACGTUNacgtun]/g, '').length;
+  if (visible.length > 0 && letters.length / visible.length >= 0.5 && bases / letters.length >= 0.9) {
+    const stray = [...new Set(visible.replace(/[A-Za-z*-]/g, ''))].slice(0, MAX_STRAY_SHOWN);
+    return { ok: false, error: 'strayCharacters', detail: stray.join(' ') };
+  }
+  return { ok: false, error: 'unknownFormat' };
+}
+
+/**
+ * `text` is the input as text, used to explain a failure: a paste that matched no format, or a file read as plain
+ * sequence (by its .txt extension) that held other characters.
+ */
+function toLoadResult(read: ReadResult, text?: () => string): LoadResult {
+  if (!read.ok) {
+    const unread =
+      read.error.code === 'unknown_format' || (read.format === 'raw' && read.error.code === 'malformed');
+    if (unread && text) {
+      const content = text();
+      if (!content.includes('\0')) return explainUnreadable(content);
+    }
+    return { ok: false, error: ERROR_OF_READ[read.error.code] ?? 'malformed' };
+  }
   // A record with no letters (a FASTA title line with nothing under it) would open as an empty tab.
   const withSequence = read.records.filter((record) => record.seq.length > 0);
   if (withSequence.length === 0) return { ok: false, error: 'invalidCharacters' };
@@ -120,7 +157,7 @@ export function loadText(text: string): LoadResult {
   const trimmed = text.trim();
   if (trimmed === '') return { ok: false, error: 'empty' };
   if (ACCESSION.test(trimmed)) return { ok: false, error: 'accessionNeedsNetwork' };
-  return toLoadResult(readSequenceText(text));
+  return toLoadResult(readSequenceText(text), () => text);
 }
 
 const FASTQ_NAME = /\.(fastq|fq)(\.b?gz)?$/i;
@@ -141,7 +178,10 @@ async function loadFile(
   const kind = contentKind(await headOf(file, compression));
   if (kind === 'fastq') return { ok: false, error: 'rawReads' };
   const whole = file.size > LARGE_FILE_BYTES ? null : await readTextUpTo(file, compression, LARGE_FILE_BYTES);
-  if (whole) return toLoadResult(readSequenceFile(whole, file.name.replace(GZIP_SUFFIX, '')));
+  if (whole)
+    return toLoadResult(readSequenceFile(whole, file.name.replace(GZIP_SUFFIX, '')), () =>
+      new TextDecoder().decode(whole),
+    );
   if (kind !== 'fasta') return { ok: false, error: 'tooLargeNotFasta' };
   return { ok: true, genome: openGenomeFile(file, handle, onGenomeFailed) };
 }

@@ -46,6 +46,7 @@ const ERROR_KEYS: Readonly<Record<LoadErrorCode, MessageKey>> = {
   rawReads: 'error.rawReads',
   tooLargeNotFasta: 'error.tooLargeNotFasta',
   badGzip: 'error.badGzip',
+  strayCharacters: 'error.strayCharacters',
 };
 
 const GENOME_ERROR_KEYS: Readonly<Record<GenomeErrorCode, MessageKey>> = {
@@ -107,16 +108,20 @@ const reportGenomeFailure = (error: GenomeErrorCode) => {
 
 /** Opens each input as a document. Returns true when every input loaded. */
 export async function loadInputs(inputs: readonly SequenceInput[]): Promise<boolean> {
-  let failure: LoadErrorCode | null = null;
+  let failure: { readonly error: LoadErrorCode; readonly detail?: string | undefined } | null = null;
   const noted: NotedInput[] = [];
   for (const input of inputs) {
     const result = await openSequence(input, reportGenomeFailure);
-    if (!result.ok) failure = result.error;
+    if (!result.ok) failure = result;
     else if ('notes' in result && result.notes.length > 0)
       noted.push({ name: input.kind === 'file' ? input.file.name : null, notes: result.notes });
   }
   notice.value = failure
-    ? { key: ERROR_KEYS[failure], tone: 'error', params: LIMIT }
+    ? {
+        key: ERROR_KEYS[failure.error],
+        tone: 'error',
+        params: { ...LIMIT, characters: failure.detail ?? '' },
+      }
     : loadNotesNotice(noted);
   sfx(failure ? 'error' : 'loaded');
   return failure === null;

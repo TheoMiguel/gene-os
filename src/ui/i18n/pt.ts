@@ -29,6 +29,8 @@ export const pt: Dictionary = {
 
   'error.empty': 'Nada para carregar. Cole uma sequência primeiro.',
   'error.invalidCharacters': 'O texto contém caracteres que não são bases de DNA ou RNA.',
+  'error.strayCharacters':
+    'Estes caracteres não são letras de sequência: {characters}. Remova-os e carregue de novo.',
   'error.unknownFormat':
     'O formato do arquivo não foi reconhecido. Funcionam FASTA, GenBank, EMBL, SnapGene e AB1.',
   'error.malformed': 'O arquivo está danificado e não foi possível lê-lo até o fim.',

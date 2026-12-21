@@ -27,11 +27,12 @@ function Position() {
  * Messages live here rather than over the canvas, so nothing the user is reading is covered.
  */
 export function StatusBar() {
-  const current = notice.value;
+  const doc = workspace.activeDocument.value;
+  // With no document open, the load page shows its errors beside the paste box, so they are not repeated here.
+  const current = notice.value?.tone === 'error' && !doc ? null : notice.value;
   const text = current
     ? [current, ...(current.details ?? [])].map(({ key, params }) => t(key, params)).join(' ')
     : '';
-  const doc = workspace.activeDocument.value;
   return (
     <footer class="status-bar">
       <span class="status-doc">
