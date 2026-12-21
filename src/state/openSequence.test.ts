@@ -69,4 +69,46 @@ describe('loadText', () => {
       records: [{ alphabet: 'protein', seq: 'MKWVTFISLLFLFSSAYS' }],
     });
   });
+
+  describe('notes on what the reader changed', () => {
+    const notesOf = (text: string) => {
+      const result = loadText(text);
+      return result.ok && 'notes' in result ? result.notes : null;
+    };
+
+    it('has none for a plain single record', () => {
+      expect(notesOf('>a\nACGTACGT\n')).toEqual([]);
+    });
+
+    it('says how many records a paste held', () => {
+      expect(notesOf('>a\nACGT\n>b\nTTGG\n')).toEqual([{ code: 'several_records', count: 2 }]);
+    });
+
+    it('says how many records were left out past the cap', () => {
+      const fasta = Array.from({ length: MAX_RECORDS_PER_INPUT + 3 }, (_, i) => `>c${i}\nACGT`).join('\n');
+      expect(notesOf(fasta)).toEqual([
+        { code: 'several_records', count: MAX_RECORDS_PER_INPUT },
+        { code: 'records_not_opened', count: 3 },
+      ]);
+    });
+
+    it('skips a record with no sequence instead of opening an empty tab', () => {
+      const result = loadText('>empty\n>full\nACGT\n');
+      expect(result).toMatchObject({ ok: true, records: [{ name: 'full' }], notOpened: 0 });
+      expect(notesOf('>empty\n>full\nACGT\n')).toEqual([{ code: 'record_skipped', count: 1 }]);
+    });
+
+    it('flags a sequence that mixes T and U, which was read as DNA', () => {
+      expect(loadText('ATGGCUUAA')).toMatchObject({ ok: true, records: [{ alphabet: 'dna' }] });
+      expect(notesOf('ATGGCUUAA')).toEqual([{ code: 'mixed_t_u', count: 1 }]);
+      expect(notesOf('AUGGCCUUAA')).toEqual([]);
+    });
+
+    it('passes on the warnings of the format readers', () => {
+      expect(notesOf('a note\n>a\nAC!GT\n')).toEqual([
+        { code: 'characters_removed', count: 1 },
+        { code: 'content_ignored', count: 1 },
+      ]);
+    });
+  });
 });

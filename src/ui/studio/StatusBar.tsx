@@ -28,6 +28,9 @@ function Position() {
  */
 export function StatusBar() {
   const current = notice.value;
+  const text = current
+    ? [current, ...(current.details ?? [])].map(({ key, params }) => t(key, params)).join(' ')
+    : '';
   const doc = workspace.activeDocument.value;
   return (
     <footer class="status-bar">
@@ -38,7 +41,7 @@ export function StatusBar() {
       <div class={current ? `status-line ${current.tone}` : 'status-line'} role="status" aria-live="polite">
         {current && (
           <>
-            <span>{t(current.key, current.params)}</span>
+            <span title={text}>{text}</span>
             <button
               type="button"
               class="status-dismiss"

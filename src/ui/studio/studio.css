@@ -479,6 +479,14 @@
   justify-content: flex-end;
 }
 
+/* A long message keeps to one line; the whole text is in its tooltip. */
+.status-bar .status-line > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Narrow windows have no room for the map beside the tool, so the tool takes the whole canvas. */
 @media (max-width: 1000px) {
   .studio-body.with-map {
