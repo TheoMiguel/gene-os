@@ -35,6 +35,7 @@ export const en = {
   'load.notesPaste': 'The pasted text opened, with changes:',
   'load.notesFile': '{name} opened, with changes:',
   'load.notesMany': 'The files opened, with changes:',
+  'load.reportLabel': 'What changed while reading the file',
   'load.note.severalRecords': 'It held {count} sequences, so each opened in its own tab.',
   'load.note.recordsNotOpened': '{count} more were not opened: one input opens at most {max}.',
   'load.note.recordSkipped': 'Records with no sequence were skipped: {count}.',

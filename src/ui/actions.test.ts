@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { loadNotesNotice } from './actions';
+import { workspace } from '../state/documents';
+import { loadInputs, loadNotesNotice, loadReport, notice } from './actions';
 
 describe('loadNotesNotice', () => {
   it('is empty when no input had notes', () => {
@@ -36,5 +37,21 @@ describe('loadNotesNotice', () => {
         { name: 'b.gb', notes: [note] },
       ])?.key,
     ).toBe('load.notesMany');
+  });
+});
+
+describe('loadInputs', () => {
+  it('reports the changes on the document that opened, not in the status bar', async () => {
+    expect(await loadInputs([{ kind: 'text', text: '>a\nACGT\n>b\nTTGG\n' }])).toBe(true);
+    expect(notice.value).toBeNull();
+    expect(loadReport.value).toMatchObject({
+      docId: workspace.activeId.value,
+      notice: { key: 'load.notesPaste', details: [{ key: 'load.note.severalRecords' }] },
+    });
+  });
+
+  it('clears the report when the next load has nothing to say', async () => {
+    await loadInputs([{ kind: 'text', text: '>c\nACGTACGT\n' }]);
+    expect(loadReport.value).toBeNull();
   });
 });

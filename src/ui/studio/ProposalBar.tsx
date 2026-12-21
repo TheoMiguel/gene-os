@@ -3,7 +3,7 @@ import type { RestrictionScan } from '../../engine/restriction';
 import { useAnalysis } from '../../state/analysis';
 import type { AnalysisTab, SeqDocument } from '../../state/documents';
 import { viewOf } from '../../state/view';
-import { sfx } from '../actions';
+import { loadReport, sfx } from '../actions';
 import { t } from '../i18n';
 import { applySuggestion } from './apply';
 import { AUTO_SCAN_LIMIT } from './limits';
@@ -103,4 +103,39 @@ export function ProposalBar({ doc, tool }: { readonly doc: SeqDocument; readonly
     return <Cards key={keyOf(list)} doc={doc} list={list} />;
   }
   return <Scanned doc={doc} tool={tool} />;
+}
+
+/**
+ * The report of what changed while reading the file this document came from: a card like a proposal, so it is
+ * seen where the work is, that stays until it is closed.
+ */
+export function LoadReportCard({ doc }: { readonly doc: SeqDocument }) {
+  const report = loadReport.value;
+  if (!report || report.docId !== doc.id) return null;
+  const { key, params, details } = report.notice;
+  return (
+    <section class="proposal-bar" role="status" aria-label={t('load.reportLabel')}>
+      <div class="proposal report">
+        <div class="proposal-main">
+          <span class="proposal-title">{t(key, params)}</span>
+          {details?.map((detail) => (
+            <span key={detail.key} class="proposal-detail">
+              {t(detail.key, detail.params)}
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          class="proposal-close"
+          aria-label={t('status.dismiss')}
+          title={t('status.dismiss')}
+          onClick={() => {
+            loadReport.value = null;
+          }}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+    </section>
+  );
 }

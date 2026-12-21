@@ -338,17 +338,29 @@
 
 /* The proposals float over the tool's page, in its top right corner, so a selection never pushes the work
    down and the card is out of the way of what is being read. */
-.proposal-bar {
+/* The stack holds what floats over the page: a load report, then the proposals, one under the other. */
+.proposal-stack {
   position: absolute;
   top: 6px;
   right: 6px;
   z-index: 20;
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(560px, calc(100% - 12px));
+  pointer-events: none;
+}
+.proposal-stack > * {
+  pointer-events: auto;
+}
+.proposal-bar {
+  display: flex;
   align-items: flex-start;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 6px;
-  max-width: min(560px, calc(100% - 12px));
+  max-width: 100%;
 }
 .proposal {
   position: relative;
@@ -454,6 +466,22 @@
   font: var(--font-caption);
   letter-spacing: var(--track-caption);
   text-transform: none;
+}
+
+/* A load report reads like a proposal card, marked as a warning, and stays until it is closed. */
+.proposal.report {
+  border-left-color: var(--warn);
+  flex-basis: 420px;
+}
+.proposal.report:hover {
+  background: var(--bg-solid-header);
+  border-left-color: var(--warn);
+}
+.proposal.report .proposal-main {
+  cursor: default;
+}
+.proposal.report .proposal-title {
+  color: var(--warn);
 }
 
 /* ------------------------------------------------------------ status bar */

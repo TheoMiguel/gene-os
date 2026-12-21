@@ -36,6 +36,12 @@ export interface Notice extends Message {
 
 export const notice = signal<Notice | null>(null);
 
+/**
+ * What changed while reading the files that were opened last, shown as a card over the page of the document
+ * they opened, until the user closes it.
+ */
+export const loadReport = signal<{ readonly docId: string; readonly notice: Notice } | null>(null);
+
 const ERROR_KEYS: Readonly<Record<LoadErrorCode, MessageKey>> = {
   empty: 'error.empty',
   invalidCharacters: 'error.invalidCharacters',
@@ -122,7 +128,10 @@ export async function loadInputs(inputs: readonly SequenceInput[]): Promise<bool
         tone: 'error',
         params: { ...LIMIT, characters: failure.detail ?? '' },
       }
-    : loadNotesNotice(noted);
+    : null;
+  const report = loadNotesNotice(noted);
+  const docId = workspace.activeId.value;
+  loadReport.value = report && docId !== null ? { docId, notice: report } : null;
   sfx(failure ? 'error' : 'loaded');
   return failure === null;
 }
