@@ -123,6 +123,10 @@ export function NewSequenceView() {
             </div>
             <p class="lib-status">{t('newSeq.largeNote', { limit: formatBytes(LARGE_FILE_BYTES) })}</p>
             <div role="status" aria-live="polite">
+              {/* A load error also reaches the status bar, but here it sits beside the button that caused it. */}
+              {notice.value?.tone === 'error' && (
+                <p class="lib-status lib-error">{t(notice.value.key, notice.value.params)}</p>
+              )}
               {lookup && 'id' in lookup && <p class="lib-status">{t('lib.paste.fetching', lookup)}</p>}
               {lookup && 'error' in lookup && (
                 <p class="lib-status lib-error">{netErrorMessage(lookup.error)}</p>

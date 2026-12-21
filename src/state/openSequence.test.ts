@@ -1,4 +1,4 @@
-import { loadText, MAX_RECORDS_PER_INPUT } from './openSequence';
+import { explainUnreadable, loadText, MAX_RECORDS_PER_INPUT } from './openSequence';
 
 describe('loadText', () => {
   it('reads pasted FASTA through the format readers', () => {
@@ -63,6 +63,11 @@ describe('loadText', () => {
     });
   });
 
+  it('names the stray characters in a paste that is otherwise bases', () => {
+    expect(loadText('ATGC!!@@')).toEqual({ ok: false, error: 'strayCharacters', detail: '! @' });
+    expect(loadText('ATG CAT\nGGC#TAA')).toEqual({ ok: false, error: 'strayCharacters', detail: '#' });
+  });
+
   it('reads a bare peptide, because prose made only of residue letters is a valid paste', () => {
     expect(loadText('MKWVTFISLLFLFSSAYS')).toMatchObject({
       ok: true,
@@ -109,6 +114,17 @@ describe('loadText', () => {
         { code: 'characters_removed', count: 1 },
         { code: 'content_ignored', count: 1 },
       ]);
+    });
+  });
+});
+
+describe('explainUnreadable', () => {
+  it('calls prose an unknown format, not a damaged sequence', () => {
+    expect(
+      explainUnreadable('The quick brown fox jumps over the lazy dog.\nShopping list: milk, eggs!'),
+    ).toEqual({
+      ok: false,
+      error: 'unknownFormat',
     });
   });
 });

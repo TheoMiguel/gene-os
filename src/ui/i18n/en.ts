@@ -26,6 +26,8 @@ export const en = {
 
   'error.empty': 'Nothing to load. Paste a sequence first.',
   'error.invalidCharacters': 'The text contains characters that are not DNA or RNA bases.',
+  'error.strayCharacters':
+    'These characters are not sequence letters: {characters}. Remove them, then load again.',
   'error.unknownFormat': 'The file format was not recognised. FASTA, GenBank, EMBL, SnapGene and AB1 work.',
   'error.malformed': 'The file is damaged and could not be read to the end.',
   'error.readFailed': 'The file could not be read.',
