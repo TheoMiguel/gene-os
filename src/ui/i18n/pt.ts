@@ -39,6 +39,7 @@ export const pt: Dictionary = {
   'load.notesPaste': 'O texto colado foi aberto, com alterações:',
   'load.notesFile': '{name} foi aberto, com alterações:',
   'load.notesMany': 'Os arquivos foram abertos, com alterações:',
+  'load.reportLabel': 'O que mudou ao ler o arquivo',
   'load.note.severalRecords': 'Continha {count} sequências, então cada uma abriu em sua própria aba.',
   'load.note.recordsNotOpened': 'Mais {count} não foram abertas: uma entrada abre no máximo {max}.',
   'load.note.recordSkipped': 'Registros sem sequência ignorados: {count}.',

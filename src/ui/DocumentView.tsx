@@ -2,7 +2,7 @@ import { shownTab } from '../state/documents';
 import { docTabId, WORKSPACE_PANEL_ID } from './Header';
 import { t } from './i18n';
 import { hasMap } from './studio/MapPane';
-import { ProposalBar } from './studio/ProposalBar';
+import { LoadReportCard, ProposalBar } from './studio/ProposalBar';
 import { SidePanel } from './studio/SidePanel';
 import { studioStateOf } from './studio/state';
 import { PANELS, type PanelProps } from './views';
@@ -38,7 +38,10 @@ export function DocumentView({ doc }: PanelProps) {
           />
         )}
         <section class="tool-panel" aria-label={t(`tab.${tab}`)}>
-          <ProposalBar doc={doc} tool={tab} />
+          <div class="proposal-stack">
+            <LoadReportCard doc={doc} />
+            <ProposalBar doc={doc} tool={tab} />
+          </div>
           <div class="tab-panel" key={`${doc.id}-${tab}`}>
             <Panel doc={doc} />
           </div>
