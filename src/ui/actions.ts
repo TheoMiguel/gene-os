@@ -2,7 +2,14 @@ import { signal } from '@preact/signals';
 import { formatBytes } from '../genome/format';
 import { type GenomeErrorCode, LARGE_FILE_BYTES } from '../genome/types';
 import { workspace } from '../state/documents';
-import { type LoadErrorCode, openSequence, type SequenceInput } from '../state/openSequence';
+import {
+  type LoadErrorCode,
+  type LoadNote,
+  type LoadNoteCode,
+  MAX_RECORDS_PER_INPUT,
+  openSequence,
+  type SequenceInput,
+} from '../state/openSequence';
 import { settings } from '../state/settings';
 import { playSound, type SoundId } from './audio/sounds';
 import { pickSequenceFiles } from './filePicker';
@@ -14,11 +21,17 @@ export function sfx(id: SoundId): void {
   if (soundOn) playSound(id, volume);
 }
 
-/** The message the app's status line shows, as a key so it follows a language change. */
-export interface Notice {
+/** One translatable message: a key and its parameters, so it follows a language change. */
+export interface Message {
   readonly key: MessageKey;
-  readonly tone: 'error' | 'info';
   readonly params?: Readonly<Record<string, string | number>>;
+}
+
+/** The message the app's status line shows. `warn` is for work that went through, but not as the user may expect. */
+export interface Notice extends Message {
+  readonly tone: 'error' | 'warn' | 'info';
+  /** Further sentences shown after the main one, such as each change made while reading a file. */
+  readonly details?: readonly Message[];
 }
 
 export const notice = signal<Notice | null>(null);
@@ -46,6 +59,47 @@ export const genomeErrorKey = (error: GenomeErrorCode) => GENOME_ERROR_KEYS[erro
 
 const LIMIT = { limit: formatBytes(LARGE_FILE_BYTES) };
 
+const NOTE_KEYS: Readonly<Record<LoadNoteCode, MessageKey>> = {
+  several_records: 'load.note.severalRecords',
+  records_not_opened: 'load.note.recordsNotOpened',
+  record_skipped: 'load.note.recordSkipped',
+  mixed_t_u: 'load.note.mixedTU',
+  characters_removed: 'load.note.charactersRemoved',
+  content_ignored: 'load.note.contentIgnored',
+  length_mismatch: 'load.note.lengthMismatch',
+  location_dropped: 'load.note.locationDropped',
+  location_simplified: 'load.note.locationSimplified',
+  location_fixed: 'load.note.locationFixed',
+};
+
+/** The input a note came from, named the way the notice names it. */
+type NotedInput = { readonly name: string | null; readonly notes: readonly LoadNote[] };
+
+/**
+ * The notice for inputs that opened but were read with changes: one heading naming the input (or saying there
+ * were several), then one sentence per change.
+ */
+export function loadNotesNotice(noted: readonly NotedInput[]): Notice | null {
+  const first = noted[0];
+  if (!first) return null;
+  const heading: Message =
+    noted.length > 1
+      ? { key: 'load.notesMany' }
+      : first.name === null
+        ? { key: 'load.notesPaste' }
+        : { key: 'load.notesFile', params: { name: first.name } };
+  return {
+    ...heading,
+    tone: 'warn',
+    details: noted.flatMap(({ notes }) =>
+      notes.map(({ code, count }) => ({
+        key: NOTE_KEYS[code],
+        params: { count: count.toLocaleString(), max: MAX_RECORDS_PER_INPUT },
+      })),
+    ),
+  };
+}
+
 const reportGenomeFailure = (error: GenomeErrorCode) => {
   notice.value = { key: GENOME_ERROR_KEYS[error], tone: 'error' };
   sfx('error');
@@ -54,11 +108,16 @@ const reportGenomeFailure = (error: GenomeErrorCode) => {
 /** Opens each input as a document. Returns true when every input loaded. */
 export async function loadInputs(inputs: readonly SequenceInput[]): Promise<boolean> {
   let failure: LoadErrorCode | null = null;
+  const noted: NotedInput[] = [];
   for (const input of inputs) {
     const result = await openSequence(input, reportGenomeFailure);
     if (!result.ok) failure = result.error;
+    else if ('notes' in result && result.notes.length > 0)
+      noted.push({ name: input.kind === 'file' ? input.file.name : null, notes: result.notes });
   }
-  notice.value = failure ? { key: ERROR_KEYS[failure], tone: 'error', params: LIMIT } : null;
+  notice.value = failure
+    ? { key: ERROR_KEYS[failure], tone: 'error', params: LIMIT }
+    : loadNotesNotice(noted);
   sfx(failure ? 'error' : 'loaded');
   return failure === null;
 }

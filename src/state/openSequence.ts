@@ -1,6 +1,6 @@
 import type { SeqRecord } from '../engine/types';
 import { readSequenceFile, readSequenceText } from '../formats';
-import type { ReadResult } from '../formats/types';
+import type { ReadResult, ReadWarningCode } from '../formats/types';
 import { compressionOf, contentKind, headOf, readTextUpTo } from '../genome/source';
 import { GenomeError, type GenomeErrorCode, LARGE_FILE_BYTES } from '../genome/types';
 import { workspace } from './documents';
@@ -30,12 +30,33 @@ export type LoadErrorCode =
   | 'tooLargeNotFasta'
   | 'badGzip';
 
+/**
+ * Something the reader did that the user might not expect: the input was split, cut short, cleaned or read in a
+ * particular way. The input still opened; the UI tells the user what changed.
+ */
+export type LoadNoteCode =
+  | ReadWarningCode
+  /** The input held several records, each opened as its own tab. */
+  | 'several_records'
+  /** Records beyond `MAX_RECORDS_PER_INPUT` were not opened. */
+  | 'records_not_opened'
+  /** A record has both T and U, which no real molecule has, and was read as DNA. */
+  | 'mixed_t_u';
+
+export interface LoadNote {
+  readonly code: LoadNoteCode;
+  /** How many records, features or lines the note is about. */
+  readonly count: number;
+}
+
 export type LoadResult =
   | {
       readonly ok: true;
       readonly records: readonly SeqRecord[];
       /** Records the file holds beyond the ones opened, or 0. */
       readonly notOpened: number;
+      /** What the reader changed or decided on the way, in the order the UI lists them. Empty when nothing. */
+      readonly notes: readonly LoadNote[];
     }
   /** A large FASTA file opened as a genome tab; its index builds in the background. */
   | { readonly ok: true; readonly genome: string }
@@ -53,14 +74,45 @@ const ERROR_OF_READ: Readonly<Record<string, LoadErrorCode>> = {
   no_sequence: 'invalidCharacters',
 };
 
+/** True when a record read as DNA also holds U: a mix of T and U that the alphabet guess settled as DNA. */
+function mixesTAndU(record: SeqRecord): boolean {
+  return record.alphabet === 'dna' && record.seq.includes('U') && record.seq.includes('T');
+}
+
+/** Order of the notes: what happened to the records first, then how their contents were read. */
+const NOTE_RANK: Readonly<Record<LoadNoteCode, number>> = {
+  several_records: 0,
+  records_not_opened: 1,
+  record_skipped: 2,
+  mixed_t_u: 3,
+  characters_removed: 4,
+  content_ignored: 5,
+  length_mismatch: 6,
+  location_dropped: 7,
+  location_simplified: 8,
+  location_fixed: 9,
+};
+
 function toLoadResult(read: ReadResult): LoadResult {
   if (!read.ok) return { ok: false, error: ERROR_OF_READ[read.error.code] ?? 'malformed' };
-  if (read.records.length === 0) return { ok: false, error: 'invalidCharacters' };
-  return {
-    ok: true,
-    records: read.records.slice(0, MAX_RECORDS_PER_INPUT),
-    notOpened: Math.max(0, read.records.length - MAX_RECORDS_PER_INPUT),
-  };
+  // A record with no letters (a FASTA title line with nothing under it) would open as an empty tab.
+  const withSequence = read.records.filter((record) => record.seq.length > 0);
+  if (withSequence.length === 0) return { ok: false, error: 'invalidCharacters' };
+  const records = withSequence.slice(0, MAX_RECORDS_PER_INPUT);
+  const notOpened = withSequence.length - records.length;
+
+  const counts = new Map<LoadNoteCode, number>();
+  const bump = (code: LoadNoteCode, by = 1) => counts.set(code, (counts.get(code) ?? 0) + by);
+  for (const warning of read.warnings) bump(warning.code);
+  bump('record_skipped', read.records.length - withSequence.length);
+  if (records.length > 1) bump('several_records', records.length);
+  bump('records_not_opened', notOpened);
+  bump('mixed_t_u', records.filter(mixesTAndU).length);
+  const notes = [...counts]
+    .filter(([, count]) => count > 0)
+    .sort(([a], [b]) => NOTE_RANK[a] - NOTE_RANK[b])
+    .map(([code, count]) => ({ code, count }));
+  return { ok: true, records, notOpened, notes };
 }
 
 /** Reads pasted text. A bare accession is rejected here, because the database lookup fetches it. */

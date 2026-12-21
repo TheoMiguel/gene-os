@@ -520,6 +520,9 @@ body {
 .status-line.error {
   color: var(--danger);
 }
+.status-line.warn {
+  color: var(--warn);
+}
 .status-dismiss {
   background: transparent;
   border: 1px solid var(--border-bright);
