@@ -1,3 +1,4 @@
+import { shownTab } from '../state/documents';
 import { docTabId, WORKSPACE_PANEL_ID } from './Header';
 import { t } from './i18n';
 import { hasMap } from './studio/MapPane';
@@ -14,7 +15,8 @@ import './studio/studio.css';
  * act on. The document's name and size live in the top bar, so the canvas is all work.
  */
 export function DocumentView({ doc }: PanelProps) {
-  const Panel = PANELS[doc.activeTab];
+  const tab = shownTab(doc);
+  const Panel = PANELS[tab];
   const studio = studioStateOf(doc.id);
   const wide = hasMap(doc) && studio.mapOpen.value;
 
@@ -35,9 +37,9 @@ export function DocumentView({ doc }: PanelProps) {
             }}
           />
         )}
-        <section class="tool-panel" aria-label={t(`tab.${doc.activeTab}`)}>
-          <ProposalBar doc={doc} tool={doc.activeTab} />
-          <div class="tab-panel" key={`${doc.id}-${doc.activeTab}`}>
+        <section class="tool-panel" aria-label={t(`tab.${tab}`)}>
+          <ProposalBar doc={doc} tool={tab} />
+          <div class="tab-panel" key={`${doc.id}-${tab}`}>
             <Panel doc={doc} />
           </div>
         </section>

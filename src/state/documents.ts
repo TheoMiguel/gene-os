@@ -19,6 +19,13 @@ export const ANALYSIS_TABS = [
 ] as const;
 export type AnalysisTab = (typeof ANALYSIS_TABS)[number];
 
+/** Tools that work on nucleotides only: primers, enzymes, codons and cloning have nothing to do on a protein. */
+export const NUCLEOTIDE_TABS: readonly AnalysisTab[] = ['primers', 'digest', 'codons', 'cloning'];
+
+/** True when `tab` applies to `record`. */
+export const tabAvailable = (record: SeqRecord, tab: AnalysisTab): boolean =>
+  record.alphabet !== 'protein' || !NUCLEOTIDE_TABS.includes(tab);
+
 /** An open sequence: the record plus the view state that belongs to its header tab. */
 export interface SeqDocument {
   readonly kind: 'sequence';
@@ -26,6 +33,10 @@ export interface SeqDocument {
   readonly record: SeqRecord;
   readonly activeTab: AnalysisTab;
 }
+
+/** The tool a document shows: its chosen one, or Summary when that tool does not apply to the record. */
+export const shownTab = (doc: SeqDocument): AnalysisTab =>
+  tabAvailable(doc.record, doc.activeTab) ? doc.activeTab : 'summary';
 
 /**
  * A genome file in large-file mode: its index, never its sequence. The file itself stays on the user's disk; the
@@ -136,7 +147,10 @@ export function createDocumentStore() {
       activeId.value = null;
     },
 
+    /** Switches a document's tool. A tool that does not apply to the record, such as Digest on a protein, is refused. */
     setActiveTab(id: string, tab: AnalysisTab): void {
+      const doc = documents.value.find((d) => d.id === id);
+      if (doc?.kind === 'sequence' && !tabAvailable(doc.record, tab)) return;
       patch(id, { activeTab: tab });
     },
 

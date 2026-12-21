@@ -1731,6 +1731,7 @@ export const en = {
   // Workspace frame: the tool rail, the canvas, the dock and the proposals it offers.
   'studio.tilesOf': '{tool} panels',
   'studio.toolsLabel': 'Tools',
+  'studio.needsNucleotides': '{tool} needs a DNA or RNA sequence',
   'studio.actions': 'Proposals',
   'studio.dismiss': 'Dismiss these suggestions',
   'studio.reader': 'Sequence preview',

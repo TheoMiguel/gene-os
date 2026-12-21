@@ -65,6 +65,8 @@ export interface ToolStripProps {
   readonly vertical?: boolean;
   /** Tools shown somewhere else on the canvas, and left out of the row. */
   readonly omit?: readonly AnalysisTab[];
+  /** Tools that do not apply to this record: shown greyed out, with the reason in place of their name. */
+  readonly unavailable?: readonly AnalysisTab[];
 }
 
 /**
@@ -72,7 +74,7 @@ export interface ToolStripProps {
  * the map is folded. Each tool is an icon; hovering or focusing one names the page it opens, in the
  * workspace's own type rather than the browser's tooltip.
  */
-export function ToolStrip({ docId, active, vertical, omit }: ToolStripProps) {
+export function ToolStrip({ docId, active, vertical, omit, unavailable }: ToolStripProps) {
   const pick = (tool: AnalysisTab) => {
     if (tool !== active) sfx('tab');
     workspace.setActiveTab(docId, tool);
@@ -85,15 +87,19 @@ export function ToolStrip({ docId, active, vertical, omit }: ToolStripProps) {
       aria-label={t('studio.toolsLabel')}
     >
       {ANALYSIS_TABS.filter((tool) => !omit?.includes(tool)).map((tool) => {
-        const label = t(`tab.${tool}`);
+        const off = unavailable?.includes(tool) ?? false;
+        const label = off ? t('studio.needsNucleotides', { tool: t(`tab.${tool}`) }) : t(`tab.${tool}`);
+        const state = tool === active ? ' active' : off ? ' unavailable' : '';
         return (
+          // aria-disabled rather than disabled, so the button still takes focus and shows why it is off.
           <button
             key={tool}
             type="button"
-            class={tool === active ? 'tool-btn active' : 'tool-btn'}
+            class={`tool-btn${state}`}
             aria-pressed={tool === active}
+            aria-disabled={off || undefined}
             aria-label={label}
-            onClick={() => pick(tool)}
+            onClick={() => !off && pick(tool)}
           >
             <ToolIcon tool={tool} />
             <span class="tool-hint" aria-hidden="true">
