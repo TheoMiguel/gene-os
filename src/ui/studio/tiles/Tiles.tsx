@@ -73,6 +73,25 @@ const GAP_PX = 8;
 const INNER_SCROLLERS = '.table-scroll, .seq-viewport, .aln-scroll, .gel-scroll';
 
 /**
+ * Pictures that shrink to the height their window gives them, such as the gel. Each holds one `<svg>` with a
+ * viewBox, and may name the widest it is drawn at in `data-max-width`.
+ */
+const FIT_PICTURES = '[data-fit-picture]';
+
+/**
+ * How much taller a picture that shrinks to fit would be at its full width: once it has shrunk, the window
+ * measures only the room it was given, and would hand that room back and grow again on the next pass.
+ */
+function pictureShortfall(fit: HTMLElement): number {
+  const svg = fit.querySelector('svg');
+  const box = svg?.viewBox.baseVal;
+  if (!svg || !box || box.width <= 0) return 0;
+  const widest = Number(svg.dataset.maxWidth) || Number.POSITIVE_INFINITY;
+  const natural = (Math.min(fit.clientWidth, widest) * box.height) / box.width;
+  return Math.max(0, natural - svg.getBoundingClientRect().height);
+}
+
+/**
  * How a window takes its room: its share of its row's width, and the height a drag has given its row. That
  * height is a ceiling rather than a fixed size, so a window with little in it stops at its contents even on a
  * row the user has dragged tall, and a window beside it with a long table takes the room instead. Until a row
@@ -162,6 +181,7 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
         const head = tile.querySelector<HTMLElement>('.tile-head')?.offsetHeight ?? 0;
         const body = tile.querySelector<HTMLElement>('.tile-body');
         let asks = head + (body?.scrollHeight ?? 0) + 2;
+        for (const fit of tile.querySelectorAll<HTMLElement>(FIT_PICTURES)) asks += pictureShortfall(fit);
         // A table or a sequence reader scrolls in its own frame, so what is below its fold is not in the
         // window's own height. What such a window asks for is everything above the pane plus all the pane
         // holds, which is the same answer whether the pane is cut short at the moment of measuring or not.

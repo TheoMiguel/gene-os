@@ -97,16 +97,20 @@ export function GelPanel({ settings, lanes, selected, onSelect, exportName, titl
     [lanes, agarose],
   );
 
+  const exportButtons = <ImageExportButtons name={exportName} getSvg={() => svgRef.current} />;
+
   return (
     <section
       class={title === undefined ? 'gel-panel bare' : 'bracket-box gel-panel'}
       {...(title === undefined ? {} : { 'aria-label': title })}
     >
       {title !== undefined && <div class="bracket-inner" />}
-      <div class="gel-head">
-        {title !== undefined && <h3 class="gel-title">{title}</h3>}
-        <ImageExportButtons name={exportName} getSvg={() => svgRef.current} />
-      </div>
+      {title !== undefined && (
+        <div class="gel-head">
+          <h3 class="gel-title">{title}</h3>
+          {exportButtons}
+        </div>
+      )}
       <div class="gel-controls">
         <div class="gel-field">
           <label class="field-label" for={ladderId}>
@@ -152,9 +156,10 @@ export function GelPanel({ settings, lanes, selected, onSelect, exportName, titl
             )}
           </div>
         </div>
+        {title === undefined && <div class="gel-export">{exportButtons}</div>}
       </div>
       {!hasBands && <p class="gel-empty">{t('gel.empty')}</p>}
-      <div class="gel-figure">
+      <div class="gel-figure" data-fit-picture>
         <GelFigure
           lanes={lanes}
           ladder={ladder}

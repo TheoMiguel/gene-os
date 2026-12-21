@@ -32,14 +32,16 @@ export interface GelFigureProps {
 const LEFT = 78;
 const PITCH = 92;
 const RIGHT = 44;
-const HEIGHT = 410;
-const SLAB_TOP = 50;
-const WELL_TOP = 58;
+const HEIGHT = 396;
+const SLAB_TOP = 36;
+const WELL_TOP = 44;
 const WELL_HEIGHT = 9;
-const MIGRATION_START = 72;
+const MIGRATION_START = 58;
 const MIGRATION_LENGTH = 304;
 const BAND_WIDTH = 50;
 const LABEL_GAP = 11;
+/** Width of one character of the caption, in px: 10.5 px monospace. */
+const CAPTION_CHAR = 6.4;
 /** How far, in px, the outer lanes run behind the middle ones: real gels "smile". */
 const SMILE = 5;
 
@@ -231,7 +233,10 @@ export function GelFigure({ lanes, ladder, agarose, selected, onSelect, svgRef }
     );
   });
 
-  const caption = `${ladder.vendor} ${ladder.name}`;
+  // One line above the slab, the agarose first so a narrow gel cuts the ladder's name rather than the percentage.
+  const caption = `${t('gel.agaroseCaption', { percent: agarose.toFixed(1) })} · ${ladder.vendor} ${ladder.name}`;
+  const captionRoom = Math.floor((width - 32) / CAPTION_CHAR);
+  const shownCaption = caption.length > captionRoom ? `${caption.slice(0, captionRoom - 1)}…` : caption;
   const tipWidth = hover ? hover.text.length * 6.4 + 14 : 0;
   const tipX = hover ? Math.min(Math.max(hover.x - tipWidth / 2, 4), width - tipWidth - 4) : 0;
   const tipY = hover ? (hover.y < SLAB_TOP + 24 ? hover.y + 30 : hover.y - 22) : 0;
@@ -241,7 +246,8 @@ export function GelFigure({ lanes, ladder, agarose, selected, onSelect, svgRef }
       {...(svgRef ? { ref: svgRef } : {})}
       class="gel-svg"
       viewBox={`0 0 ${width} ${HEIGHT}`}
-      style={{ maxWidth: `${width * 1.7}px` }}
+      style={{ maxWidth: `min(100%, ${width * 1.7}px)` }}
+      data-max-width={width * 1.7}
       role="img"
       aria-label={t('gel.alt', { lanes: count, ladder: ladder.name, percent: agarose.toFixed(1) })}
     >
@@ -295,10 +301,8 @@ export function GelFigure({ lanes, ladder, agarose, selected, onSelect, svgRef }
         stroke-width="1"
       />
       <text class="gel-caption" x="16" y="16">
-        {caption}
-      </text>
-      <text class="gel-caption" x="16" y="30">
-        {t('gel.agaroseCaption', { percent: agarose.toFixed(1) })}
+        {shownCaption}
+        <title>{caption}</title>
       </text>
       {lanesSvg}
       <rect
