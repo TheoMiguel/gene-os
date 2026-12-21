@@ -18,6 +18,43 @@ interface EnzymePickerProps {
 }
 
 /**
+ * The catalog's columns. The Enzymes window is sized from them, so it is exactly as wide as the table it holds.
+ */
+export function enzymeColumns(advanced: boolean): TableColumn<EnzymeRow>[] {
+  const base: TableColumn<EnzymeRow>[] = [
+    { id: 'name', header: t('digest.colEnzyme'), width: 110, value: (row) => row.enzyme.name },
+    { id: 'site', header: t('digest.colSite'), width: 150, value: (row) => siteWithCut(row.enzyme) },
+    {
+      id: 'cuts',
+      header: t('digest.colCuts'),
+      type: 'number',
+      width: 70,
+      value: (row) => row.cuts,
+    },
+    {
+      id: 'ends',
+      header: t('digest.colEnds'),
+      width: 70,
+      value: (row) => t(`digest.endShort.${row.end}`),
+    },
+    {
+      id: 'suppliers',
+      header: t('digest.colSuppliers'),
+      width: 100,
+      value: (row) => row.enzyme.suppliers.join(' '),
+    },
+  ];
+  if (advanced)
+    base.push({
+      id: 'isoschizomer',
+      header: t('digest.colIsoschizomer'),
+      width: 90,
+      value: (row) => row.enzyme.isoschizomerOf ?? '',
+    });
+  return base;
+}
+
+/**
  * The enzyme catalog as a searchable table with the cut count of every enzyme on this sequence, filters for end
  * type, cut count and supplier, and the chosen enzymes as removable chips. A click or Enter on a row toggles it.
  */
@@ -25,40 +62,7 @@ export function EnzymePicker({ scan, choices, onChoices, chosen, onToggle, onCle
   const advanced = useAdvanced();
   const rows = useMemo(() => enzymeRows(scan, choices), [scan, choices]);
   const picked = useMemo(() => new Set(chosen), [chosen]);
-
-  const columns = useMemo<TableColumn<EnzymeRow>[]>(() => {
-    const base: TableColumn<EnzymeRow>[] = [
-      { id: 'name', header: t('digest.colEnzyme'), width: 110, value: (row) => row.enzyme.name },
-      { id: 'site', header: t('digest.colSite'), width: 150, value: (row) => siteWithCut(row.enzyme) },
-      {
-        id: 'cuts',
-        header: t('digest.colCuts'),
-        type: 'number',
-        width: 70,
-        value: (row) => row.cuts,
-      },
-      {
-        id: 'ends',
-        header: t('digest.colEnds'),
-        width: 70,
-        value: (row) => t(`digest.endShort.${row.end}`),
-      },
-      {
-        id: 'suppliers',
-        header: t('digest.colSuppliers'),
-        width: 100,
-        value: (row) => row.enzyme.suppliers.join(' '),
-      },
-    ];
-    if (advanced)
-      base.push({
-        id: 'isoschizomer',
-        header: t('digest.colIsoschizomer'),
-        width: 90,
-        value: (row) => row.enzyme.isoschizomerOf ?? '',
-      });
-    return base;
-  }, [picked, advanced]);
+  const columns = enzymeColumns(advanced);
 
   return (
     <div class="digest-picker">

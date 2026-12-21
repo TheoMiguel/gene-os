@@ -2,10 +2,12 @@ import { useMemo } from 'preact/hooks';
 import { digest } from '../../engine/restriction';
 import { useAnalysis } from '../../state/analysis';
 import type { SeqDocument } from '../../state/documents';
+import { useAdvanced } from '../../state/settings';
 import { viewOf } from '../../state/view';
 import { t } from '../i18n';
 import { ViewTiles } from '../studio/tiles/ViewTiles';
-import { EnzymePicker } from './digest/EnzymePicker';
+import { tableWidth } from '../table';
+import { EnzymePicker, enzymeColumns } from './digest/EnzymePicker';
 import { FragmentSection } from './digest/FragmentSection';
 import { chosenSites, fragmentRows, NO_FILTER } from './digest/model';
 import { digestGelOf, digestStateOf } from './digest/state';
@@ -28,6 +30,7 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
   const chosen = state.chosen.value;
   const choices = { endType: state.endType.value, cuts: state.cuts.value, supplier: state.supplier.value };
   const selected = state.selected.value;
+  const enzymesWidth = tableWidth(enzymeColumns(useAdvanced()));
 
   const sites = useMemo(() => (scan ? chosenSites(scan, chosen) : []), [scan, chosen]);
   const rows = useMemo(
@@ -69,10 +72,14 @@ export function Panel({ doc }: { readonly doc: SeqDocument }) {
       <ViewTiles
         docId={doc.id}
         tool="digest"
+        // The enzymes and the gel they make side by side, the gel on the right; the fragments across below.
+        direction={[['enzymes', 'gel'], ['fragments']]}
         tiles={[
           {
             id: 'enzymes',
             title: t('digest.enzymes'),
+            // As wide as the catalog's columns and no wider: beside the gel, the gel takes the rest of the row.
+            width: enzymesWidth,
             children: (
               <>
                 {scanState.status === 'failed' && (
