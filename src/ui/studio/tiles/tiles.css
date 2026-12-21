@@ -204,6 +204,10 @@
   bottom: 35%;
   width: 1px;
 }
+/* Beside a window that keeps its own width the gap is the same 8 px, with nothing to drag. */
+.tile-col-gap {
+  flex: 0 0 8px;
+}
 .tile-row-divider:hover::after,
 .tile-col-divider:hover::after {
   background: var(--accent);
