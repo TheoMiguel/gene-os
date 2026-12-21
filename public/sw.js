@@ -6,12 +6,18 @@
  * served network-first and falls back to the cache when there is no connection. Activating a new worker
  * drops the previous cache.
  *
+ * Every built asset is cached at install, not only the ones the user happened to open: example records,
+ * workers and views load on demand, and one never opened online must still open offline. The build writes
+ * the asset list into BUILD below (see `offlinePrecache` in vite.config.ts), which also makes this file
+ * change with every release, so browsers install the new worker.
+ *
  * Paths are resolved against the worker's own scope, because the app is also served under a project path
  * such as /gene-os/.
  */
-const CACHE = 'gene-os-v1';
+const BUILD = { version: 'dev', assets: [] };
+const CACHE = `gene-os-${BUILD.version}`;
 const SCOPE = new URL(self.registration.scope);
-const PRECACHE = ['', 'index.html', 'manifest.webmanifest', 'favicon.svg'].map(
+const PRECACHE = ['', 'index.html', 'manifest.webmanifest', 'favicon.svg', ...BUILD.assets].map(
   (path) => new URL(path, SCOPE).href,
 );
 
@@ -19,9 +25,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting()),
+      // One by one, so a single failed download does not leave the whole cache empty.
+      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => undefined))))
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -39,8 +45,12 @@ function isHashedAsset(url) {
   return url.pathname.startsWith(`${SCOPE.pathname}assets/`);
 }
 
+// Vary is ignored: the precached copy was fetched without the Origin header a module script sends, and a server
+// that answers `Vary: Origin` would otherwise make it miss. Same-origin, same URL is the same file here.
+const MATCH = { ignoreVary: true };
+
 async function cacheFirst(request) {
-  const cached = await caches.match(request);
+  const cached = await caches.match(request, MATCH);
   if (cached) return cached;
   const response = await fetch(request);
   if (response.ok) (await caches.open(CACHE)).put(request, response.clone());
@@ -53,10 +63,10 @@ async function networkFirst(request) {
     if (response.ok) (await caches.open(CACHE)).put(request, response.clone());
     return response;
   } catch (error) {
-    const cached = await caches.match(request);
+    const cached = await caches.match(request, MATCH);
     if (cached) return cached;
     if (request.mode === 'navigate') {
-      const page = await caches.match(new URL('index.html', SCOPE).href);
+      const page = await caches.match(new URL('index.html', SCOPE).href, MATCH);
       if (page) return page;
     }
     throw error;
