@@ -96,7 +96,6 @@
      hold of, whether the window carries a row of buttons or none. */
   flex: 0 0 auto;
   min-width: 0;
-  margin-right: auto;
   /* A window's title is a section title: the same serif role the pages inside them use. */
   font: var(--font-title-2);
   letter-spacing: var(--track-title-2);
@@ -118,6 +117,7 @@
   gap: 6px;
 }
 .tile-grip,
+.tile-fit,
 .tile-fold {
   flex: 0 0 auto;
   padding: 1px 5px;
@@ -135,10 +135,27 @@
 .tile-grip:active {
   cursor: grabbing;
 }
+/* Faint until it is wanted: it sits beside every window title, so it must not compete with them. It carries
+   the bar's spare width, which the title used to, so the rest of the controls stay at the far end. */
+.tile-fit {
+  opacity: 0.35;
+  margin-left: 4px;
+  margin-right: auto;
+  transition: opacity 0.12s ease;
+}
+.tile.folded .tile-title {
+  margin-right: auto;
+}
 .tile-grip:hover,
+.tile-fit:hover,
 .tile-fold:hover {
   color: var(--accent);
   border-color: var(--border);
+}
+.tile-fit:hover,
+.tile-fit:focus-visible,
+.tile:hover .tile-fit {
+  opacity: 1;
 }
 
 .tile-body {
