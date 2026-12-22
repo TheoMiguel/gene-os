@@ -86,6 +86,7 @@ export function ProteinSummary({ doc }: { readonly doc: SeqDocument }) {
             {
               id: 'hydropathy',
               title: t('summary.section.hydropathy'),
+              minWidth: 380,
               children: <ProteinCharts doc={doc} advanced={advanced} />,
             },
             {

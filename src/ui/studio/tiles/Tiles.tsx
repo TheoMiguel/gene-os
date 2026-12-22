@@ -60,8 +60,13 @@ const screenCap = () => Math.round(window.innerHeight * 0.84);
 /** However little room is left on screen, a row of windows may still open this tall. */
 const MIN_CAP_PX = 320;
 
-/** Narrowest a window is worth opening at, unless the view asks for more. */
-const MIN_TILE_WIDTH = 220;
+/**
+ * Narrowest a window is worth opening at, unless the view asks for more. Below about this the contents stop
+ * being readable rather than merely small: a table shows one column and a cut second, a plot's axis labels
+ * run into each other, and a title is two words and an ellipsis. A row whose windows can no longer hold this
+ * breaks instead, which gives the one that drops down the whole width.
+ */
+const MIN_TILE_WIDTH = 320;
 
 /** What a window adds around its contents: the body's inset on both sides and its border. */
 const TILE_CHROME_X = 2 * 12 + 2;
@@ -121,7 +126,10 @@ function tileStyle(
           flexGrow: shareOf(layout, id),
           flexShrink: 1,
           flexBasis: `calc(${(shareOf(layout, id) / total).toFixed(6)} * (100% - ${taken}px))`,
-          minWidth: `${min}px`,
+          // Never past the room the row has: a pane narrower than one window's narrowest width shows that
+          // window at the pane's width rather than letting it hang off the edge, since wrapping cannot help
+          // a row that already holds one window.
+          minWidth: `min(${min}px, 100%)`,
         };
       })();
   if (folded || height === null) return width;
@@ -525,7 +533,9 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
                     >
                       <span aria-hidden="true">⠿</span>
                     </button>
-                    <h2 class="tile-title">{tile.title}</h2>
+                    <h2 class="tile-title" title={tile.title}>
+                      {tile.title}
+                    </h2>
                     {!folded && (
                       // Fitting a window back to its contents used to be a double click on the row divider,
                       // which nothing on screen announced. It is a button of its own now, kept faint so a row

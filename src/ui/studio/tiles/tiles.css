@@ -91,10 +91,11 @@
   border-bottom: none;
 }
 .tile-title {
-  /* The title keeps its own width: what a window is called matters more than the controls beside it. The
-     controls are all pushed to the far end, so what lies between them and the title is bar the user can take
-     hold of, whether the window carries a row of buttons or none. */
-  flex: 0 0 auto;
+  /* The title takes the width it needs and no more, so what lies between it and the controls at the far end
+     is bar the user can take hold of. On a narrow window it gives that width back rather than pushing the
+     fold and move buttons off the end of the bar: it is cut with an ellipsis, and the whole of it is in the
+     bar's tooltip. */
+  flex: 0 1 auto;
   min-width: 0;
   /* A window's title is a section title: the same serif role the pages inside them use. */
   font: var(--font-title-2);
