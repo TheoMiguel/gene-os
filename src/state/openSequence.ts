@@ -94,10 +94,11 @@ const NOTE_RANK: Readonly<Record<LoadNoteCode, number>> = {
   mixed_t_u: 3,
   characters_removed: 4,
   content_ignored: 5,
-  length_mismatch: 6,
-  location_dropped: 7,
-  location_simplified: 8,
-  location_fixed: 9,
+  trace_incomplete: 6,
+  length_mismatch: 7,
+  location_dropped: 8,
+  location_simplified: 9,
+  location_fixed: 10,
 };
 
 /** At most this many distinct stray characters are named in a message. */

@@ -62,6 +62,7 @@ export const pt: Dictionary = {
   'load.note.mixedTU': 'Sequências com T e U ao mesmo tempo, lidas como DNA: {count}.',
   'load.note.charactersRemoved': 'Foram removidos caracteres que não são letras de sequência.',
   'load.note.contentIgnored': 'Texto fora de qualquer registro foi ignorado.',
+  'load.note.traceIncomplete': 'O cromatograma estava incompleto, então as bases abriram sem suas curvas.',
   'load.note.lengthMismatch': 'O comprimento declarado no arquivo difere da sequência que ele contém.',
   'load.note.locationDropped': 'Features descartadas porque sua localização não pôde ser usada: {count}.',
   'load.note.locationSimplified': 'Features com a localização simplificada: {count}.',
