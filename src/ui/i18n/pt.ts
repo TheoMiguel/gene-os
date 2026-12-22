@@ -1492,6 +1492,7 @@ export const pt: Dictionary = {
   'lib.db.pickHint':
     'Clique em cada resultado que quiser: um clique o adiciona à seleção e outro o tira. Shift pega uma sequência.',
   'lib.db.opened': '{id} de {service} foi aberto.',
+  'lib.db.someFailed': '{opened} abriram. {failed} não puderam ser buscados e ficaram de fora.',
   'lib.db.retry': 'Tentar de novo',
   'lib.db.error.offline':
     'Você está sem conexão. A busca em bancos de dados precisa de rede. Todas as análises continuam funcionando sem ela.',

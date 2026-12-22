@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { resetRateLimits } from '../../../net/http';
 import { workspace } from '../../../state/documents';
 import { updateSettings } from '../../../state/settings';
+import { notice } from '../../actions';
 import { NewSequenceView } from '../../NewSequenceView';
 import { DatabaseSearch } from './DatabaseSearch';
 import { ExamplePresets } from './ExamplePresets';
@@ -152,6 +153,66 @@ describe('database panel', () => {
     expect(screen.getByRole('button', { name: 'Open selected (1)' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Open all (2)' }));
     await waitFor(() => expect(workspace.sequences.value).toHaveLength(2));
+  });
+
+  it('opens every picked result, not only the first', async () => {
+    const fetched: string[] = [];
+    const fetchStub = vi.fn(async (url: URL) => {
+      if (url.pathname.endsWith('esearch.fcgi')) return json({ esearchresult: { idlist: ['1', '2'] } });
+      if (url.pathname.endsWith('esummary.fcgi'))
+        return json({
+          result: {
+            uids: ['1', '2'],
+            '1': { uid: '1', caption: 'M77789.2', title: 'pUC19', organism: '', slen: 12, extra: '' },
+            '2': { uid: '2', caption: 'J01749.1', title: 'pBR322', organism: '', slen: 12, extra: '' },
+          },
+        });
+      fetched.push(url.searchParams.get('id') ?? '');
+      return text(GENBANK);
+    });
+    vi.stubGlobal('fetch', fetchStub);
+    render(<DatabaseSearch />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Keywords' }));
+    fireEvent.input(screen.getByRole('searchbox', { name: 'Keywords' }), { target: { value: 'vector' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    const grid = await screen.findByRole('grid', { name: 'Search results from NCBI' });
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    fireEvent.click(within(grid).getAllByText('M77789.2')[0] as HTMLElement);
+    fireEvent.click(within(grid).getAllByText('J01749.1')[0] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Open selected (2)' }));
+    await waitFor(() => expect(workspace.sequences.value).toHaveLength(2), { timeout: 5000 });
+    expect(fetched).toHaveLength(2);
+  });
+
+  it('opens the picks it can when one of them cannot be fetched', async () => {
+    const fetchStub = vi.fn(async (url: URL) => {
+      if (url.pathname.endsWith('esearch.fcgi')) return json({ esearchresult: { idlist: ['1', '2'] } });
+      if (url.pathname.endsWith('esummary.fcgi'))
+        return json({
+          result: {
+            uids: ['1', '2'],
+            '1': { uid: '1', caption: 'M77789.2', title: 'pUC19', organism: '', slen: 12, extra: '' },
+            '2': { uid: '2', caption: 'J01749.1', title: 'pBR322', organism: '', slen: 12, extra: '' },
+          },
+        });
+      return url.searchParams.get('id') === 'J01749.1' ? text('', 500) : text(GENBANK);
+    });
+    vi.stubGlobal('fetch', fetchStub);
+    render(<DatabaseSearch />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Keywords' }));
+    fireEvent.input(screen.getByRole('searchbox', { name: 'Keywords' }), { target: { value: 'vector' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    const grid = await screen.findByRole('grid', { name: 'Search results from NCBI' });
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Open all (2)' }));
+    await waitFor(() => expect(notice.value?.key).toBe('lib.db.someFailed'), { timeout: 5000 });
+    expect(workspace.sequences.value).toHaveLength(1);
+    // The results stay on screen, so the other picks are still there to try again.
+    expect(within(grid).getAllByText('J01749.1').length).toBeGreaterThan(0);
   });
 
   it('says a search found nothing, which is not a failure', async () => {
