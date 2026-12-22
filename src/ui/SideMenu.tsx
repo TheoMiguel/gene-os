@@ -156,6 +156,7 @@ function GroupBlock({
   readonly rest: Omit<RowProps, 'doc'>;
 }) {
   const { moving, setMoving, dropTarget, setDropTarget } = rest;
+  const [confirming, setConfirming] = useState(false);
   const first = members[0];
   const count = members.length;
   return (
@@ -178,24 +179,52 @@ function GroupBlock({
         }
       }}
     >
-      <div class="menu-group-head">
-        <span aria-hidden="true" class="menu-group-mark">
-          ▤
-        </span>
-        <span class="menu-group-name">{group.name}</span>
-        <span class="menu-group-count">{t('group.count', { count })}</span>
-        <button
-          type="button"
-          class="menu-doc-close"
-          aria-label={t('group.closeAll', { name: group.name, count })}
-          onClick={() => {
-            sfx('click');
-            workspace.closeGroup(group.id);
-          }}
-        >
-          ×
-        </button>
-      </div>
+      {/* Closing a group closes several sequences at once, which no single × elsewhere does, so it asks first.
+          The question takes the place of the group's name rather than opening a dialog over the menu. */}
+      {confirming ? (
+        <div class="menu-group-head confirming">
+          <span class="menu-group-name">{t('group.confirmClose', { name: group.name, count })}</span>
+          <button
+            type="button"
+            class="menu-group-confirm"
+            onClick={() => {
+              sfx('click');
+              workspace.closeGroup(group.id);
+            }}
+          >
+            {t('group.confirmYes')}
+          </button>
+          <button
+            type="button"
+            class="menu-group-cancel"
+            onClick={() => {
+              sfx('click');
+              setConfirming(false);
+            }}
+          >
+            {t('group.confirmNo')}
+          </button>
+        </div>
+      ) : (
+        <div class="menu-group-head">
+          <span aria-hidden="true" class="menu-group-mark">
+            ▤
+          </span>
+          <span class="menu-group-name">{group.name}</span>
+          <span class="menu-group-count">{t('group.count', { count })}</span>
+          <button
+            type="button"
+            class="menu-doc-close"
+            aria-label={t('group.closeAll', { name: group.name, count })}
+            onClick={() => {
+              sfx('panelOpen');
+              setConfirming(true);
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
       <ul class="menu-group-list" aria-label={t('group.row', { name: group.name, count })}>
         {members.map((doc) => (
           <DocRow key={doc.id} doc={doc} {...rest} />

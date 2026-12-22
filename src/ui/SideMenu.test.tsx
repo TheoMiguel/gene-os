@@ -65,11 +65,24 @@ describe('grouping sequences in the menu', () => {
     expect(workspace.groups.value).toHaveLength(1);
   });
 
-  it('closes a whole group from its row', () => {
+  it('asks before closing a whole group, and closes it when that is confirmed', () => {
     const [a, b] = open('alpha', 'beta');
     workspace.group(b as string, a as string);
     render(<SideMenu onClose={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Close the group alpha and its 2 sequences' }));
+    expect(workspace.documents.value).toHaveLength(2);
+    expect(screen.getByText('Close alpha and its 2 sequences?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close all' }));
     expect(workspace.documents.value).toEqual([]);
+  });
+
+  it('keeps the group when the question is answered no', () => {
+    const [a, b] = open('alpha', 'beta');
+    workspace.group(b as string, a as string);
+    render(<SideMenu onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close the group alpha and its 2 sequences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep them' }));
+    expect(workspace.documents.value).toHaveLength(2);
+    expect(screen.getByText('2 sequences')).toBeTruthy();
   });
 });
