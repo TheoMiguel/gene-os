@@ -96,15 +96,35 @@ export function useLookup() {
         return { phase: 'results', service, hits, capped: hits.length >= SEARCH_LIMIT };
       }),
 
-    /** Opens each hit in turn. Keeps the results on screen when it succeeds. */
+    /**
+     * Opens every hit that can be fetched, not only up to the first failure: a search can return a record the
+     * service will not hand over, and losing the other picks to it would be the user's work wasted. What opened
+     * is kept, and the user is told how many did not.
+     */
     openHits: async (hits: readonly DatabaseHit[]) => {
       const results = state.phase === 'results' ? state : null;
       const first = hits[0];
       if (!first) return;
+      const failures: NetError[] = [];
       const last = await run({ phase: 'working', task: 'open', service: first.service }, async (signal) => {
-        for (const hit of hits) openRecord(await fetchSequence(hit.service, hit.id, { signal }));
+        for (const hit of hits) {
+          try {
+            openRecord(await fetchSequence(hit.service, hit.id, { signal }));
+          } catch (error) {
+            if (signal.aborted) throw error;
+            failures.push(error instanceof NetError ? error : new NetError(hit.service, 'unreachable'));
+          }
+        }
+        // Every one failing is a failure of the whole thing, and reads as one.
+        if (failures.length === hits.length) throw failures[0];
         return { phase: 'done', service: first.service, id: hits.map((h) => h.id).join(', ') };
       });
+      if (last.phase === 'done' && failures.length > 0)
+        notice.value = {
+          key: 'lib.db.someFailed',
+          tone: 'warn',
+          params: { opened: hits.length - failures.length, failed: failures.length },
+        };
       if (last.phase === 'done' && results) setState(results);
       else if (last.phase === 'done') setState(last);
     },

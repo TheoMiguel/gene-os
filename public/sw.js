@@ -17,7 +17,15 @@
 const BUILD = { version: 'dev', assets: [] };
 const CACHE = `gene-os-${BUILD.version}`;
 const SCOPE = new URL(self.registration.scope);
-const PRECACHE = ['', 'index.html', 'manifest.webmanifest', 'favicon.svg', ...BUILD.assets].map(
+const PRECACHE = [
+  '',
+  'index.html',
+  'manifest.webmanifest',
+  'favicon.svg',
+  'file-icon-256.png',
+  'file-icon-48.png',
+  ...BUILD.assets,
+].map(
   (path) => new URL(path, SCOPE).href,
 );
 

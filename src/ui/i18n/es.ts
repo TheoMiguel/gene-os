@@ -1502,6 +1502,7 @@ export const es: Dictionary = {
   'lib.db.pickHint':
     'Hacé clic en cada resultado que quieras: un clic lo agrega a la selección y otro lo saca. Shift toma una serie seguida.',
   'lib.db.opened': 'Se abrió {id} de {service}.',
+  'lib.db.someFailed': 'Se abrieron {opened}. {failed} no se pudieron traer y quedaron afuera.',
   'lib.db.retry': 'Reintentar',
   'lib.db.error.offline':
     'No tenés conexión. La búsqueda en bases de datos necesita red. Todos los análisis siguen funcionando sin ella.',

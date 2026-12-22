@@ -1477,6 +1477,7 @@ export const en = {
   'lib.db.pickHint':
     'Click each result you want: a click adds it to the picks, and clicking it again drops it. Shift takes a run of them.',
   'lib.db.opened': 'Opened {id} from {service}.',
+  'lib.db.someFailed': 'Opened {opened}. {failed} could not be fetched and were left out.',
   'lib.db.retry': 'Try again',
   'lib.db.error.offline':
     'You are offline. Database search needs a network connection. Every analysis still works without one.',

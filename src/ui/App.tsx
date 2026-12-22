@@ -20,6 +20,7 @@ import { GroupAskDialog } from './GroupAskDialog';
 import { GenomeView } from './genome/GenomeView';
 import { Header } from './Header';
 import { t } from './i18n';
+import { startLaunchHandler } from './launchFiles';
 import { NewSequenceView } from './NewSequenceView';
 import { SideMenu } from './SideMenu';
 import { shortcuts } from './shortcuts';
@@ -103,6 +104,11 @@ function useAppShortcuts(): void {
   }, []);
 }
 
+/** Files the system opened with GENE_OS arrive once, at start-up, through the File Handling API. */
+function useLaunchedFiles(): void {
+  useEffect(startLaunchHandler, []);
+}
+
 /** Browsers allow audio only after a user gesture, so the first pointer or key press starts it. */
 function useAudioUnlock(): void {
   useEffect(() => {
@@ -144,6 +150,7 @@ export function App() {
   const dragging = useWindowFileDrop();
   useAppShortcuts();
   useAudioUnlock();
+  useLaunchedFiles();
 
   const { background, palette, luminosity } = settings.value;
   const activeDoc = workspace.activeDocument.value;

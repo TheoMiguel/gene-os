@@ -9,18 +9,18 @@ import {
   copyTextOf,
   sliceRecord,
 } from '../project/export';
-import { openProjectFile, pickProjectFile, saveProject } from '../project/file';
+import { pickProjectFile, saveProject } from '../project/file';
 import { projectName } from '../project/snapshot';
 import { type SeqDocument, workspace } from '../state/documents';
 import { viewOf } from '../state/view';
-import { notice, sfx } from './actions';
+import { notice, openProjectFrom } from './actions';
 import { copyText } from './export/clipboard';
 import { downloadText, safeFileName } from './export/download';
 import { reportCopy, reportSave } from './export/feedback';
 import { downloadSequence } from './export/sequence';
 import { downloadPng, downloadSvg } from './export/svg';
 import { TABLE_FORMATS, type TableFormat } from './export/tabular';
-import { type MessageKey, t } from './i18n';
+import { t } from './i18n';
 import { ViewTiles } from './studio/tiles/ViewTiles';
 import './ExportPanel.css';
 import './viz/viz.css';
@@ -53,11 +53,6 @@ const slug = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-|-$/g, '') || 'image';
-
-function openResultKey(reason: string): MessageKey {
-  const key = `project.${reason === 'notJson' ? 'notProject' : reason}` as MessageKey;
-  return key;
-}
 
 export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCompare: () => void }) {
   const [tableIds, setTableIds] = useState<readonly (typeof TABLE_IDS)[number][]>(['features']);
@@ -127,11 +122,7 @@ export function ExportPanel({ doc, onCompare }: { doc: SeqDocument | null; onCom
   const openProject = async () => {
     const file = await pickProjectFile(t('export.project.typeLabel'));
     if (!file) return;
-    const result = await openProjectFile(file);
-    notice.value = result.ok
-      ? { key: result.skipped > 0 ? 'project.openedSkipped' : 'project.opened', tone: 'info' }
-      : { key: openResultKey(result.reason), tone: 'error' };
-    sfx(result.ok ? 'loaded' : 'error');
+    await openProjectFrom(file);
   };
 
   const nucleotide = doc?.record.alphabet !== 'protein';
