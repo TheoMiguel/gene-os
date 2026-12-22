@@ -99,6 +99,14 @@ describe('readSequenceFile', () => {
     expect(result.ok && result.records[0]).toMatchObject({ id: 'no_smpl1', name: 'no_smpl1' });
   });
 
+  test('an AB1 missing a channel or its peaks opens its bases and says the trace was incomplete', () => {
+    const result = readSequenceFile(fixture('incomplete_trace.ab1'), 'incomplete_trace.ab1');
+    const record = result.ok ? result.records[0] : undefined;
+    expect(record?.seq).toHaveLength(60);
+    expect(record?.trace).toBeUndefined();
+    expect(result.warnings.map((w) => w.code)).toContain('trace_incomplete');
+  });
+
   test('an AB1 trace carries channels, peaks and quality aligned with the bases', () => {
     const result = readSequenceFile(fixture('310.ab1'), '310.ab1');
     const record = result.ok ? result.records[0] : undefined;

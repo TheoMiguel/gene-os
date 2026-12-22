@@ -101,7 +101,7 @@ export function readAb1(bytes: Uint8Array, fileName: string | undefined, warning
       ...(quality?.length === seq.length ? { quality } : {}),
     };
   } else {
-    warnings.add('content_ignored', 'the trace channels or peak positions are missing or incomplete');
+    warnings.add('trace_incomplete', 'the trace channels or peak positions are missing or incomplete');
   }
   const name = fallbackName(fileName);
   return [

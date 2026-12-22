@@ -74,6 +74,7 @@ const NOTE_KEYS: Readonly<Record<LoadNoteCode, MessageKey>> = {
   mixed_t_u: 'load.note.mixedTU',
   characters_removed: 'load.note.charactersRemoved',
   content_ignored: 'load.note.contentIgnored',
+  trace_incomplete: 'load.note.traceIncomplete',
   length_mismatch: 'load.note.lengthMismatch',
   location_dropped: 'load.note.locationDropped',
   location_simplified: 'load.note.locationSimplified',

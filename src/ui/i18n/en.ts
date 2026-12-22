@@ -58,6 +58,7 @@ export const en = {
   'load.note.mixedTU': 'Sequences with both T and U, read as DNA: {count}.',
   'load.note.charactersRemoved': 'Characters that are not sequence letters were removed.',
   'load.note.contentIgnored': 'Text outside any record was ignored.',
+  'load.note.traceIncomplete': 'The trace was incomplete, so the bases opened without their curves.',
   'load.note.lengthMismatch': 'The length the file states differs from the sequence it holds.',
   'load.note.locationDropped': 'Features dropped because their location could not be used: {count}.',
   'load.note.locationSimplified': 'Features whose location was simplified: {count}.',

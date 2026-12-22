@@ -25,6 +25,8 @@ export type ReadWarningCode =
   | 'characters_removed'
   /** Text that belongs to no record was ignored. */
   | 'content_ignored'
+  /** A trace file opened without its curves: a channel or the peak positions were missing. */
+  | 'trace_incomplete'
   /** The declared length differs from the sequence that was read. */
   | 'length_mismatch';
 
