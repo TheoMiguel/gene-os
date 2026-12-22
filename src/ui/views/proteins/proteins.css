@@ -400,6 +400,19 @@
 .pv-frame-card {
   padding: 12px 16px;
 }
+/* What the frames are read from, with the way to swap it: a line above the cards rather than a control in the
+   bar, because it only exists while something is selected. */
+.pv-scope {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  font: var(--font-body);
+  letter-spacing: var(--track-body);
+  text-transform: none;
+  color: var(--fg-muted);
+}
 
 .pv-controls .seg-group {
   display: flex;

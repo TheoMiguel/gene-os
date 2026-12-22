@@ -134,6 +134,36 @@ describe('Proteins view of a DNA record', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Copy frame +3' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(translate(SEQ.slice(2))));
   });
+
+  it('reads the selected region rather than the whole sequence, and reads the whole on request', () => {
+    const doc = open(record(SEQ));
+    viewOf(doc.id).select(6, 36);
+    render(<Proteins doc={doc} />);
+    fireEvent.click(screen.getByLabelText('Six-frame translation'));
+
+    expect(screen.getByText('Reading the selected region, 7–36 (30 bp).')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Translation in frame +1' }).textContent).toBe(
+      translate(SEQ.slice(6, 36)),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Read the whole sequence' }));
+    expect(screen.getByText(`Reading the whole sequence (${SEQ.length} bp).`)).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Translation in frame +1' }).textContent).toBe(translate(SEQ));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Read 7–36 again' }));
+    expect(screen.getByRole('region', { name: 'Translation in frame +1' }).textContent).toBe(
+      translate(SEQ.slice(6, 36)),
+    );
+  });
+
+  it('says nothing about a region when the selection is too short to read', () => {
+    const doc = open(record(SEQ));
+    viewOf(doc.id).select(6, 7);
+    render(<Proteins doc={doc} />);
+    fireEvent.click(screen.getByLabelText('Six-frame translation'));
+    expect(screen.queryByRole('button', { name: 'Read the whole sequence' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Translation in frame +1' }).textContent).toBe(translate(SEQ));
+  });
 });
 
 describe('Proteins view of a protein record', () => {

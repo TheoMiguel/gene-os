@@ -163,10 +163,13 @@
 
 /* Inside a window of its own the gel has no card of its own: the window is the card. The export buttons sit at
    the end of the controls rather than on a row of their own above them, and the picture takes the height the
-   window has left, shrinking until the whole gel fits rather than running past the bottom. */
+   window has left, shrinking until the whole gel fits rather than running past the bottom. The panel stops
+   shrinking at the height of its own contents: squeezed past that it used to spill out of its box and paint
+   over whatever sat below it, hiding the warnings under the controls below, so it now stops at the height of
+   its contents with the picture at its smallest and the window scrolls. */
 .gel-panel.bare {
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: min-content;
   padding: 0;
   border: 0;
   background: none;
@@ -176,7 +179,11 @@
   align-self: flex-start;
 }
 .gel-panel.bare .gel-figure {
+  /* The height is the floor the picture may be squeezed to, not what it takes: it grows into whatever the
+     window has left. Spelling it as a height rather than a minimum is what keeps the panel's own minimum down
+     to this, instead of the whole picture, so a short window scrolls rather than hiding the warnings. */
   flex: 1 1 auto;
+  height: 140px;
   min-height: 140px;
 }
 .gel-panel.bare .gel-svg {
