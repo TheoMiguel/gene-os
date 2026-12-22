@@ -121,6 +121,7 @@ export function NewSequenceView() {
                 <span>{t('newSeq.formats')}</span>
               </span>
             </div>
+            <p class="lib-status">{t('newSeq.projectNote')}</p>
             <p class="lib-status">{t('newSeq.largeNote', { limit: formatBytes(LARGE_FILE_BYTES) })}</p>
             <div role="status" aria-live="polite">
               {/* A load error also reaches the status bar, but here it sits beside the button that caused it. */}

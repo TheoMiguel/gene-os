@@ -37,6 +37,7 @@ export const en = {
   'newSeq.fileTypes': 'Sequence files',
   'newSeq.dropTitle': 'Drop files anywhere',
   'newSeq.formats': 'FASTA · GenBank · EMBL · SnapGene · AB1 · raw text',
+  'newSeq.projectNote': 'A .geneos project dropped here opens the whole workspace it was saved from.',
   'newSeq.presetsTitle': 'Example sequences',
   'newSeq.dbTitle': 'Database search',
   'newSeq.badgeOffline': 'Offline ready',
