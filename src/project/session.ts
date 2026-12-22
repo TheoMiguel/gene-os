@@ -13,6 +13,27 @@ const recordKey = (docId: string) => `${RECORD_PREFIX}${docId}`;
 const GENOME_PREFIX = 'genome:';
 const genomeKey = (docId: string) => `${GENOME_PREFIX}${docId}`;
 
+/**
+ * Settled once the saved session has been put back, or once it is known there is none. A workspace opened from
+ * outside — a project the system hands to the app at start-up — waits for this, because the restore reopens the
+ * last documents and decides which one is active, and would otherwise take the screen back from it.
+ */
+let settleRestore: () => void = () => {};
+const restored = new Promise<void>((resolve) => {
+  settleRestore = resolve;
+});
+
+/** Called by the session component once a restore has finished, whatever it found. */
+export const markSessionRestored = (): void => settleRestore();
+
+/**
+ * Waits for the saved session, but never for ever: a browser with no storage, or a component that never mounts,
+ * must not leave a launched file unopened.
+ */
+export function whenSessionRestored(timeoutMs = 4000): Promise<void> {
+  return Promise.race([restored, new Promise<void>((resolve) => setTimeout(resolve, timeoutMs))]);
+}
+
 /** What a restore found. The interface turns each status into a message, or into none. */
 export type RestoreOutcome =
   | { readonly status: 'empty' }

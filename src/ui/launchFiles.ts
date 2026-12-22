@@ -1,4 +1,5 @@
 import { PROJECT_EXTENSION } from '../project/file';
+import { whenSessionRestored } from '../project/session';
 import { loadInputs, openProjectFrom } from './actions';
 
 /**
@@ -39,8 +40,9 @@ export function startLaunchHandler(): void {
   const queue = (window as unknown as LaunchWindow).launchQueue;
   if (!queue) return;
   queue.setConsumer((params) => {
-    void Promise.all(params.files.map(async (handle) => ({ file: await handle.getFile(), handle }))).then(
-      openDroppedFiles,
-    );
+    // The files are read straight away, because the handles belong to this launch; opening them waits for the
+    // saved session, which reopens the last documents and would otherwise end up as the tab on screen.
+    const files = Promise.all(params.files.map(async (handle) => ({ file: await handle.getFile(), handle })));
+    void Promise.all([files, whenSessionRestored()]).then(([launched]) => openDroppedFiles(launched));
   });
 }

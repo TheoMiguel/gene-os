@@ -2,7 +2,7 @@ import { effect } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { notice } from '../ui/actions';
 import type { MessageKey } from '../ui/i18n';
-import { type RestoreOutcome, sessionController } from './session';
+import { markSessionRestored, type RestoreOutcome, sessionController } from './session';
 
 const NOTICE_OF: Partial<Record<RestoreOutcome['status'], MessageKey>> = {
   corrupt: 'session.corrupt',
@@ -23,6 +23,8 @@ export function SessionPersistence() {
       if (session.status.value === 'failed') notice.value = { key: 'session.saveFailed', tone: 'error' };
     });
     void session.restore().then((outcome) => {
+      // Whatever it found, anything waiting for the workspace to settle can go ahead now.
+      markSessionRestored();
       if (cancelled) return;
       const key = NOTICE_OF[outcome.status];
       if (key) notice.value = { key, tone: 'info' };
