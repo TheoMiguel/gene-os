@@ -5,7 +5,7 @@ import { captureProject } from '../project/snapshot';
 import { workspace } from '../state/documents';
 import { updateSettings } from '../state/settings';
 import { notice } from './actions';
-import { isProjectFile, openLaunchedFiles } from './launchFiles';
+import { isProjectFile, openDroppedFiles } from './launchFiles';
 
 const recordOf = (name: string) => {
   const read = readSequenceText(`>${name}\nATGGTGAGCAAGGGCGAGGAGCTG`);
@@ -33,19 +33,30 @@ describe('files the system opens with GENE_OS', () => {
     const text = serializeProject(captureProject());
     for (const doc of workspace.documents.value) workspace.close(doc.id);
 
-    await openLaunchedFiles(launched('plate.geneos', text));
+    await openDroppedFiles(launched('plate.geneos', text));
     expect(workspace.sequences.value.map((doc) => doc.record.name)).toEqual(['saved']);
     expect(notice.value?.key).toBe('project.opened');
   });
 
   it('opens anything else as a sequence', async () => {
-    await openLaunchedFiles(launched('one.fasta', '>one\nACGTACGTAA'));
+    await openDroppedFiles(launched('one.fasta', '>one\nACGTACGTAA'));
     expect(workspace.sequences.value.map((doc) => doc.record.name)).toEqual(['one']);
   });
 
   it('says so when the file is not a project at all', async () => {
-    await openLaunchedFiles(launched('broken.geneos', 'not json'));
+    await openDroppedFiles(launched('broken.geneos', 'not json'));
     expect(workspace.documents.value).toEqual([]);
     expect(notice.value?.tone).toBe('error');
+  });
+});
+
+describe('a project dropped on the window', () => {
+  it('opens as a workspace, the same as one the system hands over', async () => {
+    workspace.open(recordOf('dropped'));
+    const text = serializeProject(captureProject());
+    for (const doc of workspace.documents.value) workspace.close(doc.id);
+
+    await openDroppedFiles([{ file: new File([text], 'bench.geneos'), handle: null }]);
+    expect(workspace.sequences.value.map((doc) => doc.record.name)).toEqual(['dropped']);
   });
 });

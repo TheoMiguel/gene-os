@@ -40,6 +40,8 @@ export const es: Dictionary = {
   'newSeq.fileTypes': 'Archivos de secuencia',
   'newSeq.dropTitle': 'Soltá archivos en cualquier parte',
   'newSeq.formats': 'FASTA · GenBank · EMBL · SnapGene · AB1 · texto crudo',
+  'newSeq.projectNote':
+    'Un proyecto .geneos que soltés acá abre todo el espacio de trabajo con el que se guardó.',
   'newSeq.presetsTitle': 'Secuencias de ejemplo',
   'newSeq.dbTitle': 'Búsqueda en bases de datos',
   'newSeq.badgeOffline': 'Disponible sin conexión',

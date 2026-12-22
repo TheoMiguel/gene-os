@@ -4,14 +4,7 @@ import { SessionPersistence } from '../project/SessionPersistence';
 import { workspace } from '../state/documents';
 import { settings } from '../state/settings';
 import { redo, undo } from '../state/view';
-import {
-  closeActiveDocument,
-  loadInputs,
-  openExportPanel,
-  openFilesFromPicker,
-  sfx,
-  showNewSequence,
-} from './actions';
+import { closeActiveDocument, openExportPanel, openFilesFromPicker, sfx, showNewSequence } from './actions';
 import { unlockAudio } from './audio/sounds';
 import { Background } from './backgrounds/Background';
 import { DocumentView } from './DocumentView';
@@ -20,7 +13,7 @@ import { GroupAskDialog } from './GroupAskDialog';
 import { GenomeView } from './genome/GenomeView';
 import { Header } from './Header';
 import { t } from './i18n';
-import { startLaunchHandler } from './launchFiles';
+import { openDroppedFiles } from './launchFiles';
 import { NewSequenceView } from './NewSequenceView';
 import { SideMenu } from './SideMenu';
 import { shortcuts } from './shortcuts';
@@ -65,8 +58,9 @@ function useWindowFileDrop(): boolean {
       const handles = [...(event.dataTransfer?.items ?? [])]
         .filter((item) => item.kind === 'file')
         .map((item) => handleOf(item));
+      // Through the same router as a file the system opens: a project dropped on the window opens as a project.
       void Promise.all(handles).then((found) =>
-        loadInputs(files.map((file, i) => ({ kind: 'file', file, handle: found[i] ?? null }))),
+        openDroppedFiles(files.map((file, i) => ({ file, handle: found[i] ?? null }))),
       );
     };
     window.addEventListener('dragenter', over);
@@ -102,11 +96,6 @@ function useAppShortcuts(): void {
       for (const off of detach) off();
     };
   }, []);
-}
-
-/** Files the system opened with GENE_OS arrive once, at start-up, through the File Handling API. */
-function useLaunchedFiles(): void {
-  useEffect(startLaunchHandler, []);
 }
 
 /** Browsers allow audio only after a user gesture, so the first pointer or key press starts it. */
@@ -150,7 +139,6 @@ export function App() {
   const dragging = useWindowFileDrop();
   useAppShortcuts();
   useAudioUnlock();
-  useLaunchedFiles();
 
   const { background, palette, luminosity } = settings.value;
   const activeDoc = workspace.activeDocument.value;

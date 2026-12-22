@@ -23,7 +23,11 @@ const PRECACHE = [
   'manifest.webmanifest',
   'favicon.svg',
   'file-icon-256.png',
+  'file-icon-128.png',
+  'file-icon-64.png',
   'file-icon-48.png',
+  'file-icon-32.png',
+  'file-icon-16.png',
   ...BUILD.assets,
 ].map(
   (path) => new URL(path, SCOPE).href,

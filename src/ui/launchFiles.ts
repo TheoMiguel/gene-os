@@ -23,8 +23,11 @@ export interface LaunchedFile {
   readonly handle: FileSystemFileHandle | null;
 }
 
-/** Opens the files an operating system handed to the app. Projects open as projects, the rest as sequences. */
-export async function openLaunchedFiles(launched: readonly LaunchedFile[]): Promise<void> {
+/**
+ * Opens files that arrived as files, from the system or from a drop on the window: a `.geneos` project opens as
+ * a workspace, everything else goes to the sequence readers.
+ */
+export async function openDroppedFiles(launched: readonly LaunchedFile[]): Promise<void> {
   for (const { file } of launched.filter(({ file }) => isProjectFile(file.name))) await openProjectFrom(file);
   const sequences = launched.filter(({ file }) => !isProjectFile(file.name));
   if (sequences.length > 0)
@@ -37,7 +40,7 @@ export function startLaunchHandler(): void {
   if (!queue) return;
   queue.setConsumer((params) => {
     void Promise.all(params.files.map(async (handle) => ({ file: await handle.getFile(), handle }))).then(
-      openLaunchedFiles,
+      openDroppedFiles,
     );
   });
 }
