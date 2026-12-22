@@ -16,6 +16,7 @@ import { unlockAudio } from './audio/sounds';
 import { Background } from './backgrounds/Background';
 import { DocumentView } from './DocumentView';
 import { reportSave } from './export/feedback';
+import { GroupAskDialog } from './GroupAskDialog';
 import { GenomeView } from './genome/GenomeView';
 import { Header } from './Header';
 import { t } from './i18n';
@@ -168,6 +169,8 @@ export function App() {
         <StatusBar />
       </div>
       {menu.mounted && <SideMenu onClose={() => toggleMenu(false)} closing={menu.closing} />}
+      {/* Always mounted: while it is in the page, a file with many sequences can ask how it should open. */}
+      <GroupAskDialog />
       {tourOpen.value && <Tour />}
       {dragging && (
         <div class="drop-overlay" aria-hidden="true">

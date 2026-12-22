@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals';
+import type { SeqRecord } from '../engine/types';
 import { formatBytes } from '../genome/format';
 import { type GenomeErrorCode, LARGE_FILE_BYTES } from '../genome/types';
 import { workspace } from '../state/documents';
@@ -112,12 +113,70 @@ const reportGenomeFailure = (error: GenomeErrorCode) => {
   sfx('error');
 };
 
+/** From this many sequences in one input, GENE_OS asks whether they should open as one group. */
+export const GROUP_ASK_RECORDS = 3;
+
+/** The question a multi-record input raises, while it waits for the answer. */
+export interface GroupAsk {
+  /** The file the sequences came from, or the words for a paste. */
+  readonly source: string;
+  readonly count: number;
+  readonly answer: (asGroup: boolean) => void;
+}
+
+export const groupAsk = signal<GroupAsk | null>(null);
+
+/**
+ * Whether anything is listening for the question. Without the dialog mounted — a test, a script — a file with
+ * many records opens as separate sequences rather than waiting for an answer that cannot come.
+ */
+let asking = false;
+
+/** Called by the dialog while it is in the page. */
+export function listenForGroupAsk(on: boolean): void {
+  asking = on;
+  if (!on) groupAsk.value?.answer(false);
+}
+
+const askToGroup = (source: string, count: number): Promise<boolean> =>
+  new Promise((resolve) => {
+    groupAsk.value = {
+      source,
+      count,
+      answer: (asGroup) => {
+        groupAsk.value = null;
+        resolve(asGroup);
+      },
+    };
+  });
+
+/** A file name without its extensions, which is what a group made from that file is called. */
+const groupNameOf = (source: string) => source.replace(/\.[^.]+(\.(gz|bgz))?$/i, '') || source;
+
+/**
+ * Opens the records of one input. A handful of sequences open as they always have, one tab each; from
+ * `GROUP_ASK_RECORDS` up the user is asked first whether they belong together, and a yes puts them in one group
+ * named after the file, which the top bar then shows as tabs.
+ */
+async function openRecords(records: readonly SeqRecord[], input: SequenceInput): Promise<void> {
+  const source = input.kind === 'file' ? input.file.name : t('group.ask.paste');
+  const asGroup =
+    asking && records.length >= GROUP_ASK_RECORDS ? await askToGroup(source, records.length) : false;
+  const ids = records.map((record) => workspace.open(record));
+  const [first, ...rest] = ids;
+  if (!asGroup || first === undefined || rest.length === 0) return;
+  let groupId: string | null = null;
+  for (const id of rest) groupId = workspace.group(id, first) ?? groupId;
+  if (groupId !== null) workspace.renameGroup(groupId, groupNameOf(source));
+  workspace.activate(first);
+}
+
 /** Opens each input as a document. Returns true when every input loaded. */
 export async function loadInputs(inputs: readonly SequenceInput[]): Promise<boolean> {
   let failure: { readonly error: LoadErrorCode; readonly detail?: string | undefined } | null = null;
   const noted: NotedInput[] = [];
   for (const input of inputs) {
-    const result = await openSequence(input, reportGenomeFailure);
+    const result = await openSequence(input, reportGenomeFailure, openRecords);
     if (!result.ok) failure = result;
     else if ('notes' in result && result.notes.length > 0)
       noted.push({ name: input.kind === 'file' ? input.file.name : null, notes: result.notes });

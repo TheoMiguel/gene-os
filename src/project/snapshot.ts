@@ -38,8 +38,17 @@ export function captureView(docId: string): ViewConfig {
 }
 
 /** The user-facing state of one document, without its record. */
-export function captureDocumentState(doc: SeqDocument): Omit<ProjectDocument, 'record'> {
-  return { activeTab: doc.activeTab, view: captureView(doc.id), sections: readSections(doc.id) };
+export function captureDocumentState(
+  doc: SeqDocument,
+  store: DocumentStore = workspace,
+): Omit<ProjectDocument, 'record'> {
+  const group = store.groups.value.find((one) => one.id === doc.groupId);
+  return {
+    activeTab: doc.activeTab,
+    group: group?.name ?? null,
+    view: captureView(doc.id),
+    sections: readSections(doc.id),
+  };
 }
 
 /** Reads the whole workspace into project data. */
@@ -54,7 +63,10 @@ export function captureProject(store: DocumentStore = workspace, name = projectN
     name,
     savedAt: new Date().toISOString(),
     activeIndex: index >= 0 ? index : null,
-    documents: docs.map((doc) => ({ record: persistableRecord(doc.record), ...captureDocumentState(doc) })),
+    documents: docs.map((doc) => ({
+      record: persistableRecord(doc.record),
+      ...captureDocumentState(doc, store),
+    })),
   };
 }
 
@@ -82,11 +94,36 @@ export function openProjectDocument(doc: ProjectDocument, store: DocumentStore =
 }
 
 /**
+ * Puts the documents of a project back in their groups. Groups are stored by name on each document, so a run of
+ * neighbours that carry the same name becomes one group again: ids are new on every restore, names are not.
+ */
+function restoreGroups(data: ProjectData, ids: readonly string[], store: DocumentStore): void {
+  let run: { readonly name: string; readonly id: string; groupId: string | null } | null = null;
+  data.documents.forEach((doc, index) => {
+    const id = ids[index];
+    if (doc.group === null || id === undefined) {
+      run = null;
+      return;
+    }
+    if (run?.name !== doc.group) {
+      run = { name: doc.group, id, groupId: null };
+      return;
+    }
+    const groupId = store.group(id, run.id);
+    if (groupId !== null && run.groupId === null) {
+      store.renameGroup(groupId, run.name);
+      run.groupId = groupId;
+    }
+  });
+}
+
+/**
  * Adds every document of a project to the workspace, after the documents that are open, then activates the one
  * that was active when the project was saved. An empty project shows the new-sequence view. Returns the new ids.
  */
 export function applyProject(data: ProjectData, store: DocumentStore = workspace): string[] {
   const ids = data.documents.map((doc) => openProjectDocument(doc, store));
+  restoreGroups(data, ids, store);
   resolveSections(ids);
   const active = data.activeIndex === null ? undefined : ids[data.activeIndex];
   if (active) store.activate(active);

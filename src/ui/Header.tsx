@@ -1,9 +1,12 @@
+import { useEffect, useRef } from 'preact/hooks';
 import { formatBytes } from '../genome/format';
-import { documentName, workspace } from '../state/documents';
+import { documentName, groupMembers, type WorkspaceDocument, workspace } from '../state/documents';
 import { viewOf } from '../state/view';
+import { sfx } from './actions';
 import { t } from './i18n';
 import { Logo } from './Logo';
 import { rangeLabel } from './studio/suggest';
+import { eventTabIndex, nextTabIndex } from './tablist';
 
 /** DOM id of the button that opens the side menu, which labels the workspace panel. */
 export const docTabId = (_docId: string) => 'menu-button';
@@ -58,6 +61,97 @@ function DocumentLine() {
 }
 
 /**
+ * The sequences of a group, as tabs: the whole group is reachable from the bar, and the one that is open shows
+ * its details beside them. Documents on their own have no strip, since there would be one tab in it.
+ */
+function GroupTabs() {
+  const doc = workspace.activeDocument.value;
+  if (!doc || doc.groupId === null) return null;
+  const group = workspace.groups.value.find((one) => one.id === doc.groupId);
+  if (!group) return null;
+  return (
+    <TabStrip name={group.name} members={groupMembers(workspace.documents.value, group.id)} openId={doc.id} />
+  );
+}
+
+function TabStrip({
+  name: groupName,
+  members,
+  openId,
+}: {
+  readonly name: string;
+  readonly members: readonly WorkspaceDocument[];
+  readonly openId: string;
+}) {
+  const strip = useRef<HTMLDivElement>(null);
+
+  // A long group scrolls sideways, so the sequence that was just opened — from the menu, or with the keyboard —
+  // is brought into the strip rather than left off its end.
+  useEffect(() => {
+    const open = strip.current?.querySelector('[aria-selected="true"]');
+    // Guarded: not every environment the tests run in has scrolling.
+    open?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [openId]);
+
+  const move = (event: KeyboardEvent) => {
+    const next = nextTabIndex(event.key, eventTabIndex(event), members.length);
+    if (next === null) return;
+    event.preventDefault();
+    const target = members[next];
+    if (!target) return;
+    workspace.activate(target.id);
+    sfx('tab');
+    const strip = (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]');
+    strip[next]?.focus();
+  };
+
+  return (
+    <div
+      ref={strip}
+      class="bar-tabs"
+      role="tablist"
+      aria-label={t('group.tabs', { name: groupName })}
+      onKeyDown={move}
+    >
+      {members.map((member, index) => {
+        const name = documentName(member);
+        const open = member.id === openId;
+        return (
+          <div key={member.id} class={open ? 'bar-tab open' : 'bar-tab'} role="presentation">
+            <button
+              type="button"
+              role="tab"
+              data-index={index}
+              aria-selected={open}
+              tabIndex={open ? 0 : -1}
+              class="bar-tab-name"
+              title={name}
+              onClick={() => {
+                if (!open) sfx('tab');
+                workspace.activate(member.id);
+              }}
+            >
+              {name}
+            </button>
+            <button
+              type="button"
+              class="bar-tab-close"
+              aria-label={t('header.closeTab', { name })}
+              onClick={() => {
+                sfx('click');
+                workspace.close(member.id);
+              }}
+            >
+              ×
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
  * The top bar: the logo, which is the button for the side menu, and then the open sequence itself — its name,
  * its size and what is selected. The tabs, the settings and the exports moved out of here, so the bar says
  * what the user is working on rather than what the app can do.
@@ -81,6 +175,7 @@ export function Header({ menuOpen, onToggleMenu }: { menuOpen: boolean; onToggle
       <div class="bar-doc">
         <DocumentLine />
       </div>
+      <GroupTabs />
     </header>
   );
 }

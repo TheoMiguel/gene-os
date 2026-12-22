@@ -1,47 +1,236 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { documentName, workspace } from '../state/documents';
+import {
+  type DocGroup,
+  documentName,
+  groupMembers,
+  type WorkspaceDocument,
+  workspace,
+} from '../state/documents';
 import { sfx, showNewSequence } from './actions';
 import { t } from './i18n';
 import { Logo } from './Logo';
 import { SettingsFields } from './SettingsFields';
 import { startTour } from './tour/state';
 
-/** One row per open sequence, and the button that opens a new one. The menu is where documents are chosen. */
+/** The sequence being moved, while a drag or a keyboard pick-up is going on. */
+interface Moving {
+  readonly id: string;
+  /** True while it is held by the keyboard, which puts a "put it here" button on every other row. */
+  readonly byKey: boolean;
+}
+
+interface RowProps {
+  readonly doc: WorkspaceDocument;
+  readonly moving: Moving | null;
+  readonly setMoving: (moving: Moving | null) => void;
+  readonly dropTarget: string | null;
+  readonly setDropTarget: (id: string | null) => void;
+  readonly onPick: () => void;
+}
+
+/**
+ * One sequence in the menu. The row is a drag handle and a drop target at once: dropping a sequence on another
+ * puts the two in a group. The grip beside the name does the same without a mouse — it picks the sequence up,
+ * and every other row then offers to take it in.
+ */
+function DocRow({ doc, moving, setMoving, dropTarget, setDropTarget, onPick }: RowProps) {
+  const activeId = workspace.activeId.value;
+  const name = documentName(doc);
+  const held = moving?.id === doc.id;
+  const offering = moving?.byKey === true && moving.id !== doc.id;
+  const classes = ['menu-doc'];
+  if (doc.id === activeId) classes.push('active');
+  if (doc.groupId !== null) classes.push('in-group');
+  if (held) classes.push('moving');
+  if (dropTarget === doc.id) classes.push('drop-target');
+
+  return (
+    <li
+      class={classes.join(' ')}
+      draggable
+      onDragStart={(event) => {
+        setMoving({ id: doc.id, byKey: false });
+        event.dataTransfer?.setData('text/plain', doc.id);
+        if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+      }}
+      onDragEnd={() => {
+        setMoving(null);
+        setDropTarget(null);
+      }}
+      onDragOver={(event) => {
+        if (!moving || moving.id === doc.id) return;
+        event.preventDefault();
+        setDropTarget(doc.id);
+      }}
+      onDragLeave={() => dropTarget === doc.id && setDropTarget(null)}
+      onDrop={(event) => {
+        event.preventDefault();
+        const source = moving?.id ?? event.dataTransfer?.getData('text/plain') ?? '';
+        setMoving(null);
+        setDropTarget(null);
+        if (source !== '' && source !== doc.id) {
+          workspace.group(source, doc.id);
+          sfx('panelOpen');
+        }
+      }}
+    >
+      <button
+        type="button"
+        class="menu-doc-grip"
+        aria-label={t(held ? 'group.drop' : 'group.pick', { name })}
+        title={t(held ? 'group.drop' : 'group.pick', { name })}
+        onClick={() => setMoving(held ? null : { id: doc.id, byKey: true })}
+      >
+        <span aria-hidden="true">⠿</span>
+      </button>
+      <button
+        type="button"
+        class="menu-doc-name"
+        aria-current={doc.id === activeId ? 'page' : undefined}
+        onClick={() => {
+          if (doc.id !== activeId) sfx('tab');
+          workspace.activate(doc.id);
+          onPick();
+        }}
+      >
+        {name}
+      </button>
+      {offering && moving && (
+        <button
+          type="button"
+          class="menu-doc-drop"
+          aria-label={t('group.dropOn', { name: nameOf(moving.id), target: name })}
+          title={t('group.dropOn', { name: nameOf(moving.id), target: name })}
+          onClick={() => {
+            workspace.group(moving.id, doc.id);
+            setMoving(null);
+            sfx('panelOpen');
+          }}
+        >
+          <span aria-hidden="true">↳</span>
+        </button>
+      )}
+      {doc.groupId !== null && (
+        <button
+          type="button"
+          class="menu-doc-take"
+          aria-label={t('group.take', { name })}
+          title={t('group.take', { name })}
+          onClick={() => {
+            sfx('click');
+            workspace.ungroup(doc.id);
+          }}
+        >
+          <span aria-hidden="true">⤴</span>
+        </button>
+      )}
+      <button
+        type="button"
+        class="menu-doc-close"
+        aria-label={t('header.closeTab', { name })}
+        onClick={() => {
+          sfx('click');
+          workspace.close(doc.id);
+        }}
+      >
+        ×
+      </button>
+    </li>
+  );
+}
+
+/** The name of an open document, for a message about it. */
+const nameOf = (id: string) => {
+  const doc = workspace.documents.value.find((one) => one.id === id);
+  return doc ? documentName(doc) : '';
+};
+
+/** A group and the sequences in it: one block in the menu, with the members listed under its name. */
+function GroupBlock({
+  group,
+  members,
+  rest,
+}: {
+  readonly group: DocGroup;
+  readonly members: readonly WorkspaceDocument[];
+  readonly rest: Omit<RowProps, 'doc'>;
+}) {
+  const { moving, setMoving, dropTarget, setDropTarget } = rest;
+  const first = members[0];
+  const count = members.length;
+  return (
+    <li
+      class={dropTarget === group.id ? 'menu-group drop-target' : 'menu-group'}
+      onDragOver={(event) => {
+        if (!moving || moving.id === first?.id) return;
+        event.preventDefault();
+        setDropTarget(group.id);
+      }}
+      onDragLeave={() => dropTarget === group.id && setDropTarget(null)}
+      onDrop={(event) => {
+        event.preventDefault();
+        const source = moving?.id ?? event.dataTransfer?.getData('text/plain') ?? '';
+        setMoving(null);
+        setDropTarget(null);
+        if (first && source !== '' && source !== first.id) {
+          workspace.group(source, first.id);
+          sfx('panelOpen');
+        }
+      }}
+    >
+      <div class="menu-group-head">
+        <span aria-hidden="true" class="menu-group-mark">
+          ▤
+        </span>
+        <span class="menu-group-name">{group.name}</span>
+        <span class="menu-group-count">{t('group.count', { count })}</span>
+        <button
+          type="button"
+          class="menu-doc-close"
+          aria-label={t('group.closeAll', { name: group.name, count })}
+          onClick={() => {
+            sfx('click');
+            workspace.closeGroup(group.id);
+          }}
+        >
+          ×
+        </button>
+      </div>
+      <ul class="menu-group-list" aria-label={t('group.row', { name: group.name, count })}>
+        {members.map((doc) => (
+          <DocRow key={doc.id} doc={doc} {...rest} />
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+/**
+ * One row per open sequence, the groups they are in, and the button that opens a new one. The menu is where
+ * documents are chosen, and where they are put together: a sequence dropped on another makes a group of the two.
+ */
 function Documents({ onPick }: { readonly onPick: () => void }) {
   const docs = workspace.documents.value;
-  const activeId = workspace.activeId.value;
+  const groups = workspace.groups.value;
+  const [moving, setMoving] = useState<Moving | null>(null);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const rest = { moving, setMoving, dropTarget, setDropTarget, onPick };
+
+  // A group is drawn once, where its first member sits; its other members are drawn inside it.
+  const drawn = new Set<string>();
+  const rows = docs.flatMap((doc) => {
+    if (doc.groupId === null) return [<DocRow key={doc.id} doc={doc} {...rest} />];
+    if (drawn.has(doc.groupId)) return [];
+    drawn.add(doc.groupId);
+    const group = groups.find((one) => one.id === doc.groupId);
+    if (!group) return [<DocRow key={doc.id} doc={doc} {...rest} />];
+    return [<GroupBlock key={group.id} group={group} members={groupMembers(docs, group.id)} rest={rest} />];
+  });
+
   return (
     <div class="menu-docs">
-      {docs.map((doc) => {
-        const name = documentName(doc);
-        return (
-          <div key={doc.id} class={doc.id === activeId ? 'menu-doc active' : 'menu-doc'}>
-            <button
-              type="button"
-              class="menu-doc-name"
-              aria-current={doc.id === activeId ? 'page' : undefined}
-              onClick={() => {
-                if (doc.id !== activeId) sfx('tab');
-                workspace.activate(doc.id);
-                onPick();
-              }}
-            >
-              {name}
-            </button>
-            <button
-              type="button"
-              class="menu-doc-close"
-              aria-label={t('header.closeTab', { name })}
-              onClick={() => {
-                sfx('click');
-                workspace.close(doc.id);
-              }}
-            >
-              ×
-            </button>
-          </div>
-        );
-      })}
+      <ul class="menu-doc-list">{rows}</ul>
+      {docs.length > 1 && <p class="menu-hint">{t('group.hint')}</p>}
       <button
         type="button"
         class="menu-new"
