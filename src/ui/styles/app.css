@@ -196,6 +196,57 @@ body {
   color: var(--fg-dim);
 }
 
+/* The sequences of a group, as tabs at the end of the bar. The strip takes what the open sequence's name and
+   measurements leave, and scrolls sideways rather than pushing them out of the bar. */
+.bar-tabs {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  gap: 2px;
+  max-width: 45%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bar-tabs::-webkit-scrollbar {
+  display: none;
+}
+.bar-tab {
+  display: flex;
+  align-items: center;
+  max-width: 180px;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  background: var(--bg-solid-header);
+}
+.bar-tab.open {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  background: var(--accent-soft);
+}
+.bar-tab-name {
+  min-width: 0;
+  padding: 5px 4px 5px 9px;
+  border: none;
+  background: none;
+  color: var(--fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bar-tab.open .bar-tab-name {
+  color: var(--accent);
+}
+.bar-tab-close {
+  padding: 0 7px;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  cursor: pointer;
+}
+.bar-tab-close:hover {
+  color: var(--danger);
+}
+
 /* ---------------------------------------------------------------- side menu */
 
 .menu-layer {
@@ -333,6 +384,89 @@ body {
 }
 .menu-doc-close:hover {
   color: var(--danger);
+}
+/* The list itself carries no bullets: each row is a button, and a group is a row with its sequences inside. */
+.menu-doc-list,
+.menu-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--border-bright);
+  background: rgba(var(--accent-rgb), 0.04);
+}
+.menu-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 5px;
+}
+.menu-group-mark {
+  color: var(--fg-dim);
+}
+.menu-group-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.menu-group-count {
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
+  color: var(--fg-dim);
+}
+/* The grip says a row can be moved; it stays faint until the row is pointed at, so a list of sequences reads
+   as names rather than as handles. */
+.menu-doc-grip {
+  padding: 0 5px;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  opacity: 0.35;
+  cursor: grab;
+  transition: opacity 0.12s ease;
+}
+.menu-doc-grip:hover,
+.menu-doc-grip:focus-visible,
+.menu-doc:hover .menu-doc-grip {
+  opacity: 1;
+}
+.menu-doc-drop,
+.menu-doc-take {
+  padding: 0 7px;
+  border: none;
+  background: none;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.menu-doc-drop:hover,
+.menu-doc-take:hover {
+  color: var(--accent);
+}
+.menu-doc.moving {
+  opacity: 0.5;
+}
+.menu-doc.drop-target,
+.menu-group.drop-target {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.menu-hint {
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
+  color: var(--fg-dim);
 }
 .menu-new {
   padding: 6px 9px;

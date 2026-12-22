@@ -16,6 +16,7 @@ const doc = (id: string, record: SeqDocument['record']): SeqDocument => ({
   id,
   record,
   activeTab: 'cloning',
+  groupId: null,
 });
 const sources = [
   { doc: doc('v', PUC19_RECORD), selection: null },

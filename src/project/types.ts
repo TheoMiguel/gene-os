@@ -27,6 +27,8 @@ export interface ViewConfig {
 export interface ProjectDocument {
   readonly record: SeqRecord;
   readonly activeTab: AnalysisTab;
+  /** The name of the group this document was in, or null when it stood alone. Groups are rebuilt by name. */
+  readonly group: string | null;
   readonly view: ViewConfig;
   readonly sections: Readonly<Record<string, unknown>>;
 }

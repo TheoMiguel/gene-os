@@ -188,6 +188,8 @@ export function parseDocument(raw: unknown): ProjectDocument | null {
   return {
     record,
     activeTab,
+    // Projects written before groups existed have no field here, and open as sequences on their own.
+    group: isText(raw.group) && raw.group.trim() !== '' ? raw.group : null,
     view: parseViewConfig(raw.view, record.seq.length),
     sections: isObject(raw.sections) ? { ...raw.sections } : {},
   };

@@ -49,6 +49,36 @@ beforeEach(() => {
   projectName.value = '';
 });
 
+describe('groups in a project', () => {
+  it('saves a group and makes it again when the project is reopened', () => {
+    const a = workspace.open(record('one', 'ACGT'.repeat(10), 'linear'));
+    const b = workspace.open(record('two', 'ACGT'.repeat(10), 'linear'));
+    workspace.open(record('three', 'ACGT'.repeat(10), 'linear'));
+    const groupId = workspace.group(b, a) as string;
+    workspace.renameGroup(groupId, 'plate 1');
+
+    const data = captureProject();
+    expect(data.documents.map((doc) => doc.group)).toEqual(['plate 1', 'plate 1', null]);
+
+    for (const doc of workspace.sequences.value) workspace.close(doc.id);
+    applyProject(JSON.parse(JSON.stringify(data)) as typeof data);
+    expect(workspace.groups.value).toEqual([{ id: expect.any(String), name: 'plate 1' }]);
+    const [first, second, third] = workspace.sequences.value;
+    expect(first?.groupId).toBe(second?.groupId);
+    expect(third?.groupId).toBeNull();
+  });
+
+  it('opens a project written before groups existed as sequences on their own', () => {
+    const data = captureProject();
+    const older = {
+      ...data,
+      documents: [{ record: PLASMID, activeTab: 'summary', view: undefined, sections: {} }],
+    };
+    const parsed = parseProject(JSON.parse(JSON.stringify(older)));
+    expect(parsed.ok && parsed.data.documents[0]?.group).toBeNull();
+  });
+});
+
 describe('project file', () => {
   it('saves and reopens every document with its annotations, tab and view', () => {
     const a = workspace.open(PLASMID);

@@ -187,21 +187,32 @@ async function loadFile(
 }
 
 /**
+ * What an input's records do once they are read. The default opens one document per record; the interface passes
+ * its own, which may first ask whether a file with many records should open as a group.
+ */
+export type OpenRecords = (records: readonly SeqRecord[], input: SequenceInput) => void | Promise<void>;
+
+const openEach: OpenRecords = (records) => {
+  for (const record of records) workspace.open(record);
+};
+
+/**
  * Loads an input and opens every record it yielded, the last one active. A large FASTA file opens as a genome tab;
  * `onGenomeFailed` hears if its index pass fails later.
  */
 export async function openSequence(
   input: SequenceInput,
   onGenomeFailed: (error: GenomeErrorCode) => void = () => {},
+  openRecords: OpenRecords = openEach,
 ): Promise<LoadResult> {
   if (input.kind === 'text') {
     const result = loadText(input.text);
-    if (result.ok && 'records' in result) for (const record of result.records) workspace.open(record);
+    if (result.ok && 'records' in result) await openRecords(result.records, input);
     return result;
   }
   try {
     const result = await loadFile(input.file, input.handle ?? null, onGenomeFailed);
-    if (result.ok && 'records' in result) for (const record of result.records) workspace.open(record);
+    if (result.ok && 'records' in result) await openRecords(result.records, input);
     return result;
   } catch (error) {
     return {
