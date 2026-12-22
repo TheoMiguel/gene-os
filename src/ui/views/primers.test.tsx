@@ -118,6 +118,14 @@ describe('Primers & PCR view', () => {
     expect(sequenceBoxes()[1]?.value).toHaveLength(20);
   });
 
+  it('says why a region outside the sequence cannot be used', () => {
+    render(<Panel doc={openPuc19()} />);
+    const [start, end] = [screen.getByLabelText('Region start'), screen.getByLabelText('Region end')];
+    fireEvent.input(start, { target: { value: '5000' } });
+    fireEvent.input(end, { target: { value: '5100' } });
+    expect(screen.getByText(/The region must lie between 1 and 2,686/)).toBeTruthy();
+  });
+
   it('shows the reaction conditions only in advanced mode', () => {
     render(<Panel doc={openPuc19()} />);
     expect(screen.queryByText(/Reaction conditions/)).toBeNull();

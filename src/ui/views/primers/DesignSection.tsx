@@ -141,6 +141,7 @@ export function DesignSection(props: DesignSectionProps) {
           value={props.regionStart.value === '' ? null : Number(props.regionStart.value)}
           min={1}
           max={seq.length}
+          reportOutOfRange
           onChange={(v) => (props.regionStart.value = String(v))}
         />
         <NumberField
@@ -148,6 +149,7 @@ export function DesignSection(props: DesignSectionProps) {
           value={props.regionEnd.value === '' ? null : Number(props.regionEnd.value)}
           min={1}
           max={seq.length}
+          reportOutOfRange
           onChange={(v) => (props.regionEnd.value = String(v))}
         />
         <div class="primers-field primers-region-actions">

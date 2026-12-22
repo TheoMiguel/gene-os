@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { workspace } from '../state/documents';
-import { loadInputs, loadNotesNotice, loadReport, notice } from './actions';
+import { loadInputs, loadNotesNotice, loadReport, notice, openExportPanel } from './actions';
 
 describe('loadNotesNotice', () => {
   it('is empty when no input had notes', () => {
@@ -53,5 +53,20 @@ describe('loadInputs', () => {
   it('clears the report when the next load has nothing to say', async () => {
     await loadInputs([{ kind: 'text', text: '>c\nACGTACGT\n' }]);
     expect(loadReport.value).toBeNull();
+  });
+});
+
+describe('openExportPanel', () => {
+  it('opens the Export page of the active document', async () => {
+    await loadInputs([{ kind: 'text', text: 'ACGTACGTACGTACGTACGT' }]);
+    openExportPanel();
+    const doc = workspace.activeDocument.value;
+    expect(doc?.kind === 'sequence' && doc.activeTab).toBe('export');
+  });
+
+  it('does nothing with no document open', () => {
+    workspace.showNewSequence();
+    expect(() => openExportPanel()).not.toThrow();
+    expect(workspace.activeId.value).toBeNull();
   });
 });
