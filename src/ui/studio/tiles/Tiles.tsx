@@ -472,7 +472,6 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
               title={t('tiles.resize')}
               aria-hidden="true"
               onPointerDown={(event) => startRowResize(event as PointerEvent, previous, row)}
-              onDblClick={() => set(clearRowHeight(layout.peek(), [...previous, ...row]))}
             />
           ) : null;
         return [
@@ -527,6 +526,23 @@ export function Tiles({ layout, tiles, label }: TilesProps) {
                       <span aria-hidden="true">⠿</span>
                     </button>
                     <h2 class="tile-title">{tile.title}</h2>
+                    {!folded && (
+                      // Fitting a window back to its contents used to be a double click on the row divider,
+                      // which nothing on screen announced. It is a button of its own now, kept faint so a row
+                      // of windows still reads as titles rather than as controls.
+                      <button
+                        type="button"
+                        class="tile-fit"
+                        aria-label={t('tiles.fit', { title: tile.title })}
+                        title={t('tiles.fitHint')}
+                        onClick={() => {
+                          sfx('click');
+                          set(clearRowHeight(layout.peek(), row));
+                        }}
+                      >
+                        <span aria-hidden="true">⇕</span>
+                      </button>
+                    )}
                     {tile.actions && <div class="tile-actions">{tile.actions}</div>}
                     <button
                       type="button"
