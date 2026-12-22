@@ -1463,6 +1463,9 @@ export const pt: Dictionary = {
   'lib.db.col.length': 'Tamanho',
   'lib.db.col.open': 'Abrir',
   'lib.db.openSelected': 'Abrir selecionados ({count})',
+  'lib.db.openAll': 'Abrir todos ({count})',
+  'lib.db.pickHint':
+    'Clique em cada resultado que quiser: um clique o adiciona à seleção e outro o tira. Shift pega uma sequência.',
   'lib.db.opened': '{id} de {service} foi aberto.',
   'lib.db.retry': 'Tentar de novo',
   'lib.db.error.offline':
