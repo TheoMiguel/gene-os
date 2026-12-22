@@ -43,8 +43,11 @@
   color: var(--fg);
 }
 .tool-btn.unavailable {
-  opacity: 0.35;
+  /* Only the icon is dimmed: fading the whole button faded its hint too, and the hint is the one thing that
+     says why the tool is off, so it has to stay readable. */
   cursor: not-allowed;
+  color: var(--fg-muted);
+  --icon-opacity: 0.4;
 }
 .tool-btn.unavailable:hover {
   background: transparent;
@@ -58,6 +61,7 @@
 .tool-icon {
   width: 20px;
   height: 20px;
+  opacity: var(--icon-opacity, 1);
 }
 
 /* The name of the page an icon opens, in the workspace's own type rather than the browser's tooltip. */
@@ -74,6 +78,7 @@
   letter-spacing: var(--track-caption);
   text-transform: none;
   white-space: nowrap;
+  box-shadow: 0 8px 20px var(--shadow);
   opacity: 0;
   transform: translateY(-3px);
   pointer-events: none;

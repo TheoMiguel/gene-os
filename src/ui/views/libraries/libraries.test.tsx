@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { resetRateLimits } from '../../../net/http';
 import { workspace } from '../../../state/documents';
 import { updateSettings } from '../../../state/settings';
@@ -111,6 +111,47 @@ describe('database panel', () => {
       expect.objectContaining({ href: expect.stringContaining('efetch.fcgi') }),
       expect.anything(),
     );
+  });
+
+  it('adds each result that is clicked, so several open without a modifier key', async () => {
+    const summary = (uid: string, accession: string, title: string) => ({
+      accessionversion: accession,
+      caption: accession.split('.')[0],
+      title,
+      organism: 'Cloning vector',
+      slen: 2686,
+      extra: `gi|${uid}|gb|${accession}|X`,
+    });
+    const fetchStub = vi.fn(async (url: URL) => {
+      if (url.pathname.endsWith('esearch.fcgi')) return json({ esearchresult: { idlist: ['1', '2'] } });
+      if (url.pathname.endsWith('esummary.fcgi'))
+        return json({
+          result: {
+            uids: ['1', '2'],
+            '1': summary('1', 'M77789.2', 'Cloning vector pUC19, complete sequence'),
+            '2': summary('2', 'J01749.1', 'Cloning vector pBR322, complete sequence'),
+          },
+        });
+      return text(GENBANK);
+    });
+    vi.stubGlobal('fetch', fetchStub);
+    render(<DatabaseSearch />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Keywords' }));
+    fireEvent.input(screen.getByRole('searchbox', { name: 'Keywords' }), { target: { value: 'vector' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    const grid = await screen.findByRole('grid', { name: 'Search results from NCBI' });
+    // The table clears its selection once, in the effect that follows its first paint; let that run first.
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 20));
+    });
+    fireEvent.click(within(grid).getByText('M77789.2'));
+    fireEvent.click(within(grid).getByText('J01749.1'));
+    expect(screen.getByRole('button', { name: 'Open selected (2)' })).toBeTruthy();
+    // Clicking a picked row again drops it, so a plain click is both ways round.
+    fireEvent.click(within(grid).getByText('J01749.1'));
+    expect(screen.getByRole('button', { name: 'Open selected (1)' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open all (2)' }));
+    await waitFor(() => expect(workspace.sequences.value).toHaveLength(2));
   });
 
   it('says a search found nothing, which is not a failure', async () => {

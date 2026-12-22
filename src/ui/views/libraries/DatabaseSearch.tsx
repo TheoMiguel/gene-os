@@ -165,9 +165,11 @@ export function DatabaseSearch({ compact = false }: { compact?: boolean }) {
               columns={columns()}
               rows={hits}
               exportName={`${state.service}-search`}
+              clickAdds
               onSelectionChange={setSelected}
             />
           </div>
+          <p class="lib-hint">{t('lib.db.pickHint')}</p>
           <div class="db-open-row">
             <button
               type="button"
@@ -176,6 +178,14 @@ export function DatabaseSearch({ compact = false }: { compact?: boolean }) {
               onClick={() => void lookup.openHits(selected.flatMap((index) => hits[index] ?? []))}
             >
               {t('lib.db.openSelected', { count: selected.length })}
+            </button>
+            <button
+              type="button"
+              class="secondary"
+              disabled={busy || hits.length === 0}
+              onClick={() => void lookup.openHits(hits)}
+            >
+              {t('lib.db.openAll', { count: hits.length })}
             </button>
           </div>
         </>

@@ -145,6 +145,14 @@
 .db-open-row {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
+}
+/* How picking several results works, said once under the table rather than left to be guessed. */
+.lib-hint {
+  font: var(--font-caption);
+  letter-spacing: var(--track-caption);
+  text-transform: none;
+  color: var(--fg-muted);
 }
 .db-modes .seg-group {
   display: flex;

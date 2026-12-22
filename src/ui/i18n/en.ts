@@ -1448,6 +1448,9 @@ export const en = {
   'lib.db.col.length': 'Length',
   'lib.db.col.open': 'Open',
   'lib.db.openSelected': 'Open selected ({count})',
+  'lib.db.openAll': 'Open all ({count})',
+  'lib.db.pickHint':
+    'Click each result you want: a click adds it to the picks, and clicking it again drops it. Shift takes a run of them.',
   'lib.db.opened': 'Opened {id} from {service}.',
   'lib.db.retry': 'Try again',
   'lib.db.error.offline':

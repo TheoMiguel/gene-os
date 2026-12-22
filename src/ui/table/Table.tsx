@@ -47,6 +47,11 @@ export interface TableProps<Row> {
   /** Called with the selected indexes of `rows`, ascending, whenever the selection changes. */
   readonly onSelectionChange?: (indexes: readonly number[]) => void;
   /**
+   * Makes a plain click add the row to the selection instead of replacing it, for a table whose point is picking
+   * several rows. Ctrl and Cmd then do nothing extra, and Shift still takes a range.
+   */
+  readonly clickAdds?: boolean;
+  /**
    * Indexes of `rows` another part of the screen points at. They are marked, and the first one scrolls into view
    * whenever this set is replaced.
    */
@@ -128,7 +133,8 @@ export function Table<Row>(props: TableProps<Row>) {
   };
 
   const clickRow = (position: number, event: MouseEvent) => {
-    toggle(position, event.shiftKey ? 'range' : event.ctrlKey || event.metaKey ? 'toggle' : 'replace');
+    const plain = props.clickAdds ? 'toggle' : 'replace';
+    toggle(position, event.shiftKey ? 'range' : event.ctrlKey || event.metaKey ? 'toggle' : plain);
     const index = order[position];
     if (index !== undefined) props.onRowClick?.(rows[index] as Row, index);
     scroll.ref.current?.focus();
