@@ -420,6 +420,34 @@ body {
   white-space: nowrap;
   color: var(--fg);
 }
+.menu-group-head.confirming {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 4px 5px;
+  color: var(--fg);
+}
+/* The question gets the width to itself: cut to fit beside the buttons it read as "Close alpha and i…". */
+.menu-group-head.confirming .menu-group-name {
+  flex: 1 0 100%;
+  overflow: visible;
+  white-space: normal;
+}
+.menu-group-confirm,
+.menu-group-cancel {
+  padding: 2px 8px;
+  border: 1px solid var(--border-bright);
+  background: none;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.menu-group-confirm:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.menu-group-cancel:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .menu-group-count {
   font: var(--font-caption);
   letter-spacing: var(--track-caption);
