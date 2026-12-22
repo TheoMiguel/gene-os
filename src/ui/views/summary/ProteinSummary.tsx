@@ -54,17 +54,22 @@ export function ProteinSummary({ doc }: { readonly doc: SeqDocument }) {
     <div class="summary" data-testid="summary">
       <div class={`summary-hero${wide ? ' wide' : ''}`}>
         <OrganismCard state={organism} language={language} advanced={advanced} />
-        <div class="summary-hero-side" ref={side.ref}>
+        <div class="summary-hero-side figures-only" ref={side.ref}>
           {stats.status === 'failed' && (
             <p class="summary-error">{t('summary.stats.failed', { reason: stats.reason })}</p>
           )}
-          <KpiGrid cards={cards} maxColumns={wide ? 1 : 2} />
+          {/* A protein's hero has no base strip beside the figures, so wide they go two across rather than
+              running one per line over the whole width. */}
+          <KpiGrid cards={cards} maxColumns={2} />
         </div>
       </div>
       <BareSections.Provider value={true}>
         <ViewTiles
           docId={doc.id}
           tool="summary"
+          // No map takes the left of the page here, so the protein's own figures and its composition open side
+          // by side and the hydropathy curve, which wants the width, takes the row under them.
+          direction={[['protein', 'hydropathy'], ['composition']]}
           tiles={[
             {
               id: 'composition',

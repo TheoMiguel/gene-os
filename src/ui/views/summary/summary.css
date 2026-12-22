@@ -108,6 +108,17 @@
   /* The figures carry longer labels and notes than the four bases, so they take the larger share. */
   flex-grow: 1.4;
 }
+
+/* A protein's hero holds the figures alone, with no base strip beside them. Left to spread they become four
+   lines across the whole width, so here the sheet keeps its columns side by side. */
+.summary-hero.wide .figures-only .spec-columns {
+  flex-direction: row;
+  gap: 20px;
+}
+.summary-hero.wide .figures-only .spec-column {
+  flex: 1 1 0;
+  min-width: 0;
+}
 .summary-hero.wide .spec-row,
 .base-row {
   flex: 1 1 auto;
