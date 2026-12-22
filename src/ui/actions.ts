@@ -2,6 +2,7 @@ import { signal } from '@preact/signals';
 import type { SeqRecord } from '../engine/types';
 import { formatBytes } from '../genome/format';
 import { type GenomeErrorCode, LARGE_FILE_BYTES } from '../genome/types';
+import { type OpenProjectResult, openProjectFile } from '../project/file';
 import { workspace } from '../state/documents';
 import {
   type LoadErrorCode,
@@ -194,6 +195,22 @@ export async function loadInputs(inputs: readonly SequenceInput[]): Promise<bool
   loadReport.value = report && docId !== null ? { docId, notice: report } : null;
   sfx(failure ? 'error' : 'loaded');
   return failure === null;
+}
+
+/**
+ * Opens a project file the user chose, or that the system handed to the app, and says how it went. The whole
+ * workspace changes, so the outcome always leaves a message.
+ */
+export async function openProjectFrom(file: File): Promise<OpenProjectResult> {
+  const result = await openProjectFile(file);
+  notice.value = result.ok
+    ? { key: result.skipped > 0 ? 'project.openedSkipped' : 'project.opened', tone: 'info' }
+    : {
+        key: `project.${result.reason === 'notJson' ? 'notProject' : result.reason}` as MessageKey,
+        tone: 'error',
+      };
+  sfx(result.ok ? 'loaded' : 'error');
+  return result;
 }
 
 /** Shows the system file dialog and opens the chosen files. */
