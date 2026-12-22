@@ -102,6 +102,9 @@ export function NucleotideSummary({ doc }: { readonly doc: SeqDocument }) {
             {
               id: 'charts',
               title: t('summary.section.charts'),
+              // A curve over the whole sequence needs more width than a list does before its axis labels
+              // start running together, so this window breaks onto a row of its own sooner.
+              minWidth: 380,
               children: <NucleotideCharts doc={doc} advanced={advanced} />,
             },
             {
