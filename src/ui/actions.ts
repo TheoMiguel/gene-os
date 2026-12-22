@@ -147,6 +147,14 @@ export function showNewSequence(): void {
   sfx('tab');
 }
 
+/** Opens the Export page of the active document; with none open it does nothing. */
+export function openExportPanel(): void {
+  const id = workspace.activeId.value;
+  if (id === null) return;
+  workspace.setActiveTab(id, 'export');
+  sfx('tab');
+}
+
 /** Closes the active document; with none open it does nothing. */
 export function closeActiveDocument(): void {
   const id = workspace.activeId.value;

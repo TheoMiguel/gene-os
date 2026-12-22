@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'preact/hooks';
+import { saveProject } from '../project/file';
 import { SessionPersistence } from '../project/SessionPersistence';
 import { workspace } from '../state/documents';
 import { settings } from '../state/settings';
 import { redo, undo } from '../state/view';
-import { closeActiveDocument, loadInputs, openFilesFromPicker, sfx, showNewSequence } from './actions';
+import {
+  closeActiveDocument,
+  loadInputs,
+  openExportPanel,
+  openFilesFromPicker,
+  sfx,
+  showNewSequence,
+} from './actions';
 import { unlockAudio } from './audio/sounds';
 import { Background } from './backgrounds/Background';
 import { DocumentView } from './DocumentView';
+import { reportSave } from './export/feedback';
 import { GenomeView } from './genome/GenomeView';
 import { Header } from './Header';
 import { t } from './i18n';
@@ -81,6 +90,8 @@ function useAppShortcuts(): void {
       shortcuts.on('undo', () => void undo()),
       shortcuts.on('redo', () => void redo()),
       shortcuts.on('redoAlt', () => void redo()),
+      shortcuts.on('export', openExportPanel),
+      shortcuts.on('save', () => void saveProject().then(reportSave)),
     ];
     const onKeyDown = (event: KeyboardEvent) => shortcuts.handle(event);
     window.addEventListener('keydown', onKeyDown);
